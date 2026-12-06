@@ -345,7 +345,7 @@ button.big:active{transform:translateY(3px);box-shadow:0 2px 0 #7a4a16,0 6px 16p
 <script>
 // Modelos 3D CC0 (KayKit, Kay Lousberg): personagens animados, esqueletos e construções medievais
 const A={ok:false,clips:{},chars:{},world:null,weap:null,q:{clips:{}}};
-const BUILD='v32';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
+const BUILD='v33';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
 function showErr(e,extra){try{let d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#5a0f14;color:#fff;font:12px/1.4 monospace;padding:8px 10px;border-radius:8px;white-space:pre-wrap;max-height:40vh;overflow:auto';document.body.appendChild(d)}
  d.textContent='Erro: '+(e&&e.message||e)+'\n'+((e&&e.stack)||'').split('\n').slice(0,4).join('\n')+(extra?'\n'+extra:'')}catch(_){}}
 addEventListener('error',ev=>showErr(ev.error||ev.message));
@@ -1004,14 +1004,40 @@ function slimeMesh(def){const g=new THREE.Group(),b={};const body=new THREE.Grou
  const core=new THREE.Mesh(SLG,new THREE.MeshBasicMaterial({color:0xc8ff8a,transparent:true,opacity:.35}));core.scale.setScalar(.32);core.position.set(.1,.62,-.1);body.add(core);
  for(const x of[-.28,.28]){const e=new THREE.Mesh(SLG,mat(0x10200c));e.scale.set(.1,.15,.06);e.position.set(x,.88,.82);body.add(e);const h=new THREE.Mesh(SLG,new THREE.MeshBasicMaterial({color:0xffffff}));h.scale.setScalar(.035);h.position.set(x+.03,.93,.87);body.add(h)}
  b.slime=body;b.legs=[];g.userData.b=b;return g}
-function beast(def){if(def.kind==='slime')return slimeMesh(def);const g=new THREE.Group(),b={legs:[]},c=def.col,k=def.kind;
- const L=k==='deer'?.95:k==='bear'?.5:.6,bw=k==='boar'?.7:k==='bear'?.9:.5,bl=k==='bear'?1.3:1.25;
- part('sph',c,bw*1.15,k==='boar'?.75:.62,bl*1.1,0,L+.25,0,g);b.head=part('sph',c,.46,.44,.52,0,L+.42,bl/2+.2,g);part('sph',k==='deer'?0xc8ced8:0x3a3a3a,.24,.2,.3,0,L+.32,bl/2+.5,g);
- for(const [x,z] of[[-1,1],[1,1],[-1,-1],[1,-1]]){const lg=new THREE.Group();lg.position.set(x*bw*.35,L,z*bl*.36);part('tap',k==='deer'?0xb0b8c4:c,.17,L,.17,0,-L/2,0,lg);g.add(lg);b.legs.push(lg)}
- if(k==='wolf'){part('cone',c,.14,.25,.14,-.13,L+.72,bl/2+.12,g);part('cone',c,.14,.25,.14,.13,L+.72,bl/2+.12,g);const t=part('cone',c,.16,.7,.16,0,L+.4,-bl/2-.25,g);t.rotation.x=-2}
- if(k==='boar'){for(const s of[-1,1]){const t=part('cone',0xf3ead6,.08,.32,.08,s*.16,L+.3,bl/2+.62,g);t.rotation.x=-1.9}part('box',0x3a2416,.12,.3,.7,0,L+.66,0,g)}
- if(k==='deer'){for(const s of[-1,1]){const a=part('cyl',0xe8e0c8,.05,.7,.05,s*.14,L+.9,bl/2+.15,g,{emissive:0x555544});a.rotation.z=s*-.4;part('cyl',0xe8e0c8,.05,.35,.05,s*.3,L+1.05,bl/2+.15,g).rotation.z=s*-1}}
- if(k==='bear'){for(let i=0;i<4;i++)part('box',0x5ff0ff,.12,.05,.3,R(-.3,.3),L+.6,R(-.5,.5),g,{emissive:0x2fd0ff});part('sph',c,.2,.2,.14,-.16,L+.7,bl/2+.15,g);part('sph',c,.2,.2,.14,.16,L+.7,bl/2+.15,g)}
+const BMAT=new THREE.MeshLambertMaterial({vertexColors:true}),BGEO={};
+function bgeo(L){const pos=[],nor=[],col=[],c=new THREE.Color(),m=new THREE.Matrix4(),e=new THREE.Euler();
+ for(const [f,hex,sx,sy,sz,x,y,z,rx=0,rz=0] of L){const big=Math.max(sx,sy,sz)>.25;let g;
+  if(f==='s'){g=new THREE.SphereGeometry(1,big?14:8,big?10:6);g.scale(sx,sy,sz)}else if(f==='c')g=new THREE.CylinderGeometry(sx,sz,sy,big?10:7,1);else{g=new THREE.ConeGeometry(sx,sy,7);g.scale(1,1,sz/sx)}
+  g=g.index?g.toNonIndexed():g;m.makeRotationFromEuler(e.set(rx,0,rz));g.applyMatrix4(m);g.translate(x,y,z);c.set(hex);
+  const p=g.attributes.position.array,n=g.attributes.normal.array;for(let i=0;i<p.length;i++){pos.push(p[i]);nor.push(n[i])}for(let i=0;i<p.length/3;i++)col.push(c.r,c.g,c.b);g.dispose()}
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.computeBoundingSphere();return geo}
+function beastDef(k,c0){const C=new THREE.Color(c0),sh=f=>'#'+C.clone().multiplyScalar(f).getHexString(),lt=(f,h='#ffffff')=>'#'+C.clone().lerp(new THREE.Color(h),f).getHexString(),c=sh(1),dk=sh(.62),bl='#111111';
+ if(k==='wolf'){const L=.62;return{L,legs:[[.2,L+.05,.42],[-.2,L+.05,.42],[.2,L+.05,-.42],[-.2,L+.05,-.42]],
+  body:[['s',c,.42,.42,.78,0,L+.3,0],['s',lt(.25),.3,.24,.62,0,L+.13,.05],['s',c,.38,.44,.42,0,L+.36,.42],['s',lt(.15),.26,.3,.3,0,L+.56,.64,-.5],['s',c,.27,.25,.31,0,L+.7,.84],
+   ['s',lt(.3),.13,.12,.26,0,L+.62,1.1],['s',bl,.06,.05,.05,0,L+.64,1.34],['k',dk,.09,.24,.06,.13,L+.95,.8,0,-.25],['k',dk,.09,.24,.06,-.13,L+.95,.8,0,.25],
+   ['s','#ffd23a',.045,.04,.03,.13,L+.75,1.03],['s','#ffd23a',.045,.04,.03,-.13,L+.75,1.03],['s',dk,.11,.11,.44,0,L+.32,-.88,.7]],
+  leg:[['c',c,.1,L+.05,.07,0,-(L+.05)/2,0],['s',dk,.085,.06,.12,0,-L,.03]]}}
+ if(k==='boar'){const L=.45;return{L,legs:[[.28,L+.1,.48],[-.28,L+.1,.48],[.28,L+.1,-.48],[-.28,L+.1,-.48]],
+  body:[['s',c,.55,.55,.85,0,L+.42,0],['s',c,.46,.42,.5,0,L+.62,.28],['s',sh(.4),.12,.2,.75,0,L+.95,.05],['s',c,.36,.36,.42,0,L+.42,.82,.3],
+   ['c',lt(.35,'#d89a8a'),.16,.24,.19,0,L+.32,1.18,1.5708],['s',sh(.3),.12,.09,.03,0,L+.32,1.31],['k','#f3ead6',.05,.32,.05,.15,L+.36,1.12,.55],['k','#f3ead6',.05,.32,.05,-.15,L+.36,1.12,.55],
+   ['k',dk,.1,.22,.05,.2,L+.72,.74,0,-.45],['k',dk,.1,.22,.05,-.2,L+.72,.74,0,.45],['s',bl,.045,.045,.03,.17,L+.55,1.05],['s',bl,.045,.045,.03,-.17,L+.55,1.05],['c',dk,.03,.35,.03,0,L+.5,-.88,-.6]],
+  leg:[['c',c,.12,L+.1,.09,0,-(L+.1)/2,0],['c',sh(.3),.1,.1,.11,0,-(L+.05),0]]}}
+ if(k==='deer'){const L=1;return{L,legs:[[.17,L+.05,.5],[-.17,L+.05,.5],[.17,L+.05,-.5],[-.17,L+.05,-.5]],
+  body:[['s',c,.36,.4,.75,0,L+.32,0],['s','#fbfaf6',.28,.22,.6,0,L+.14,0],['s','#fbfaf6',.24,.26,.12,0,L+.38,-.72],['c',c,.13,.75,.2,0,L+.75,.6,.55],
+   ['s',c,.18,.18,.3,0,L+1.1,.88],['s',sh(.8),.1,.1,.16,0,L+1.03,1.12],['s',bl,.045,.04,.04,0,L+1.04,1.27],['s',c,.07,.17,.04,.15,L+1.22,.8,0,-.8],['s',c,.07,.17,.04,-.15,L+1.22,.8,0,.8],
+   ['s',bl,.04,.04,.03,.13,L+1.14,.98],['s',bl,.04,.04,.03,-.13,L+1.14,.98],['s','#fbfaf6',.07,.12,.06,0,L+.45,-.78]],
+  leg:[['c',c,.08,L+.05,.05,0,-(L+.05)/2,0],['c','#2a2420',.055,.09,.06,0,-(L+.0),0]]}}
+ const L=.55;return{L,legs:[[.48,L+.2,.62],[-.48,L+.2,.62],[.48,L+.2,-.62],[-.48,L+.2,-.62]],
+  body:[['s',c,.9,.82,1.25,0,L+.6,0],['s',c,.62,.52,.62,0,L+1.05,.38],['s',c,.45,.42,.5,0,L+.78,1.18],['s',lt(.3,'#c8b8a8'),.22,.18,.27,0,L+.64,1.58],['s',bl,.08,.06,.05,0,L+.7,1.84],
+   ['s',c,.14,.14,.08,.3,L+1.15,1.08],['s',c,.14,.14,.08,-.3,L+1.15,1.08],['s','#7af6ff',.05,.04,.03,.18,L+.88,1.6],['s','#7af6ff',.05,.04,.03,-.18,L+.88,1.6],['s',c,.18,.16,.18,0,L+.65,-1.22]],
+  leg:[['c',c,.26,L+.2,.21,0,-(L+.2)/2,0],['s',dk,.24,.12,.3,0,-(L+.15),.06]]}}
+function beast(def){if(def.kind==='slime')return slimeMesh(def);const g=new THREE.Group(),b={legs:[]},k=def.kind,key=k+':'+def.col;
+ let D=BGEO[key];if(!D){const d=beastDef(k,def.col);D=BGEO[key]={d,body:bgeo(d.body),leg:bgeo(d.leg)}}
+ const body=new THREE.Mesh(D.body,BMAT);body.castShadow=true;body.receiveShadow=true;g.add(body);b.head=body;
+ for(const [x,y,z] of D.d.legs){const lg=new THREE.Group();lg.position.set(x,y,z);const m=new THREE.Mesh(D.leg,BMAT);m.castShadow=true;lg.add(m);g.add(lg);b.legs.push(lg)}
+ const L=D.d.L;
+ if(k==='deer'){for(const s of[-1,1]){const a=part('cyl',0xe8e0c8,.05,.7,.05,s*.14,L+1.5,.85,g,{emissive:0x555544});a.rotation.z=s*-.4;part('cyl',0xe8e0c8,.04,.35,.04,s*.32,L+1.62,.85,g,{emissive:0x555544}).rotation.z=s*-1.1;part('cyl',0xe8e0c8,.04,.3,.04,s*.2,L+1.45,.98,g,{emissive:0x555544}).rotation.x=.8}}
+ if(k==='bear'){for(let i=0;i<4;i++)part('box',0x5ff0ff,.12,.05,.3,R(-.3,.3),L+1.4,R(-.5,.5),g,{emissive:0x2fd0ff})}
  g.userData.b=b;return g}
 function golem(col){const g=new THREE.Group(),b={legs:[]};part('ico',col,1.6,1.4,1.1,0,2.1,0,g);b.head=part('ico',col,.8,.7,.7,0,3,0,g);part('sph',0xff8a2a,.16,.1,.04,-.16,3.05,.34,g,{emissive:0xff6a1a});part('sph',0xff8a2a,.16,.1,.04,.16,3.05,.34,g,{emissive:0xff6a1a});
  b.aL=new THREE.Group();b.aL.position.set(-1,2.5,0);part('ico',col,.65,1.5,.65,0,-.7,0,b.aL);b.aR=new THREE.Group();b.aR.position.set(1,2.5,0);part('ico',col,.65,1.5,.65,0,-.7,0,b.aR);g.add(b.aL,b.aR);
