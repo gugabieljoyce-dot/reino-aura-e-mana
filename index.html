@@ -389,7 +389,7 @@ body.mob.land #wmLeg{width:160px;font-size:10.5px;padding:8px 10px}body.mob.land
 <script>
 // Modelos 3D CC0 (KayKit, Kay Lousberg): personagens animados, esqueletos e construções medievais
 const A={ok:false,clips:{},chars:{},world:null,weap:null,q:{clips:{}},fauna:{}};
-const BUILD='v58';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
+const BUILD='v59';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
 function showErr(e,extra){try{let d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#5a0f14;color:#fff;font:12px/1.4 monospace;padding:8px 10px;border-radius:8px;white-space:pre-wrap;max-height:40vh;overflow:auto';document.body.appendChild(d)}
  d.textContent='Erro: '+(e&&e.message||e)+'\n'+((e&&e.stack)||'').split('\n').slice(0,4).join('\n')+(extra?'\n'+extra:'')}catch(_){}}
 addEventListener('error',ev=>showErr(ev.error||ev.message));
@@ -464,7 +464,7 @@ const MON={
  lobo:{n:'Lobo Cinzento',hp:26,dmg:6,spd:6.5,sz:1,kind:'wolf',col:0x7d7f86,loot:'Pele de Lobo',gold:[1,4],aggro:15},
  javali:{n:'Javali Chifrudo',hp:48,dmg:9,spd:5.6,sz:1.1,kind:'boar',col:0x6b4a32,loot:'Presa de Javali',gold:[2,6],aggro:10},
  cervo:{n:'Cervo de Prata (raro)',hp:34,dmg:0,spd:9.5,sz:1.15,kind:'deer',col:0xdfe6ef,loot:'Chifre de Prata',gold:[0,0],flee:true,aggro:18},
- urso:{n:'Urso Rúnico (elite)',hp:230,dmg:20,spd:5.2,sz:1.9,kind:'bear',col:0x2f2a35,loot:'Coração Rúnico',gold:[20,40],aggro:14},
+ urso:{n:'Urso Rúnico (elite)',hp:230,dmg:20,spd:5.2,sz:1.9,kind:'bear',col:0x4a3426,loot:'Coração Rúnico',gold:[20,40],aggro:14},
  goblin:{n:'Esqueleto Lacaio',hp:30,dmg:7,spd:5.8,sz:.78,kind:'goblin',col:0x5c9a3c,loot:'Núcleo de Monstro',gold:[2,6],aggro:22},
  esqueleto:{n:'Esqueleto Guerreiro',hp:46,dmg:10,spd:5,sz:1,kind:'skel',col:0xe8e4d8,loot:'Núcleo de Monstro',gold:[3,7],aggro:22},
  golem:{n:'Cavaleiro Ossudo',hp:320,dmg:22,spd:3.8,sz:2.5,kind:'golem',col:0x7a7466,loot:'Núcleo Grande',gold:[40,80],aggro:30,boss:true}
@@ -1195,10 +1195,16 @@ function beastDef(k,c0){const C=new THREE.Color(c0),sh=f=>'#'+C.clone().multiply
    ['s',c,.18,.18,.3,0,L+1.1,.88],['s',sh(.8),.1,.1,.16,0,L+1.03,1.12],['s',bl,.045,.04,.04,0,L+1.04,1.27],['s',c,.07,.17,.04,.15,L+1.22,.8,0,-.8],['s',c,.07,.17,.04,-.15,L+1.22,.8,0,.8],
    ['s',bl,.04,.04,.03,.13,L+1.14,.98],['s',bl,.04,.04,.03,-.13,L+1.14,.98],['s','#fbfaf6',.07,.12,.06,0,L+.45,-.78]],
   leg:[['c',c,.08,L+.05,.05,0,-(L+.05)/2,0],['c','#2a2420',.055,.09,.06,0,-(L+.0),0]]}}
- const L=.55;return{L,legs:[[.48,L+.2,.62],[-.48,L+.2,.62],[.48,L+.2,-.62],[-.48,L+.2,-.62]],
-  body:[['s',c,.9,.82,1.25,0,L+.6,0],['s',c,.62,.52,.62,0,L+1.05,.38],['s',c,.45,.42,.5,0,L+.78,1.18],['s',lt(.3,'#c8b8a8'),.22,.18,.27,0,L+.64,1.58],['s',bl,.08,.06,.05,0,L+.7,1.84],
-   ['s',c,.14,.14,.08,.3,L+1.15,1.08],['s',c,.14,.14,.08,-.3,L+1.15,1.08],['s','#7af6ff',.05,.04,.03,.18,L+.88,1.6],['s','#7af6ff',.05,.04,.03,-.18,L+.88,1.6],['s',c,.18,.16,.18,0,L+.65,-1.22]],
-  leg:[['c',c,.26,L+.2,.21,0,-(L+.2)/2,0],['s',dk,.24,.12,.3,0,-(L+.15),.06]]}}
+ const L=.55,mz=lt(.38,'#c8a07a'),gl='#6af0ff',cl='#ece4d4';return{L,legs:[[.5,L+.22,.66],[-.5,L+.22,.66],[.48,L+.2,-.7],[-.48,L+.2,-.7]],
+  body:[['s',c,.92,.86,1.18,0,L+.62,-.08],['s',c,.82,.84,.72,0,L+.95,.42],['s',sh(.88),.86,.8,.74,0,L+.62,-.74],['s',lt(.14),.72,.48,1.02,0,L+.34,-.02],
+   ['s',c,.6,.56,.5,0,L+.86,.9,.35],['s',c,.5,.46,.48,0,L+.86,1.3],['s',sh(.92),.58,.36,.42,0,L+.74,1.24],
+   ['s',mz,.25,.21,.32,0,L+.72,1.66],['s',bl,.085,.06,.06,0,L+.82,1.96],['s',sh(.3),.13,.03,.06,0,L+.6,1.86],
+   ['s',c,.16,.16,.09,.3,L+1.24,1.2],['s',c,.16,.16,.09,-.3,L+1.24,1.2],['s',sh(.45),.09,.09,.05,.3,L+1.24,1.25],['s',sh(.45),.09,.09,.05,-.3,L+1.24,1.25],
+   ['s','#101010',.075,.075,.05,.19,L+.98,1.71],['s','#101010',.075,.075,.05,-.19,L+.98,1.71],['s',gl,.035,.035,.03,.19,L+.99,1.75],['s',gl,.035,.035,.03,-.19,L+.99,1.75],['s',sh(.55),.11,.035,.07,.19,L+1.07,1.7,0,-.25],['s',sh(.55),.11,.035,.07,-.19,L+1.07,1.7,0,.25],
+   ['s',c,.17,.17,.17,0,L+.78,-1.32],
+   ['b',gl,.07,.05,.4,.8,L+1.02,.42,0,.75],['b',gl,.07,.05,.4,-.8,L+1.02,.42,0,-.75],['b',gl,.06,.04,.3,.84,L+.72,-.72,0,1],['b',gl,.06,.04,.3,-.84,L+.72,-.72,0,-1],['b',gl,.08,.04,.46,0,L+1.79,.4,-.08]],
+  leg:[['c',c,.3,L+.22,.26,0,-(L+.22)/2,0],['s',c,.32,.3,.32,0,-.05,0],['s',dk,.28,.14,.36,0,-(L+.14),.08],
+   ['k',cl,.035,.12,.035,.13,-(L+.15),.42,1.5708],['k',cl,.035,.12,.035,0,-(L+.15),.44,1.5708],['k',cl,.035,.12,.035,-.13,-(L+.15),.42,1.5708]]}}
 /* ===== fauna realista (Quaternius, CC0): uma malha por animal, animações próprias ===== */
 const FMAT=new THREE.MeshLambertMaterial({vertexColors:true,skinning:true});
 function faunaPrep(k,tint){const F=A.fauna[k];if(!F)return null;const key='p'+(tint||'');if(F[key])return F[key];
@@ -1232,7 +1238,6 @@ function beast(def){if(def.kind==='slime')return slimeMesh(def);const g=new THRE
  for(const [x,y,z] of D.d.legs){const lg=new THREE.Group();lg.position.set(x,y,z);const m=new THREE.Mesh(D.leg,BMAT);m.castShadow=true;lg.add(m);g.add(lg);b.legs.push(lg)}
  const L=D.d.L;
  if(k==='deer'){for(const s of[-1,1]){const a=part('cyl',0xe8e0c8,.05,.7,.05,s*.14,L+1.5,.85,g,{emissive:0x555544});a.rotation.z=s*-.4;part('cyl',0xe8e0c8,.04,.35,.04,s*.32,L+1.62,.85,g,{emissive:0x555544}).rotation.z=s*-1.1;part('cyl',0xe8e0c8,.04,.3,.04,s*.2,L+1.45,.98,g,{emissive:0x555544}).rotation.x=.8}}
- if(k==='bear'){for(let i=0;i<4;i++)part('box',0x5ff0ff,.12,.05,.3,R(-.3,.3),L+1.4,R(-.5,.5),g,{emissive:0x2fd0ff})}
  g.userData.b=b;return g}
 function golem(col){const g=new THREE.Group(),b={legs:[]};part('ico',col,1.6,1.4,1.1,0,2.1,0,g);b.head=part('ico',col,.8,.7,.7,0,3,0,g);part('sph',0xff8a2a,.16,.1,.04,-.16,3.05,.34,g,{emissive:0xff6a1a});part('sph',0xff8a2a,.16,.1,.04,.16,3.05,.34,g,{emissive:0xff6a1a});
  b.aL=new THREE.Group();b.aL.position.set(-1,2.5,0);part('ico',col,.65,1.5,.65,0,-.7,0,b.aL);b.aR=new THREE.Group();b.aR.position.set(1,2.5,0);part('ico',col,.65,1.5,.65,0,-.7,0,b.aR);g.add(b.aL,b.aR);
@@ -2479,7 +2484,7 @@ function mtFinish(){const T=MTR;mtClear();MTR=null;const acc=T.shots?Math.min(1,
 const TOMEP=[0,25,70,160],TOMEN=[0,1,2,3];
 const LIBC={vila:2,pastoria:2,cidade:3,capital:9,academia:9},LIBN={vila:'Biblioteca da Vila Brisaclara',pastoria:'Biblioteca de Pastoria',cidade:'Biblioteca de Valdória',capital:'Biblioteca Real',academia:'Biblioteca da Academia'};let LIBW='academia';
 function libAt(w){LIBW=w;if(hasMana())spellLib(0,w);else libPanel()}
-function spellLib(m,where){gInit();if(!S.tome)S.tome={};LIBW=where||'academia';const mc=LIBC[LIBW]||9,vila=mc<3,cn=circleN(),st=S.lstudy&&S.lstudy.d===S.day?S.lstudy.n:0;
+function spellLib(m,where){if(!hasMana()){LIBW=where||'academia';return libPanel(m)}gInit();if(!S.tome)S.tome={};LIBW=where||'academia';const mc=LIBC[LIBW]||9,vila=mc<3,cn=circleN(),st=S.lstudy&&S.lstudy.d===S.day?S.lstudy.n:0;
  const ids=Object.keys(SPL).filter(id=>!S.spells.includes(id)&&SPL[id].ci<=mc).sort((a,b)=>SPL[a].ci-SPL[b].ci||(SPL[b].lib||0)-(SPL[a].lib||0));
  const nm=LIBN[LIBW]||'Biblioteca';
  const body=!hasMana()?'<p>Os tomos de magia ficam em branco para quem não sente a mana. Ainda dá para estudar os ofícios.</p>':`
