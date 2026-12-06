@@ -282,7 +282,7 @@ body.hasbar #ztitle{top:26%}
 <script>
 // Modelos 3D CC0 (KayKit, Kay Lousberg): personagens animados, esqueletos e construções medievais
 const A={ok:false,clips:{},chars:{},world:null,weap:null,q:{clips:{}}};
-const BUILD='v27';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
+const BUILD='v28';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
 function showErr(e,extra){try{let d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#5a0f14;color:#fff;font:12px/1.4 monospace;padding:8px 10px;border-radius:8px;white-space:pre-wrap;max-height:40vh;overflow:auto';document.body.appendChild(d)}
  d.textContent='Erro: '+(e&&e.message||e)+'\n'+((e&&e.stack)||'').split('\n').slice(0,4).join('\n')+(extra?'\n'+extra:'')}catch(_){}}
 addEventListener('error',ev=>showErr(ev.error||ev.message));
@@ -2024,7 +2024,7 @@ let CLOTH=null;
 function clothInit(){if(CLOTH){scene.remove(CLOTH.mesh);CLOTH.geo.dispose();CLOTH=null}if(!pctl)return;const src=pctl.o.getObjectByName('q_cape');if(!src)return;
  const g=src.geometry,n=g.attributes.position.count,cols=13,rows=Math.round(n/cols);if(cols*rows!==n)return;
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(n*3),3));geo.setAttribute('uv',g.attributes.uv);geo.setIndex(g.index);
- const m0=src.material,mesh=new THREE.Mesh(geo,new THREE.MeshPhongMaterial({color:m0.color,map:m0.map,side:THREE.DoubleSide,shininess:4,specular:0x0c0c0c}));mesh.frustumCulled=false;mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);src.visible=false;
+ const m0=src.material,mesh=new THREE.Mesh(geo,new THREE.MeshPhongMaterial({color:m0.color,map:m0.map,side:THREE.DoubleSide,shininess:4,specular:0x0c0c0c}));mesh.frustumCulled=false;mesh.castShadow=true;mesh.receiveShadow=false;mesh.renderOrder=1;scene.add(mesh);src.visible=false;
  CLOTH={src,mesh,geo,n,cols,rows,p:new Float32Array(n*3),o:new Float32Array(n*3),t:new Float32Array(n*3),ok:false}}
 function clothTick(dt){const C=CLOTH;if(!C||!C.src.parent)return;const {src,n,cols,rows,p,o,t}=C;
  for(let i=0;i<n;i++){src.boneTransform(i,_v1).applyMatrix4(src.matrixWorld);t[i*3]=_v1.x;t[i*3+1]=_v1.y;t[i*3+2]=_v1.z}
@@ -2032,12 +2032,12 @@ function clothTick(dt){const C=CLOTH;if(!C||!C.src.parent)return;const {src,n,co
  const f=_v2.set(Math.sin(pm.rotation.y),0,Math.cos(pm.rotation.y)),h=Math.min(dt,1/30)/2,g=-14*h*h,wind=Math.sin(clock*2.3)*.0008;
  for(let st=0;st<2;st++){
   for(let r=0;r<rows;r++){const tt=r/(rows-1),ks=r===0?1:.07+.28*(1-tt)*(1-tt);for(let c=0;c<cols;c++){const i=(r*cols+c)*3;
-   if(r===0){o[i]=p[i]=t[i];o[i+1]=p[i+1]=t[i+1];o[i+2]=p[i+2]=t[i+2];continue}
+   if(r===0){o[i]=p[i]=t[i]-f.x*.03;o[i+1]=p[i+1]=t[i+1];o[i+2]=p[i+2]=t[i+2]-f.z*.03;continue}
    for(let a=0;a<3;a++){const v=(p[i+a]-o[i+a])*.95;o[i+a]=p[i+a];p[i+a]+=v+(a===1?g:a===0?wind*tt:0);p[i+a]+=(t[i+a]-p[i+a])*ks}}}
   for(let it=0;it<3;it++){for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const a=r*cols+c;
    if(c<cols-1)cons(a,a+1);if(r<rows-1)cons(a,a+cols)}}
   for(let r=1;r<rows;r++){const tt=r/(rows-1),mx=.06+.55*tt;for(let c=0;c<cols;c++){const i=(r*cols+c)*3;let dx=p[i]-t[i],dy=p[i+1]-t[i+1],dz=p[i+2]-t[i+2];
-   const fd=dx*f.x+dz*f.z;if(fd>0){p[i]-=f.x*fd;p[i+2]-=f.z*fd;dx-=f.x*fd;dz-=f.z*fd}const L=Math.hypot(dx,dy,dz);if(L>mx){const k=mx/L;p[i]=t[i]+dx*k;p[i+1]=t[i+1]+dy*k;p[i+2]=t[i+2]+dz*k}}}}
+   const fd=dx*f.x+dz*f.z+.06;if(fd>0){p[i]-=f.x*fd;p[i+2]-=f.z*fd;dx-=f.x*fd;dz-=f.z*fd}const L=Math.hypot(dx,dy,dz);if(L>mx){const k=mx/L;p[i]=t[i]+dx*k;p[i+1]=t[i+1]+dy*k;p[i+2]=t[i+2]+dz*k}}}}
  function cons(a,b){const ia=a*3,ib=b*3,rx=t[ib]-t[ia],ry=t[ib+1]-t[ia+1],rz=t[ib+2]-t[ia+2],rl=Math.hypot(rx,ry,rz),dx=p[ib]-p[ia],dy=p[ib+1]-p[ia+1],dz=p[ib+2]-p[ia+2],l=Math.hypot(dx,dy,dz)||1e-6,d=(l-rl)/l*.5;
   const wa=a<cols?0:1,wb=1,s=wa+wb;p[ia]+=dx*d*2*wa/s;p[ia+1]+=dy*d*2*wa/s;p[ia+2]+=dz*d*2*wa/s;p[ib]-=dx*d*2*wb/s;p[ib+1]-=dy*d*2*wb/s;p[ib+2]-=dz*d*2*wb/s}
  C.geo.attributes.position.array.set(p);C.geo.attributes.position.needsUpdate=true;C.geo.computeVertexNormals();C.mesh.visible=pm.visible}
@@ -2089,27 +2089,65 @@ function talk(w){w.talkT=6;if(w.kid&&Math.random()<.5)oneShot(w.c,'Cheer',{ts:1.
 /* ---------- animais (low-poly, uma malha por corpo) ---------- */
 function boxesGeo(L){const pos=[],col=[],nor=[],c=new THREE.Color();for(const [w,h,d,x,y,z,hex] of L){const g=new THREE.BoxGeometry(w,h,d).toNonIndexed();g.translate(x,y,z);c.setHex(hex);const p=g.attributes.position.array,n=g.attributes.normal.array;for(let i=0;i<p.length;i++){pos.push(p[i]);nor.push(n[i])}for(let i=0;i<p.length/3;i++)col.push(c.r,c.g,c.b)}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeBoundingSphere();return g}
-const AMAT=new THREE.MeshLambertMaterial({vertexColors:true});
+const AMAT=new THREE.MeshLambertMaterial({vertexColors:true,skinning:true});
+/* partes: [forma,osso,cor,sx,sy,sz,x,y,z,rz,rx]  ossos: 0 corpo,1 cabeça,2-5 patas(FE,FD,TE,TD),6 rabo */
 const AKIND={
- vaca:{b:[[5,2.4,2.3,0,3.1,0,0xf4f1ea],[1.7,1.5,2.34,-.8,3.3,0,0x2a2522],[1.2,1.2,2.34,1.4,2.8,0,0x2a2522],[.6,2,.6,1.8,1,.75,0xf4f1ea],[.6,2,.6,1.8,1,-.75,0xf4f1ea],[.6,2,.6,-1.8,1,.75,0xf4f1ea],[.6,2,.6,-1.8,1,-.75,0xf4f1ea],[.25,.25,.25,1.8,.1,.75,0x3a3030],[.25,.25,.25,-1.8,.1,-.75,0x3a3030],[.9,.5,.9,-.6,1.75,0,0xf2a6b0],[.2,1.6,.2,-2.6,2.9,0,0x2a2522]],
-  h:[[1.5,1.4,1.3,.75,.1,0,0xf4f1ea],[.6,.8,1.1,1.6,-.2,0,0xf2a6b0],[.22,.6,.22,.5,.95,.5,0xe8dcc0],[.22,.6,.22,.5,.95,-.5,0xe8dcc0],[.3,.35,.5,.4,.45,.8,0x2a2522],[.3,.35,.5,.4,.45,-.8,0x2a2522]],hx:2.4,hy:3.7,spd:1.1,graze:1},
- ovelha:{b:[[3.3,2.2,2.3,0,2.5,0,0xf3f0e6],[2.6,.6,1.9,0,3.65,0,0xfaf8f0],[.45,1.5,.45,1.1,.75,.65,0x2b2826],[.45,1.5,.45,1.1,.75,-.65,0x2b2826],[.45,1.5,.45,-1.1,.75,.65,0x2b2826],[.45,1.5,.45,-1.1,.75,-.65,0x2b2826]],
-  h:[[1.1,1.2,1,.55,0,0,0x2b2826],[.4,.3,.6,.25,.45,.6,0x2b2826],[.4,.3,.6,.25,.45,-.6,0x2b2826],[1,.5,1.05,.4,.55,0,0xf3f0e6]],hx:1.7,hy:2.9,spd:1,graze:1},
- cavalo:{b:[[4.8,2.1,1.7,0,3.9,0,0x7a4a2a],[.55,3,.55,1.8,1.5,.55,0x6b3f22],[.55,3,.55,1.8,1.5,-.55,0x6b3f22],[.55,3,.55,-1.8,1.5,.55,0x6b3f22],[.55,3,.55,-1.8,1.5,-.55,0x6b3f22],[.6,.4,.6,1.8,.2,.55,0xefe6d8],[.6,.4,.6,-1.8,.2,-.55,0xefe6d8],[.35,2.4,.4,-2.6,3.4,0,0x2a1a12]],
-  h:[[1.1,2.6,1.05,.2,1,0,0x7a4a2a],[2.1,.95,.9,.9,2.3,0,0x7a4a2a],[.35,2.4,1.12,-.2,1.2,0,0x2a1a12],[.25,.5,.25,.1,2.95,.3,0x6b3f22],[.25,.5,.25,.1,2.95,-.3,0x6b3f22],[.5,.4,.92,1.85,2.1,0,0x4a2a18]],hx:2.2,hy:4.4,spd:1.6,graze:1},
- porco:{b:[[2.9,1.7,1.8,0,1.6,0,0xf0a8a8],[.45,.85,.45,.9,.42,.55,0xe39a9a],[.45,.85,.45,.9,.42,-.55,0xe39a9a],[.45,.85,.45,-.9,.42,.55,0xe39a9a],[.45,.85,.45,-.9,.42,-.55,0xe39a9a],[.2,.5,.2,-1.5,1.9,0,0xe39a9a]],
-  h:[[1.1,1.1,1.2,.5,0,0,0xf0a8a8],[.35,.5,.6,1.15,-.1,0,0xe08a8a],[.25,.35,.3,.4,.6,.4,0xe08a8a],[.25,.35,.3,.4,.6,-.4,0xe08a8a]],hx:1.5,hy:1.8,spd:1,graze:1},
- galinha:{b:[[.9,.8,.7,0,.85,0,0xf7f3ea],[.5,.5,.72,-.5,1.05,0,0xf7f3ea],[.1,.5,.1,.1,.25,.15,0xf0b030],[.1,.5,.1,.1,.25,-.15,0xf0b030]],
-  h:[[.45,.5,.42,.2,.2,0,0xf7f3ea],[.25,.12,.18,.45,.15,0,0xf0b030],[.2,.22,.08,.18,.5,0,0xe23a2a]],hx:.4,hy:1.2,spd:2.2,graze:2},
- cao:{b:[[2.2,1,.9,0,1.5,0,0x9a6a3a],[.32,1.1,.32,.8,.55,.3,0x8a5a2a],[.32,1.1,.32,.8,.55,-.3,0x8a5a2a],[.32,1.1,.32,-.8,.55,.3,0x8a5a2a],[.32,1.1,.32,-.8,.55,-.3,0x8a5a2a],[.9,.25,.25,-1.4,2,0,0x9a6a3a]],
-  h:[[.85,.85,.75,.35,.15,0,0x9a6a3a],[.5,.4,.45,.9,-.05,0,0xd8b88a],[.2,.45,.2,.2,.65,.25,0x6b4a2a],[.2,.45,.2,.2,.65,-.25,0x6b4a2a]],hx:1.1,hy:2,spd:3.4,graze:0}};
+ vaca:{bones:[[0,0,0],[2.2,3.5,0],[1.6,2.4,.7],[1.6,2.4,-.7],[-1.6,2.4,.7],[-1.6,2.4,-.7],[-2.4,3.7,0]],spd:1.1,graze:1,legs:4,amp:.45,
+  p:[['s',0,0xf4f1ea,2.5,1.25,1.15,0,3.15,0],['s',0,0x2a2522,1.0,.85,1.17,-.8,3.45,0],['s',0,0x2a2522,.75,.65,1.06,1.15,2.95,0],['s',0,0xf2a6b0,.55,.38,.48,-.7,1.95,0],
+   ['c',6,0xf4f1ea,.07,1.8,.09,-2.5,2.75,0,-.12],['s',6,0x2a2522,.2,.32,.2,-2.62,1.8,0],
+   ['s',1,0xf4f1ea,.85,.8,.72,2.45,3.6,0],['s',1,0xf4f1ea,.8,.58,.55,3.1,3.5,0,-.5],['s',1,0xf2a6b0,.45,.38,.46,3.65,3.12,0],['s',1,0x111111,.09,.09,.09,3.22,3.78,.43],['s',1,0x111111,.09,.09,.09,3.22,3.78,-.43],
+   ['k',1,0xe8dcc0,.11,.5,.11,2.95,4.15,.38,0,.7],['k',1,0xe8dcc0,.11,.5,.11,2.95,4.15,-.38,0,-.7],['s',1,0xf4f1ea,.32,.12,.2,2.85,3.85,.62,0,.3],['s',1,0xf4f1ea,.32,.12,.2,2.85,3.85,-.62,0,-.3],
+   ...[2,3,4,5].flatMap(i=>{const[x,,z]=[[1.6,0,.7],[1.6,0,-.7],[-1.6,0,.7],[-1.6,0,-.7]][i-2];return[['c',i,0xf4f1ea,.36,2.3,.27,x,1.3,z],['c',i,0x3a3030,.29,.32,.31,x,.16,z]]})]},
+ ovelha:{bones:[[0,0,0],[1.5,2.8,0],[1,1.7,.55],[1,1.7,-.55],[-1,1.7,.55],[-1,1.7,-.55],[-1.6,2.8,0]],spd:1,graze:1,legs:4,amp:.5,
+  p:[['s',0,0xf3f0e6,1.7,1.15,1.15,0,2.5,0],['s',0,0xfaf8f0,.75,.7,.75,.8,3.1,.35],['s',0,0xfaf8f0,.75,.7,.75,.8,3.1,-.35],['s',0,0xf6f3ea,.8,.75,.8,-.6,3.15,.4],['s',0,0xf6f3ea,.8,.75,.8,-.6,3.15,-.4],
+   ['s',0,0xf3f0e6,.75,.75,.7,.1,2.4,.75],['s',0,0xf3f0e6,.75,.75,.7,.1,2.4,-.75],['s',0,0xefece2,.7,.7,.7,-1.2,2.5,0],['s',6,0xf3f0e6,.32,.3,.3,-1.75,2.75,0],
+   ['s',1,0xf6f3ea,.6,.5,.6,1.75,3.2,0],['s',1,0x2b2826,.62,.42,.4,2.12,2.85,0,-.6],['s',1,0x2b2826,.3,.1,.15,1.85,3.0,.52,0,.4],['s',1,0x2b2826,.3,.1,.15,1.85,3.0,-.52,0,-.4],
+   ['s',1,0xffffff,.08,.08,.08,2.25,3.02,.3],['s',1,0xffffff,.08,.08,.08,2.25,3.02,-.3],
+   ...[2,3,4,5].flatMap(i=>{const[x,z]=[[1,.55],[1,-.55],[-1,.55],[-1,-.55]][i-2];return[['c',i,0x2b2826,.2,1.75,.15,x,.88,z]]})]},
+ cavalo:{bones:[[0,0,0],[2.0,4.5,0],[1.7,3.4,.5],[1.7,3.4,-.5],[-1.7,3.4,.5],[-1.7,3.4,-.5],[-2.3,4.4,0]],spd:1.6,graze:1,legs:4,amp:.42,
+  p:[['s',0,0x7a4a2a,2.4,1.1,.95,0,3.95,0],['s',0,0x7a4a2a,.95,1.05,.88,1.55,3.9,0],['s',0,0x7a4a2a,1.05,1.08,.92,-1.5,4.0,0],
+   ['c',6,0x2a1a12,.12,2.4,.3,-2.65,3.3,0,-.3],
+   ['c',1,0x7a4a2a,.42,2.7,.7,2.6,5.4,0,-.6],['s',1,0x2a1a12,.22,1.45,.14,2.22,5.68,0,-.6],['s',1,0x7a4a2a,1.05,.45,.42,3.85,6.05,0,-.9],['s',1,0x4a2a18,.42,.36,.38,4.55,5.45,0],
+   ['k',1,0x6b3f22,.1,.4,.08,3.35,6.85,.2],['k',1,0x6b3f22,.1,.4,.08,3.35,6.85,-.2],['s',1,0x111111,.08,.08,.08,3.8,6.25,.38],['s',1,0x111111,.08,.08,.08,3.8,6.25,-.38],
+   ...[2,3,4,5].flatMap(i=>{const[x,z]=[[1.7,.5],[1.7,-.5],[-1.7,.5],[-1.7,-.5]][i-2];return[['c',i,0x7a4a2a,.32,1.9,.22,x,2.5,z],['c',i,0x6b3f22,.18,1.5,.17,x,.95,z],['c',i,0x2a1a12,.22,.3,.25,x,.15,z]]})]},
+ porco:{bones:[[0,0,0],[1.2,1.8,0],[.9,1.05,.5],[.9,1.05,-.5],[-.9,1.05,.5],[-.9,1.05,-.5],[-1.45,1.9,0]],spd:1,graze:1,legs:4,amp:.55,
+  p:[['s',0,0xf0a8a8,1.5,1.0,1.0,0,1.65,0],['s',6,0xe39a9a,.14,.14,.14,-1.55,1.95,0],
+   ['s',1,0xf0a8a8,.66,.62,.62,1.6,1.85,0],['c',1,0xe08a8a,.3,.35,.3,2.2,1.75,0,-1.5708],['s',1,0x7a3a3a,.06,.08,.06,2.38,1.8,.12],['s',1,0x7a3a3a,.06,.08,.06,2.38,1.8,-.12],
+   ['k',1,0xe08a8a,.2,.4,.08,1.6,2.45,.33,-.4,.3],['k',1,0xe08a8a,.2,.4,.08,1.6,2.45,-.33,-.4,-.3],['s',1,0x111111,.07,.07,.07,2.0,2.05,.3],['s',1,0x111111,.07,.07,.07,2.0,2.05,-.3],
+   ...[2,3,4,5].flatMap(i=>{const[x,z]=[[.9,.5],[.9,-.5],[-.9,.5],[-.9,-.5]][i-2];return[['c',i,0xe39a9a,.26,1.05,.22,x,.53,z]]})]},
+ galinha:{bones:[[0,0,0],[.35,1.25,0],[.05,.6,.16],[.05,.6,-.16],[0,0,0],[0,0,0],[-.45,1.15,0]],spd:2.2,graze:2,legs:2,amp:.7,
+  p:[['s',0,0xf7f3ea,.55,.48,.44,0,.98,0],['s',0,0xece6d8,.42,.28,.12,-.05,1.0,.4],['s',0,0xece6d8,.42,.28,.12,-.05,1.0,-.4],['s',6,0xf7f3ea,.25,.42,.3,-.55,1.3,0,.5],
+   ['s',1,0xf7f3ea,.26,.28,.25,.45,1.47,0],['k',1,0xf0b030,.07,.22,.07,.78,1.43,0,-1.5708],['s',1,0xe23a2a,.17,.12,.05,.45,1.76,0],['s',1,0xe23a2a,.06,.1,.05,.66,1.28,0],
+   ['s',1,0x111111,.04,.04,.04,.6,1.53,.18],['s',1,0x111111,.04,.04,.04,.6,1.53,-.18],
+   ['c',2,0xf0b030,.05,.6,.05,.05,.3,.16],['s',2,0xf0b030,.16,.04,.1,.12,.02,.16],['c',3,0xf0b030,.05,.6,.05,.05,.3,-.16],['s',3,0xf0b030,.16,.04,.1,.12,.02,-.16]]},
+ cao:{bones:[[0,0,0],[.95,1.85,0],[.75,1.3,.27],[.75,1.3,-.27],[-.75,1.3,.27],[-.75,1.3,-.27],[-1.0,1.7,0]],spd:3.4,graze:0,legs:4,amp:.6,
+  p:[['s',0,0x9a6a3a,1.05,.5,.45,0,1.5,0],['s',0,0x9a6a3a,.52,.56,.46,.7,1.58,0],['s',0,0xd8b88a,.35,.35,.3,.85,1.4,0],['c',6,0x9a6a3a,.09,1.0,.05,-1.35,2.05,0,.8],
+   ['s',1,0x9a6a3a,.45,.42,.4,1.25,2.15,0],['s',1,0xd8b88a,.36,.22,.22,1.65,2.03,0],['s',1,0x111111,.09,.08,.08,1.98,2.08,0],
+   ['s',1,0x6b4a2a,.12,.3,.15,1.12,2.32,.36,.3],['s',1,0x6b4a2a,.12,.3,.15,1.12,2.32,-.36,.3],['s',1,0x111111,.06,.06,.06,1.55,2.3,.25],['s',1,0x111111,.06,.06,.06,1.55,2.3,-.25],
+   ...[2,3,4,5].flatMap(i=>{const[x,z]=[[.75,.27],[.75,-.27],[-.75,.27],[-.75,-.27]][i-2];return[['c',i,0x8a5a2a,.16,1.32,.12,x,.66,z]]})]}};
 const AGEO={};const ANIMALS=[];
-function animal(kind,x0,z0,x1,z1){const K=AKIND[kind];if(!AGEO[kind])AGEO[kind]={b:boxesGeo(K.b),h:boxesGeo(K.h)};const g=new THREE.Group(),b=new THREE.Mesh(AGEO[kind].b,AMAT),h=new THREE.Mesh(AGEO[kind].h,AMAT);
- h.position.set(K.hx,K.hy,0);b.castShadow=h.castShadow=true;b.receiveShadow=true;g.add(b,h);const x=R(x0,x1),z=R(z0,z1);g.position.set(x,height(x,z),z);g.rotation.y=R(0,6.3);scene.add(g);
- const sc=R(.9,1.1);g.scale.setScalar(sc);const a={g,h,K,kind,x0,z0,x1,z1,tx:x,tz:z,wait:R(0,6),ph:R(0,6),sc};ANIMALS.push(a);return a}
-function updAnimals(dt){const px=P.pos.x,pz=P.pos.z;for(const a of ANIMALS){const p=a.g.position;const dd=Math.abs(p.x-px)+Math.abs(p.z-pz);a.g.visible=dd<260;if(dd>200)continue;a.ph+=dt;
-  if(a.wait>0){a.wait-=dt;const gz=a.K.graze===1?Math.max(0,Math.sin(a.ph*.7))*.55:a.K.graze===2?Math.max(0,Math.sin(a.ph*5))*.8:0;a.h.rotation.z=-gz;a.g.children[0].position.y=0}
-  else{const dx=a.tx-p.x,dz=a.tz-p.z,d=Math.hypot(dx,dz);if(d<.6){a.wait=R(2,9);a.tx=R(a.x0,a.x1);a.tz=R(a.z0,a.z1)}else{const sp=a.K.spd*(a.flee>0?3:1);p.x+=dx/d*sp*dt;p.z+=dz/d*sp*dt;pushOut(p,a.kind==='galinha'?.4:1.2);p.y=height(p.x,p.z);a.g.rotation.y=lerpAng(a.g.rotation.y,Math.atan2(dx,dz)-Math.PI/2,1-Math.exp(-dt*4));a.g.children[0].position.y=Math.abs(Math.sin(a.ph*sp*3))*.12;a.h.rotation.z=Math.sin(a.ph*sp*3)*.06}}
+function animalGeo(K){const pos=[],nor=[],col=[],si=[],sw=[],c=new THREE.Color(),m=new THREE.Matrix4(),e=new THREE.Euler();
+ for(const [f,bn,hex,sx,sy,sz,x,y,z,rz=0,rx=0] of K.p){const big=Math.max(sx,sy,sz)>.4;let g;
+  if(f==='s'){g=new THREE.SphereGeometry(1,big?12:7,big?9:5);g.scale(sx,sy,sz)}
+  else if(f==='c'){g=new THREE.CylinderGeometry(sx,sz,sy,big||sy>.8?8:6,1)}
+  else{g=new THREE.ConeGeometry(sx,sy,6);g.scale(1,1,sz/sx)}
+  g=g.index?g.toNonIndexed():g;m.makeRotationFromEuler(e.set(rx,0,rz));g.applyMatrix4(m);g.translate(x,y,z);c.setHex(hex);
+  const p=g.attributes.position.array,n=g.attributes.normal.array;for(let i=0;i<p.length;i++){pos.push(p[i]);nor.push(n[i])}
+  for(let i=0;i<p.length/3;i++){col.push(c.r,c.g,c.b);si.push(bn,0,0,0);sw.push(1,0,0,0)}g.dispose()}
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
+ geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(si,4));geo.setAttribute('skinWeight',new THREE.Float32BufferAttribute(sw,4));geo.computeBoundingSphere();geo.boundingSphere.radius*=1.3;return geo}
+function animal(kind,x0,z0,x1,z1){const K=AKIND[kind];if(!AGEO[kind])AGEO[kind]=animalGeo(K);
+ const bones=K.bones.map(()=>new THREE.Bone());bones.forEach((b,i)=>{const q=K.bones[i];if(i===0)b.position.set(0,0,0);else{b.position.set(q[0],q[1],q[2]);bones[0].add(b)}});
+ const mesh=new THREE.SkinnedMesh(AGEO[kind],AMAT);mesh.add(bones[0]);mesh.bind(new THREE.Skeleton(bones));mesh.castShadow=true;mesh.receiveShadow=true;
+ const g=new THREE.Group();g.add(mesh);const x=R(x0,x1),z=R(z0,z1);g.position.set(x,height(x,z),z);g.rotation.y=R(0,6.3);scene.add(g);
+ const sc=R(.9,1.1);g.scale.setScalar(sc);const a={g,mesh,bones,h:bones[1],K,kind,x0,z0,x1,z1,tx:x,tz:z,wait:R(0,6),ph:R(0,6),sc,wk:0,st:0};ANIMALS.push(a);return a}
+function updAnimals(dt){const px=P.pos.x,pz=P.pos.z;for(const a of ANIMALS){const p=a.g.position;const dd=Math.abs(p.x-px)+Math.abs(p.z-pz);a.g.visible=dd<190;if(dd>150)continue;a.ph+=dt;
+  const shd=dd<70;if(a.mesh.castShadow!==shd)a.mesh.castShadow=shd;const B=a.bones;let walk=0;
+  if(a.wait>0){a.wait-=dt;const gz=a.K.graze===1?Math.max(0,Math.sin(a.ph*.7))*.55:a.K.graze===2?Math.max(0,Math.sin(a.ph*5))*.8:0;a.h.rotation.z+=(-gz-a.h.rotation.z)*(1-Math.exp(-dt*5))}
+  else{const dx=a.tx-p.x,dz=a.tz-p.z,d=Math.hypot(dx,dz);if(d<.6){a.wait=R(2,9);a.tx=R(a.x0,a.x1);a.tz=R(a.z0,a.z1)}else{const sp=a.K.spd*(a.flee>0?3:1);walk=1;p.x+=dx/d*sp*dt;p.z+=dz/d*sp*dt;pushOut(p,a.kind==='galinha'?.4:1.2);p.y=height(p.x,p.z);a.g.rotation.y=lerpAng(a.g.rotation.y,Math.atan2(dx,dz)-Math.PI/2,1-Math.exp(-dt*4));a.st+=dt*sp*(a.kind==='galinha'?3.2:2.1)/a.sc;a.h.rotation.z+=(Math.sin(a.st*2)*.05-a.h.rotation.z)*(1-Math.exp(-dt*6))}}
+  a.wk+=(walk-a.wk)*(1-Math.exp(-dt*6));const w=a.wk,am=a.K.amp*w,s1=Math.sin(a.st);
+  if(a.K.legs===4){B[2].rotation.z=s1*am;B[5].rotation.z=s1*am;B[3].rotation.z=-s1*am;B[4].rotation.z=-s1*am}else{B[2].rotation.z=s1*am;B[3].rotation.z=-s1*am}
+  B[0].position.y=Math.abs(Math.cos(a.st))*.07*w*(a.K.legs===2?2:1);B[0].rotation.z=Math.sin(a.st*2)*.015*w;B[6].rotation.x=Math.sin(a.ph*(a.kind==='cao'?9:2.2))*(a.kind==='cao'?.5:.25);
   if(dd<4&&a.kind==='galinha'&&!a.flee){a.flee=1.5;a.tx=clamp(p.x+(p.x-px)*3,a.x0,a.x1);a.tz=clamp(p.z+(p.z-pz)*3,a.z0,a.z1);a.wait=0}if(a.flee>0)a.flee-=dt}}
 /* ---------- utilidades de cenário ---------- */
 function fenceAt(x,z,dx,dz,len,sc=5.5){const b=propBox('fence'),lx=b.max.x-b.min.x,lz=b.max.z-b.min.z,d=Math.hypot(dx,dz)||1;dx/=d;dz/=d;if(lx>=lz)prop('fence',x,z,[len/lx,sc,sc],Math.atan2(-dz,dx),{col:false});else prop('fence',x,z,[sc,sc,len/lz],Math.atan2(dx,dz),{col:false})}
