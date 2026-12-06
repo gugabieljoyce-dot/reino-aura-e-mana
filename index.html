@@ -282,7 +282,7 @@ body.hasbar #ztitle{top:26%}
 <script>
 // Modelos 3D CC0 (KayKit, Kay Lousberg): personagens animados, esqueletos e construções medievais
 const A={ok:false,clips:{},chars:{},world:null,weap:null,q:{clips:{}}};
-const BUILD='v24';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
+const BUILD='v25';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
 function showErr(e,extra){try{let d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#5a0f14;color:#fff;font:12px/1.4 monospace;padding:8px 10px;border-radius:8px;white-space:pre-wrap;max-height:40vh;overflow:auto';document.body.appendChild(d)}
  d.textContent='Erro: '+(e&&e.message||e)+'\n'+((e&&e.stack)||'').split('\n').slice(0,4).join('\n')+(extra?'\n'+extra:'')}catch(_){}}
 addEventListener('error',ev=>showErr(ev.error||ev.message));
@@ -688,7 +688,9 @@ function makeChar(key,show=[],s=1.6,hs=PROP.head,look){if(QC.ok&&HUMAN[key]){try
  if(HUMAN[key]){const v=look||randLook();o.traverse(q=>{if(q.isMesh&&q.material&&q.material.map)q.material=charMat(key,q.material,v)})}addOutline(o);const root=new THREE.Group();root.add(o);const c={root,o,mixer:new THREE.AnimationMixer(o),acts:{},cur:null,base:null,baseTs:1,oneT:0};root.userData.ctl=c;root.userData.b={};return c}
 function weapon(c,name,bone='handslot.r'){const w=A.weap.getObjectByName(name);const h=c.o.getObjectByName(bone)||c.o.getObjectByName(bone.replace(/\./g,''));if(!w||!h)return null;const x=w.clone();x.position.set(0,0,0);h.add(x);return x}
 function act(c,n){let a=c.acts[n];if(!a){const cl=c.q?QC.clips[QMAP[n]||n]:A.clips[n];if(!cl)return null;a=c.acts[n]=c.mixer.clipAction(cl)}return a}
+const LOCO=new Set(['Walking_A','Running_A','Running_B']);
 function loopTo(c,n,fade=.2,ts=1){if(c.oneT>0){c.base=n;c.baseTs=ts;return}const a=act(c,n);if(!a)return;a.timeScale=ts;if(c.cur===a)return;
+ const pc=c.cur;if(pc&&LOCO.has(n)&&LOCO.has(Object.keys(c.acts).find(k=>c.acts[k]===pc))){a.time=(pc.time/pc.getClip().duration)%1*a.getClip().duration;fade=Math.max(fade,.3)}
  a.enabled=true;a.setLoop(THREE.LoopRepeat,Infinity);a.setEffectiveWeight(1);a.play();if(c.cur&&fade>0)a.crossFadeFrom(c.cur,fade,false);else if(c.cur)c.cur.stop();c.cur=a}
 function oneShot(c,n,o={}){const a=act(c,n);if(!a)return;const ts=o.ts||1;const prev=c.cur;a.reset();a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;a.timeScale=ts;a.setEffectiveWeight(1);a.play();
  if(prev&&prev!==a)a.crossFadeFrom(prev,o.fade??.1,false);c.cur=a;c.base=c.base||'Idle';c.oneT=o.hold??a.getClip().duration/ts}
@@ -1937,7 +1939,7 @@ const tEnd=e=>{if(e.pointerType!=='touch')return;if(joy&&e.pointerId===joy.id){j
   if(g.charge){if(hasMana()){Rm.down=false;releaseRight(Rm.t)}else{L.down=false;L.charging=false;releaseLeft(L.t)}return}
   if(!(hasMana()&&S.bar&&S.bar[S.sel]&&pb.staff&&!pb.sword&&castSel()!==false))tapAttack()}};
 cv.addEventListener('pointerup',tEnd);cv.addEventListener('pointercancel',tEnd);
-function moveVec(){let ix=0,iz=0;if(keys.KeyW||keys.ArrowUp)iz+=1;if(keys.KeyS||keys.ArrowDown)iz-=1;if(keys.KeyA||keys.ArrowLeft)ix-=1;if(keys.KeyD||keys.ArrowRight)ix+=1;if(joy){ix+=joy.x;iz-=joy.y}
+function moveVec(){let ix=0,iz=0;if(keys.KeyW||keys.ArrowUp)iz+=1;if(keys.KeyS||keys.ArrowDown)iz-=1;if(keys.KeyA||keys.ArrowLeft)ix-=1;if(keys.KeyD||keys.ArrowRight)ix+=1;if(joy){ix+=joy.sx??joy.x;iz-=joy.sy??joy.y}
  const l=Math.hypot(ix,iz);if(l<.15)return null;if(l>1){ix/=l;iz/=l}const fx=-Math.sin(camYaw),fz=-Math.cos(camYaw),rx=Math.cos(camYaw),rz=-Math.sin(camYaw);return[fx*iz+rx*ix,fz*iz+rz*ix,Math.min(1,l)]}
 
 /* ================= LAÇO PRINCIPAL ================= */
@@ -1946,12 +1948,13 @@ function update(dt){clock+=dt;for(const k in P.cd)P.cd[k]=Math.max(0,P.cd[k]-dt)
  if(L.down){L.t+=dt;if(L.t>.25&&!L.charging){L.charging=true}}if(Rm.down)Rm.t+=dt;
  if(tg&&!tg.drag){tg.t+=dt;if(tg.t>.28&&!tg.charge){tg.charge=true;if(hasMana()){Rm.down=true;Rm.t=0}else{L.down=true;L.t=.25;L.charging=true}}}else if(tg)tg.t+=dt;
  const charging=(Rm.down&&hasMana())||L.charging;
+ if(joy){const k=1-Math.exp(-dt*16);joy.sx=(joy.sx??joy.x)+(joy.x-(joy.sx??joy.x))*k;joy.sy=(joy.sy??joy.y)+(joy.y-(joy.sy??joy.y))*k}
  let mv=moveVec();let sp=0;{let av=0;if(mv&&!(P.dodge>0)){const ta=Math.atan2(mv[0],mv[1]);if(!P.mvPrev)P.mda=P.face;let d=((ta-P.mda+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;const mx=(Math.abs(d)>2.5?15:7.5)*dt*(1+Math.abs(d)*.35),st=clamp(d,-mx,mx);P.mda+=st;av=st/Math.max(dt,1e-4);P.mvPrev=1;mv=[Math.sin(P.mda),Math.cos(P.mda),mv[2]]}else P.mvPrev=0;P.lean=(P.lean||0)+(clamp(-av*.035*Math.min(1,Math.hypot(P.vx,P.vz)/6),-.13,.13)-(P.lean||0))*(1-Math.exp(-dt*6))}P.mvT=mv?(P.mvT||0)+dt:0;const sprint=(keys.ShiftLeft||keys.ShiftRight||(joy&&joy.sp))&&mv&&!charging&&!P.air;P.sprintT=sprint?P.sprintT+dt:0;
  const busy=P.dodge>0||P.lunge>0;if(mv&&P.med)stopMed();
  if(P.dodge>0){const f=1-P.dodge/(P.dodgeT||.62),ds=11.5*(f<.65?1:Math.max(.15,(1-f)/.35));P.dodge-=dt;P.pos.x+=P.dvx*ds*dt;P.pos.z+=P.dvz*ds*dt}
  else if(P.lunge>0){P.lunge-=dt;P.pos.x+=P.lx*22*dt;P.pos.z+=P.lz*22*dt;for(const m of MOBS){if(m.dead||P.lungeHit.has(m))continue;if(Math.hypot(m.x-P.pos.x,m.z-P.pos.z)<2.6+m.def.sz*.7){P.lungeHit.add(m);hitMob(m,swordDmg()*1.6,'#fff',2,'sword')}}}
- let tvx=0,tvz=0;if(!busy&&mv&&!P.med&&P.spin<=0){{const jm=mv[2],WK=2.7,JG=6.2;let tg;if(sprint)tg=10.5;else if(charging)tg=3.2*jm;else if(CFG.walk)tg=WK*Math.max(.4,Math.min(1,jm/.8));else if(joy&&jm<.62)tg=WK*Math.max(.4,jm/.62);else{const q=clamp((P.mvT-.1)/.45,0,1);tg=WK+(JG-WK)*q*q*(3-2*q)}sp=tg*(1+gs('spd'))}if(P.air)sp=Math.max(sp,5)*mv[2];const atk=P.anim&&/^c|heavy/.test(P.anim)&&P.at<.35&&!P.air;tvx=mv[0]*sp*(atk?.3:1);tvz=mv[1]*sp*(atk?.3:1);if(!charging&&P.cast<=0&&!(P.anim&&P.at<.3))P.face=Math.atan2(mv[0],mv[1])}
- if(busy||P.med){P.vx=P.vz=0}else{const k=1-Math.exp(-dt*(P.air?4:(tvx||tvz)?7.5:9));P.vx+=(tvx-P.vx)*k;P.vz+=(tvz-P.vz)*k;P.pos.x+=P.vx*dt;P.pos.z+=P.vz*dt}
+ let tvx=0,tvz=0;if(!busy&&mv&&!P.med&&P.spin<=0){{const jm=mv[2],WK=2.7,JG=6.2;let tg;if(sprint)tg=10.5;else if(charging)tg=3.2*jm;else if(CFG.walk)tg=WK*Math.max(.4,Math.min(1,jm/.8));else if(joy){const q=clamp((jm-.2)/.7,0,1);tg=1.2+(JG-1.2)*q*q*(3-2*q)}else{const q=clamp((P.mvT-.1)/.45,0,1);tg=WK+(JG-WK)*q*q*(3-2*q)}sp=tg*(1+gs('spd'))}if(P.air)sp=Math.max(sp,5)*mv[2];const atk=P.anim&&/^c|heavy/.test(P.anim)&&P.at<.3&&!P.air,am=atk?.35+.65*P.at/.3:1;tvx=mv[0]*sp*am;tvz=mv[1]*sp*am;if(!charging&&P.cast<=0&&!(P.anim&&P.at<.3))P.face=Math.atan2(mv[0],mv[1])}
+ if(busy||P.med){P.vx=P.vz=0}else{const k=1-Math.exp(-dt*(P.air?4:(tvx||tvz)?6.5:7.5));P.vx+=(tvx-P.vx)*k;P.vz+=(tvz-P.vz)*k;P.pos.x+=P.vx*dt;P.pos.z+=P.vz*dt}
  if(charging)faceCam();
  if(P.stepT>0){const k=Math.min(dt,P.stepT);P.stepT-=dt;P.pos.x+=P.sx*k;P.pos.z+=P.sz*k}const o={x:P.pos.x,z:P.pos.z};pushOut(o,.6);P.pos.x=o.x;P.pos.z=o.z;if(inDung<0&&!HOUSE){P.pos.x=clamp(P.pos.x,-WH,WH);P.pos.z=clamp(P.pos.z,-WH,WH)}if(HOUSE&&P.pos.x<1500){HOUSE=null;setEnv('out')}
  const gy=ground(P.pos.x,P.pos.z);
@@ -2008,7 +2011,8 @@ function animateM(dt,charging){const c=pctl,v=Math.hypot(P.vx,P.vz);let base='Id
  else if(Rm.down&&hasMana()){base=v>.6?'Walking_A':'Spellcasting';ts=v>.6?Math.max(.8,v/2.6):.8}
  else if(L.charging){base=v>.6?'Walking_A':'Block';ts=v>.6?Math.max(.8,v/2.6):1}
  else if(v>8.2){base='Running_B';ts=clamp(v/10.5,.8,1.3)}else if(v>(c.cur===act(c,'Running_A')?3.9:4.5)){base='Running_A';ts=clamp(v/6.2,.7,1.4)}else if(v>.3){base='Walking_A';ts=clamp(v/2.7,.45,1.6)}
- loopTo(c,base,P.air?.12:.2,ts);
+ loopTo(c,base,P.air?.12:base==='Idle'?.26:.22,ts);
+ if(c.oneT>0&&P.anim&&/^c|heavy|lunge|land/.test(P.anim)&&P.at>.3&&v>1.4)c.oneT=Math.min(c.oneT,.001);
  if(P.spin>0)P.spin-=dt;if(P.cast>0)P.cast-=dt;
  pm.rotation.y=lerpAng(pm.rotation.y,P.face,1-Math.exp(-dt*(P.dodge>0||(P.anim&&P.at<.25)||charging?26:10)));pm.rotation.z=P.dodge>0||P.air?0:(P.lean||0);
  if(CFG.camF&&P.mvPrev&&P.dodge<=0&&!charging&&!P.med&&performance.now()-CAMIN>1000){const want=P.mda+Math.PI;let d=((want-camYaw+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;if(Math.abs(d)<2.2)camYaw+=d*(1-Math.exp(-dt*1.2*Math.min(1,Math.hypot(P.vx,P.vz)/6)))}
@@ -2019,7 +2023,7 @@ function camHitD(t,c){colCells();const L=Math.hypot(c.x-t.x,c.z-t.z),D=camDist;i
   if(!hit){const a=COLG.get(Math.floor(x/CGS)*100003+Math.floor(z/CGS));if(a)for(const q of a){if(q.r<.4)continue;if(Math.hypot(x-q.x,z-q.z)<q.r+(q.r<1.2?1.5:.3)){hit=true;break}}}
   if(!hit)for(const b of BOX){if(x>b.x1-.25&&x<b.x2+.25&&z>b.z1-.25&&z<b.z2+.25&&!(t.x>b.x1-.6&&t.x<b.x2+.6&&t.z>b.z1-.6&&t.z<b.z2+.6)){hit=true;break}}
   if(hit)return Math.max(1.3,D*(i-1.6)/N)}return D}
-function updCam(dt){const t=P.pos.clone();t.y+=1.25+1.8*ageScale()/1.72;const right=new THREE.Vector3(Math.cos(camYaw),0,-Math.sin(camYaw));t.addScaledVector(right,.95);
+let camTY=null;function updCam(dt){const t=P.pos.clone();t.y+=1.25+1.8*ageScale()/1.72;if(camTY===null||Math.abs(t.y-camTY)>6)camTY=t.y;camTY+=(t.y-camTY)*(1-Math.exp(-dt*(P.air?14:9)));t.y=camTY;const right=new THREE.Vector3(Math.cos(camYaw),0,-Math.sin(camYaw));t.addScaledVector(right,.95);
  const cp=Math.cos(camPitch);const c=new THREE.Vector3(t.x+Math.sin(camYaw)*cp*camDist,t.y+Math.sin(camPitch)*camDist,t.z+Math.cos(camYaw)*cp*camDist);
  {const hd=camHitD(t,c);camDistNow+=(hd-camDistNow)*(hd<camDistNow?1-Math.pow(.0001,dt):1-Math.pow(.25,dt));const k=camDistNow/camDist;c.x=t.x+(c.x-t.x)*k;c.y=t.y+(c.y-t.y)*k;c.z=t.z+(c.z-t.z)*k}
  const gy=ground(c.x,c.z)+1.5;if(c.y<gy)c.y=gy;if(HOUSE){const r=HOUSE.r;c.x=clamp(c.x,r.ox-r.W/2+.5,r.ox+r.W/2-.5);c.z=clamp(c.z,r.oz-r.D/2+.5,r.oz+r.D/2-.5);c.y=Math.min(c.y,r.H-.3)}
