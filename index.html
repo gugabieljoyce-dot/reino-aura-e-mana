@@ -389,7 +389,7 @@ body.mob.land #wmLeg{width:160px;font-size:10.5px;padding:8px 10px}body.mob.land
 <script>
 // Modelos 3D CC0 (KayKit, Kay Lousberg): personagens animados, esqueletos e construções medievais
 const A={ok:false,clips:{},chars:{},world:null,weap:null,q:{clips:{}},fauna:{}};
-const BUILD='v46';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
+const BUILD='v47';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
 function showErr(e,extra){try{let d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#5a0f14;color:#fff;font:12px/1.4 monospace;padding:8px 10px;border-radius:8px;white-space:pre-wrap;max-height:40vh;overflow:auto';document.body.appendChild(d)}
  d.textContent='Erro: '+(e&&e.message||e)+'\n'+((e&&e.stack)||'').split('\n').slice(0,4).join('\n')+(extra?'\n'+extra:'')}catch(_){}}
 addEventListener('error',ev=>showErr(ev.error||ev.message));
@@ -790,7 +790,7 @@ function qSlotsInit(){const sc=QC.body.m.sc;sc.traverse(o=>{if(o.isSkinnedMesh)o
  const mk=(bone,off)=>{const inv=fr(bone).invert();return {bone,q:inv,p:off.clone().applyQuaternion(inv),s:1}};
  QSLOT.handslotr=mk('hand_r',new THREE.Vector3(-.085,-.03,.012));
  QSLOT.handslotl=mk('hand_l',new THREE.Vector3(.085,-.03,.012));
- QSLOT.head=mk('Head',new THREE.Vector3(0,-.015,.012))}
+ QSLOT.head=mk('Head',new THREE.Vector3(0,-.015,.012));QSLOT.hipl=mk('pelvis',new THREE.Vector3(.25,.1,.07))}
 // orientação de cada objeto na mão (pose T, palma para baixo): lâmina para frente
 const QBW=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,1,0),new THREE.Vector3(0,0,1),new THREE.Vector3(1,0,0)));
 const QBS=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(-1,0,0),new THREE.Vector3(0,0,1),new THREE.Vector3(0,1,0)));
@@ -1339,8 +1339,21 @@ function helmModel(){const g=new THREE.Group(),st=new THREE.MeshPhongMaterial({c
 function hatModel(){const g=new THREE.Group(),pu=new THREE.MeshLambertMaterial({color:0x3a2a7a}),go=new THREE.MeshPhongMaterial({color:0xd8b04a,shininess:80}),add=(geo,m,x,y,z)=>{const q=new THREE.Mesh(geo,m);q.position.set(x,y,z);q.castShadow=true;g.add(q);return q};
  add(new THREE.CylinderGeometry(.27,.27,.014,20),pu,0,.13,0);add(new THREE.CylinderGeometry(.14,.142,.04,16),go,0,.15,0);
  const c=add(new THREE.ConeGeometry(.14,.34,16),pu,0,.32,-.02);c.rotation.x=-.25;const t=add(new THREE.SphereGeometry(.025,8,6),go,0,.48,-.07);return g}
+
+// v47: bainha na cintura; a espada só fica na mão em combate
+function sheathModel(id){const k=(id||'').replace(/m$/,''),d=Object.assign({},SWD.base,SWD[k]||{}),g=new THREE.Group();
+ const lm=new THREE.MeshPhongMaterial({color:0x3a2416,shininess:20,specular:0x2a2018}),mm=new THREE.MeshPhongMaterial({color:d.gc,shininess:90,specular:0xaaaaaa});
+ const L=d.bl+.02,w=d.bw*2.1,add=(geo,m,y,sx=1,sz=1)=>{const q=new THREE.Mesh(geo,m);q.position.y=y;q.scale.set(sx,1,sz);q.castShadow=true;g.add(q);return q};
+ add(new THREE.CylinderGeometry(w*.42,w*.5,L,8),lm,.07+L/2,1,.45);add(new THREE.CylinderGeometry(w*.56,w*.56,.07,8),mm,.1,1,.5);add(new THREE.CylinderGeometry(w*.53,w*.53,.05,8),mm,.07+L*.42,1,.5);
+ add(new THREE.ConeGeometry(w*.44,.16,8),mm,.07+L+.06,1,.45).rotation.x=Math.PI;
+ const hilt=swordModel(id);hilt.traverse(q=>{if(q===hilt.userData.bmesh||q===hilt.userData.tip)q.visible=false});g.add(hilt);g.userData.hilt=hilt;return g}
+const SHV={t:-99,foeT:0,foe:false};
+function sheathTick(c){const n=pb&&pb.sword,sh=pb&&pb.sheath;if(!n||!sh)return;
+ if(clock-SHV.foeT>.4){SHV.foeT=clock;SHV.foe=!!DUEL||(typeof MOBS!=='undefined'&&MOBS.some(m=>!m.dead&&m.aggro&&m.mesh&&Math.abs(m.mesh.position.x-P.pos.x)<16&&Math.abs(m.mesh.position.z-P.pos.z)<16))}
+ if(c.oneT>0||L.charging||SHV.foe||P.hurtT<1.5)SHV.t=clock;const drawn=!P.med&&!HOUSE&&clock-SHV.t<5;
+ if(n.visible!==drawn){n.visible=drawn;sh.userData.hilt.visible=!drawn;if(started)try{sfx(drawn?'draw':'sheath')}catch(e){}}}
 const SWQ=[new THREE.Quaternion(),new THREE.Quaternion(),new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()];
-function swTick(c,dt){const n=pb&&pb.sword,piv=n&&n.userData.piv;if(!piv||!pm)return;const k=c.cur&&Object.keys(c.acts).find(q=>c.acts[q]===c.cur);const run=!window.__swOff&&c.oneT<=0&&(LOCO.has(k)||k==='Idle'||k==='Jump_Idle');
+function swTick(c,dt){try{sheathTick(c)}catch(e){}const n=pb&&pb.sword,piv=n&&n.userData.piv;if(!piv||!pm||!n.visible)return;const k=c.cur&&Object.keys(c.acts).find(q=>c.acts[q]===c.cur);const run=!window.__swOff&&c.oneT<=0&&(LOCO.has(k)||k==='Idle'||k==='Jump_Idle');
  const u=piv.userData;u.t=(u.t||0)+((run?1:0)-(u.t||0))*Math.min(1,dt*(run?6:14));const t=u.t;if(t<.01){piv.quaternion.set(0,0,0,1);return}
  const [qn,qd,cd,hp,d]=SWQ,R=window.__swr||[.75,.5,.6];n.updateWorldMatrix(true,false);n.getWorldQuaternion(qn);n.getWorldPosition(hp);cd.set(0,1,0).applyQuaternion(qn);
  hp.sub(pm.position);hp.y=0;if(hp.lengthSq()<1e-6)hp.set(1,0,0);hp.normalize();const ry=pm.rotation.y;
@@ -1359,7 +1372,7 @@ function buildPlayerM(k){const L={'Herói da Profecia':['rogue_hooded',[]],'Espa
    const gs=sz.clone().multiplyScalar(2.2);gs[ax]=sz[ax]*.62;const g=new THREE.Mesh(new THREE.BoxGeometry(gs.x,gs.y,gs.z),new THREE.MeshBasicMaterial({color:0xffd04a,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));
    g.position.copy(ce);g.position[ax]=b.max[ax]-sz[ax]*.33;n.add(g);glow=g;pb.blade=g}
   else{const o=new THREE.Mesh(G.sph,new THREE.MeshBasicMaterial({color:0xff5a3a}));o.scale.setScalar(Math.max(.05,Math.min(sz.x,sz.y,sz.z)*.95));const hl=new THREE.Sprite(new THREE.SpriteMaterial({map:DOT,color:0xff3a1a,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false}));hl.scale.setScalar(3.2);o.add(hl);o.position.copy(ce);o.position[ax]=b.max[ax];n.add(o);pb.orb=o}};
- glow=null;let swm=null;if(pb.sword&&pctl.q&&L[1][0]!=='1H_Axe')swm=swapSword(pb.sword,S.gear.arma);if(pb.sword){fx(pb.sword,true);if(swm){bladeMat=swm.userData.bmesh.material;swm.userData.tip.material=bladeMat}else if(S.gear.arma==='w3'){bladeMat.color.setHex(0xff9a8a);bladeMat.emissive.setHex(0x220000)}}if(pb.staff)fx(pb.staff,false);pctl.o.traverse(q=>{if(q.isMesh)q.castShadow=true});loopTo(pctl,'Idle',0)}
+ glow=null;let swm=null;if(pb.sword&&pctl.q&&L[1][0]!=='1H_Axe')swm=swapSword(pb.sword,S.gear.arma);if(pb.sword){fx(pb.sword,true);if(swm){bladeMat=swm.userData.bmesh.material;swm.userData.tip.material=bladeMat;const hs=qSlot(pctl.o,'hipl');if(hs){const sh=sheathModel(S.gear.arma);sh.scale.setScalar(.46);sh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(.22,-.62,-.75).normalize());hs.add(sh);pb.sheath=sh;pb.sword.visible=false;SHV.t=-99}}else if(S.gear.arma==='w3'){bladeMat.color.setHex(0xff9a8a);bladeMat.emissive.setHex(0x220000)}}if(pb.staff)fx(pb.staff,false);pctl.o.traverse(q=>{if(q.isMesh)q.castShadow=true});loopTo(pctl,'Idle',0)}
 function buildPlayer(){if(pm)scene.remove(pm);const k=klass(S);pctl=null;if(A.ok){const r=buildPlayerM(k);try{clothInit()}catch(e){console.warn(e)}return r}const look={
  'Herói da Profecia':{body:0xeee4cc,legs:0x3a3a5a,cape:0xb3242c,weapon:'both'},'Espadachim de Aura':{body:0x3f5a8a,legs:0x2a3040,cape:0x1f2a40,weapon:'sword'},
  'Mago':{body:0x6b3fa0,legs:0x4a2a78,weapon:'staff'},'Aprendiz de magia':{body:0x5a4a8a,legs:0x3a3a5a,weapon:'staff'},'Sem afinidade':{body:0x7a5a3a,legs:0x4a3a2a,weapon:'sword'}}[k];
@@ -2079,7 +2092,9 @@ function sfx(n){const c=SND.ctx;if(!c||c.state!=='running'||!CFG.sfx||!CFG.vol)r
  case'open':tone(440,t,.12,'triangle',.07,0,660);noise(t,.12,.08,2500,'highpass');break;
  case'click':tone(880,t,.05,'square',.04);break;
  case'potion':for(let i=0;i<4;i++)tone(500+i*120+Math.random()*80,t+i*.06,.1,'sine',.08,0,900);break;
- case'step':noise(t,.05,.08,500*r,'lowpass',150);break}}
+ case'step':noise(t,.05,.08,500*r,'lowpass',150);break;
+ case'draw':noise(t,.22,.18,2200*r,'bandpass',5200*r);tone(1900*r,t+.12,.12,'triangle',.03);break;
+ case'sheath':noise(t,.18,.14,1600*r,'bandpass',900*r);noise(t+.17,.05,.2,500,'lowpass',200);break}}
 /* música ambiente gerada na hora: acordes suaves + notas soltas (sem arquivos externos) */
 const MUS={next:0,i:0};
 function musStart(){if(MUS.iv)return;MUS.iv=setInterval(musTick,250)}
