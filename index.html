@@ -279,6 +279,8 @@ button.big:active{transform:translateY(3px);box-shadow:0 2px 0 #7a4a16,0 6px 16p
 #dhud .mt{display:flex;justify-content:space-between;gap:6px;color:#cbb995;margin:3px 0}
 #dhud .ck{color:#e8d8b8;margin:2px 0}#dhud .ck.ok{color:#8fe07a;text-decoration:line-through;opacity:.85}
 body.mob.land #dhud{position:absolute;right:0;width:178px;font-size:10px;padding:6px 8px}body.mob.land #dhud b{font-size:10.5px}
+#dhud{pointer-events:auto;touch-action:none;cursor:pointer;position:relative}#dhud .dx{position:absolute;top:-9px;left:-9px;width:24px;height:24px;border-radius:50%;background:#2a1626;border:1.5px solid rgba(255,214,140,.6);color:#ffe2a0;font:900 14px/20px Nunito,sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+#dhud.min{width:auto!important;padding:5px 10px;border-radius:999px;display:inline-flex!important;align-items:center;gap:6px;white-space:nowrap;font-weight:800;color:#ffe2a0}#dhud.min .pg{font-size:10px;color:#cbb995;font-weight:700}body.mob.land #dhud.min{right:0;position:absolute}
 #rbanner{position:fixed;left:50%;top:22%;transform:translate(-50%,-8px);text-align:center;font:800 clamp(20px,3.4vw,34px) Cinzel,serif;color:#ffe2a0;text-shadow:0 2px 0 #3a0e0e,0 0 18px rgba(0,0,0,.8);opacity:0;transition:opacity .5s,transform .5s;pointer-events:none;z-index:6;letter-spacing:.04em}
 #rbanner small{display:block;font:800 11px Nunito,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#9fd0ff;margin-bottom:2px}#rbanner.on{opacity:1;transform:translate(-50%,0)}
 
@@ -387,7 +389,7 @@ body.mob.land #wmLeg{width:160px;font-size:10.5px;padding:8px 10px}body.mob.land
 <script>
 // Modelos 3D CC0 (KayKit, Kay Lousberg): personagens animados, esqueletos e construções medievais
 const A={ok:false,clips:{},chars:{},world:null,weap:null,q:{clips:{}},fauna:{}};
-const BUILD='v41';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
+const BUILD='v42';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
 function showErr(e,extra){try{let d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#5a0f14;color:#fff;font:12px/1.4 monospace;padding:8px 10px;border-radius:8px;white-space:pre-wrap;max-height:40vh;overflow:auto';document.body.appendChild(d)}
  d.textContent='Erro: '+(e&&e.message||e)+'\n'+((e&&e.stack)||'').split('\n').slice(0,4).join('\n')+(extra?'\n'+extra:'')}catch(_){}}
 addEventListener('error',ev=>showErr(ev.error||ev.message));
@@ -1981,11 +1983,14 @@ const RMSG={trap:'Cuidado: o chão desta sala tem espinhos que sobem e descem.',
 const RTYPE={start:'Entrada',combat:'Combate',trap:'Armadilhas',key:'Guardião da chave',treasure:'Tesouro',shrine:'Santuário',boss:'Chefe',leaf:'Passagem'};
 let dhT=0,rbT=null;
 function roomBanner(r){const e=$('#rbanner');if(!e)return;e.innerHTML=`<small>${esc(RTYPE[r.t]||'')}</small>${esc(r.nm||'')}`;e.classList.add('on');clearTimeout(rbT);rbT=setTimeout(()=>e.classList.remove('on'),2300)}
-function dhudDraw(){const e=$('#dhud');if(!e)return;if(!DG||inDung<0){e.style.display='none';$('#quests').style.display='';return}e.style.display='block';$('#quests').style.display='none';
+let DHMIN=localStorage.getItem('ram_dhmin')==='1';
+function dhudToggle(){DHMIN=!DHMIN;localStorage.setItem('ram_dhmin',DHMIN?'1':'0');dhudDraw()}
+function dhudDraw(){const e=$('#dhud');if(!e)return;if(!e.dataset.v42){e.dataset.v42=1;e.addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();if(!started)return;dhudToggle()})}if(!DG||inDung<0){e.style.display='none';$('#quests').style.display='';return}e.style.display='block';$('#quests').style.display='none';e.classList.toggle('min',DHMIN);
  const d=DUNG[DG.i],R0=DG.rooms,cur=R0[DG.cur]||R0[0],vis=R0.filter(r=>r.vis).length,alive=MOBS.filter(m=>m.dung&&!m.dead&&m.room===cur.id).length,tot=MOBS.filter(m=>m.dung&&!m.dead).length;
  const ch=DG.ints.filter(it=>'open' in it),chO=ch.filter(it=>it.open).length,gate=DG.gate&&DG.gate.open,boss=dState&&dState.boss;
  const ck=(ok,t)=>`<div class="ck${ok?' ok':''}">${ok?'✔':'◆'} ${t}</div>`;
- e.innerHTML=`${dState&&dState.sneak?'<div class="snk-tag">🕶 Entrada clandestina</div>':''}<b>${esc(d.n)}<span class="rk" style="border-color:${d.css};color:${d.css}">Rank ${RANKS[d.rank]}</span></b>
+ if(DHMIN){const st=[DG.key,gate,boss].filter(Boolean).length;e.innerHTML=`📜 Dungeon <span class="pg">${st}/3 · ☠ ${tot}</span> ▾`;return}
+ e.innerHTML=`<span class="dx" title="Minimizar">–</span>${dState&&dState.sneak?'<div class="snk-tag">🕶 Entrada clandestina</div>':''}<b>${esc(d.n)}<span class="rk" style="border-color:${d.css};color:${d.css}">Rank ${RANKS[d.rank]}</span></b>
  <div class="rm">${esc(cur.nm||'')} <i>· ${esc(RTYPE[cur.t]||'')}</i></div>
  <div class="mt"><span>👹 ${alive} na sala</span><span>☠ ${tot} restantes</span></div>
  ${ck(DG.key,'Pegar a Chave de Ossos')}${ck(gate,'Abrir o portão do chefe')}${ck(boss,'Derrotar '+esc(d.boss))}
