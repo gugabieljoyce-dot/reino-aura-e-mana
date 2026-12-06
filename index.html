@@ -282,7 +282,7 @@ body.hasbar #ztitle{top:26%}
 <script>
 // Modelos 3D CC0 (KayKit, Kay Lousberg): personagens animados, esqueletos e construções medievais
 const A={ok:false,clips:{},chars:{},world:null,weap:null,q:{clips:{}}};
-const BUILD='v25';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
+const BUILD='v26';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
 function showErr(e,extra){try{let d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#5a0f14;color:#fff;font:12px/1.4 monospace;padding:8px 10px;border-radius:8px;white-space:pre-wrap;max-height:40vh;overflow:auto';document.body.appendChild(d)}
  d.textContent='Erro: '+(e&&e.message||e)+'\n'+((e&&e.stack)||'').split('\n').slice(0,4).join('\n')+(extra?'\n'+extra:'')}catch(_){}}
 addEventListener('error',ev=>showErr(ev.error||ev.message));
@@ -653,7 +653,7 @@ function qChar(look,ok,height=3.4){const v=qLook(look),gk=v.g?'f':'m',gd=QC.body
  if(v.b&&QC.hair.Hair_Beard){const h=bindTo(QC.hair.Hair_Beard,sk,qBodyMat(gk,{name:'Hair',map:QC.hair.Hair_Beard.material.map},v));h.frustumCulled=false;par.add(h)}
  const cl=QPAL.cloth[v.c%8],pc=QPAL.pants[(v.c+1)%4],lc=QPAL.leather[(v.c+2)%4],vc=QPAL.vest[v.c%4];
  for(const [k,g] of outfitGeo(gk,ok)){const mat=k==='pants'?qMat('cloth',pc):k==='vest'?qMat('leather',vc):k==='boots'||k==='belt'||k==='gloves'?qMat('leather',lc):k==='plate'?qMat('plate',0xb9bcc4):k==='cape'?qMat('cloth',new THREE.Color(cl).multiplyScalar(.85).getHex(),{side:THREE.DoubleSide}):k==='skirt'?qMat('cloth',cl,{side:THREE.DoubleSide}):qMat('cloth',cl);
-  const m=new THREE.SkinnedMesh(g,mat);m.bind(sk,body.bindMatrix);m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;par.add(m)}
+  const m=new THREE.SkinnedMesh(g,mat);m.name='q_'+k;m.bind(sk,body.bindMatrix);m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;par.add(m)}
  const s=height/1.8;o.scale.setScalar(s);return {o,v,sk,gk}}
 /* ---------- integração com o jogo ---------- */
 const QSLOT={};
@@ -1058,7 +1058,7 @@ function buildPlayerM(k){const L={'Herói da Profecia':['rogue_hooded',[]],'Espa
    g.position.copy(ce);g.position[ax]=b.max[ax]-sz[ax]*.33;n.add(g);glow=g;pb.blade=g}
   else{const o=new THREE.Mesh(G.sph,new THREE.MeshBasicMaterial({color:0xff5a3a}));o.scale.setScalar(Math.max(.05,Math.min(sz.x,sz.y,sz.z)*.95));const hl=new THREE.Sprite(new THREE.SpriteMaterial({map:DOT,color:0xff3a1a,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false}));hl.scale.setScalar(3.2);o.add(hl);o.position.copy(ce);o.position[ax]=b.max[ax];n.add(o);pb.orb=o}};
  glow=null;if(pb.sword){fx(pb.sword,true);if(S.gear.arma==='w3'){bladeMat.color.setHex(0xff9a8a);bladeMat.emissive.setHex(0x220000)}}if(pb.staff)fx(pb.staff,false);pctl.o.traverse(q=>{if(q.isMesh)q.castShadow=true});loopTo(pctl,'Idle',0)}
-function buildPlayer(){if(pm)scene.remove(pm);const k=klass(S);pctl=null;if(A.ok)return buildPlayerM(k);const look={
+function buildPlayer(){if(pm)scene.remove(pm);const k=klass(S);pctl=null;if(A.ok){const r=buildPlayerM(k);try{clothInit()}catch(e){console.warn(e)}return r}const look={
  'Herói da Profecia':{body:0xeee4cc,legs:0x3a3a5a,cape:0xb3242c,weapon:'both'},'Espadachim de Aura':{body:0x3f5a8a,legs:0x2a3040,cape:0x1f2a40,weapon:'sword'},
  'Mago':{body:0x6b3fa0,legs:0x4a2a78,weapon:'staff'},'Aprendiz de magia':{body:0x5a4a8a,legs:0x3a3a5a,weapon:'staff'},'Sem afinidade':{body:0x7a5a3a,legs:0x4a3a2a,weapon:'sword'}}[k];
  pm=char(Object.assign({hair:0x5a3418,eyes:0x1a1a2a,bladeMat},look));scene.add(pm);pb=pm.userData.b;
@@ -2014,9 +2014,44 @@ function animateM(dt,charging){const c=pctl,v=Math.hypot(P.vx,P.vz);let base='Id
  loopTo(c,base,P.air?.12:base==='Idle'?.26:.22,ts);
  if(c.oneT>0&&P.anim&&/^c|heavy|lunge|land/.test(P.anim)&&P.at>.3&&v>1.4)c.oneT=Math.min(c.oneT,.001);
  if(P.spin>0)P.spin-=dt;if(P.cast>0)P.cast-=dt;
- pm.rotation.y=lerpAng(pm.rotation.y,P.face,1-Math.exp(-dt*(P.dodge>0||(P.anim&&P.at<.25)||charging?26:10)));pm.rotation.z=P.dodge>0||P.air?0:(P.lean||0);
+ pm.rotation.y=lerpAng(pm.rotation.y,P.face,1-Math.exp(-dt*(P.dodge>0||(P.anim&&P.at<.25)||charging?26:10)));pm.rotation.z=P.dodge>0||P.air?0:(P.lean||0)*.25;
  if(CFG.camF&&P.mvPrev&&P.dodge<=0&&!charging&&!P.med&&performance.now()-CAMIN>1000){const want=P.mda+Math.PI;let d=((want-camYaw+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;if(Math.abs(d)<2.2)camYaw+=d*(1-Math.exp(-dt*1.2*Math.min(1,Math.hypot(P.vx,P.vz)/6)))}
- tickCtl(c,dt);pm.position.copy(P.pos)}
+ tickCtl(c,dt);pm.position.copy(P.pos);try{bodyFx(dt)}catch(e){}}
+/* ===== corpo articulado: coluna dobra, cabeça olha a direção, capa de tecido com física ===== */
+const _q1=new THREE.Quaternion(),_q2=new THREE.Quaternion(),_v1=new THREE.Vector3(),_v2=new THREE.Vector3(),_v3=new THREE.Vector3();
+function rotW(b,axis,ang){if(!b||!ang)return;b.parent.getWorldQuaternion(_q1);_q2.setFromAxisAngle(axis,ang);const inv=_q1.clone().invert();b.quaternion.premultiply(inv.multiply(_q2).multiply(_q1))}
+let CLOTH=null;
+function clothInit(){if(CLOTH){scene.remove(CLOTH.mesh);CLOTH.geo.dispose();CLOTH=null}if(!pctl)return;const src=pctl.o.getObjectByName('q_cape');if(!src)return;
+ const g=src.geometry,n=g.attributes.position.count,cols=13,rows=Math.round(n/cols);if(cols*rows!==n)return;
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(n*3),3));geo.setAttribute('uv',g.attributes.uv);geo.setIndex(g.index);
+ const m0=src.material,mesh=new THREE.Mesh(geo,new THREE.MeshPhongMaterial({color:m0.color,map:m0.map,side:THREE.DoubleSide,shininess:4,specular:0x0c0c0c}));mesh.frustumCulled=false;mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);src.visible=false;
+ CLOTH={src,mesh,geo,n,cols,rows,p:new Float32Array(n*3),o:new Float32Array(n*3),t:new Float32Array(n*3),ok:false}}
+function clothTick(dt){const C=CLOTH;if(!C||!C.src.parent)return;const {src,n,cols,rows,p,o,t}=C;
+ for(let i=0;i<n;i++){src.boneTransform(i,_v1).applyMatrix4(src.matrixWorld);t[i*3]=_v1.x;t[i*3+1]=_v1.y;t[i*3+2]=_v1.z}
+ if(!C.ok||Math.hypot(p[0]-t[0],p[1]-t[1],p[2]-t[2])>3){p.set(t);o.set(t);C.ok=true}
+ const f=_v2.set(Math.sin(pm.rotation.y),0,Math.cos(pm.rotation.y)),h=Math.min(dt,1/30)/2,g=-14*h*h,wind=Math.sin(clock*2.3)*.0008;
+ for(let st=0;st<2;st++){
+  for(let r=0;r<rows;r++){const tt=r/(rows-1),ks=r===0?1:.07+.28*(1-tt)*(1-tt);for(let c=0;c<cols;c++){const i=(r*cols+c)*3;
+   if(r===0){o[i]=p[i]=t[i];o[i+1]=p[i+1]=t[i+1];o[i+2]=p[i+2]=t[i+2];continue}
+   for(let a=0;a<3;a++){const v=(p[i+a]-o[i+a])*.95;o[i+a]=p[i+a];p[i+a]+=v+(a===1?g:a===0?wind*tt:0);p[i+a]+=(t[i+a]-p[i+a])*ks}}}
+  for(let it=0;it<3;it++){for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const a=r*cols+c;
+   if(c<cols-1)cons(a,a+1);if(r<rows-1)cons(a,a+cols)}}
+  for(let r=1;r<rows;r++){const tt=r/(rows-1),mx=.06+.55*tt;for(let c=0;c<cols;c++){const i=(r*cols+c)*3;let dx=p[i]-t[i],dy=p[i+1]-t[i+1],dz=p[i+2]-t[i+2];
+   const fd=dx*f.x+dz*f.z;if(fd>0){p[i]-=f.x*fd;p[i+2]-=f.z*fd;dx-=f.x*fd;dz-=f.z*fd}const L=Math.hypot(dx,dy,dz);if(L>mx){const k=mx/L;p[i]=t[i]+dx*k;p[i+1]=t[i+1]+dy*k;p[i+2]=t[i+2]+dz*k}}}}
+ function cons(a,b){const ia=a*3,ib=b*3,rx=t[ib]-t[ia],ry=t[ib+1]-t[ia+1],rz=t[ib+2]-t[ia+2],rl=Math.hypot(rx,ry,rz),dx=p[ib]-p[ia],dy=p[ib+1]-p[ia+1],dz=p[ib+2]-p[ia+2],l=Math.hypot(dx,dy,dz)||1e-6,d=(l-rl)/l*.5;
+  const wa=a<cols?0:1,wb=1,s=wa+wb;p[ia]+=dx*d*2*wa/s;p[ia+1]+=dy*d*2*wa/s;p[ia+2]+=dz*d*2*wa/s;p[ib]-=dx*d*2*wb/s;p[ib+1]-=dy*d*2*wb/s;p[ib+2]-=dz*d*2*wb/s}
+ C.geo.attributes.position.array.set(p);C.geo.attributes.position.needsUpdate=true;C.geo.computeVertexNormals();C.mesh.visible=pm.visible}
+function bodyFx(dt){if(!pctl||!pm)return;const B=pctl._sb||(pctl._sb=(()=>{const o={};pctl.o.traverse(q=>{if(q.isBone&&/^(spine_01|spine_02|spine_03|neck_01|head)$/.test(q.name))o[q.name]=q});return o})());
+ for(const k in B){const b=B[k];if(b._mod&&b.quaternion.equals(b._mod))b.quaternion.copy(b._orig);(b._orig||(b._orig=new THREE.Quaternion())).copy(b.quaternion)}
+ pm.updateMatrixWorld(true);
+ if(B.spine_02){const v=Math.hypot(P.vx,P.vz),acc=(v-(P.lastV??v))/Math.max(dt,1e-3);P.lastV=v;P.accS=(P.accS||0)+(clamp(acc,-30,30)-(P.accS||0))*(1-Math.exp(-dt*6));
+  const fw=_v3.set(Math.sin(pm.rotation.y),0,Math.cos(pm.rotation.y)),rt=_v1.set(Math.cos(pm.rotation.y),0,-Math.sin(pm.rotation.y)),up=_v2.set(0,1,0);
+  const busy=P.dodge>0||P.air||(P.anim&&P.at<.4)||P.med,lean=busy?0:(P.lean||0)*2.2,fwd=busy?0:clamp(P.accS*.012,-.1,.14)+Math.min(.08,v*.006);
+  let d=((P.face-pm.rotation.y+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;d=busy?0:clamp(d,-.7,.7);
+  rotW(B.spine_02,fw,lean*.5);rotW(B.spine_03,fw,lean*.5);rotW(B.spine_01,rt,fwd*.6);rotW(B.spine_03,rt,fwd*.4);
+  rotW(B.neck_01,fw,-lean*.6);rotW(B.neck_01,up,d*.35);rotW(B.head,up,d*.35);rotW(B.spine_03,up,d*.15);
+  for(const k in B){const b=B[k];(b._mod||(b._mod=new THREE.Quaternion())).copy(b.quaternion)}pm.updateMatrixWorld(true)}
+ clothTick(dt)}
 let camDistNow=7;
 function camHitD(t,c){colCells();const L=Math.hypot(c.x-t.x,c.z-t.z),D=camDist;if(L<.01)return D;const N=Math.ceil(L/.35);
  for(let i=2;i<=N;i++){const f=i/N,x=t.x+(c.x-t.x)*f,z=t.z+(c.z-t.z)*f,y=t.y+(c.y-t.y)*f;let hit=y<ground(x,z)+.4;
@@ -2469,7 +2504,7 @@ function loop(now){requestAnimationFrame(loop);const rdt=(now-last)/1000,dt=Math
  for(let i=FX.length-1;i>=0;i--){const f=FX[i];f.t+=dt;const k=Math.min(1,f.t/f.life);f.upd(k,dt);if(k>=1){f.end&&f.end();FX.splice(i,1)}}
  updP(SP,dt);updP(BP,dt);if(window.__camO){const o=window.__camO;camera.position.set(o[0],o[1],o[2]);camera.lookAt(o[3],height(o[3],o[4]),o[4]);if(typeof updGrass==='function')updGrass(o[3],o[4])}if(composer)composer.render();else renderer.render(scene,camera)}
 requestAnimationFrame(loop);
-window.__dbg={cam:(...a)=>{window.__camO=a},enterDungeon:i=>enterDungeon(i),leaveDungeon:()=>leaveDungeon(),DG:()=>DG,killMob:m=>killMob(m),dState:()=>dState,rb:()=>refreshBoard(),qTick:()=>qTick(),qText:q=>qText(q),qProg:q=>qProg(q),hs:()=>({HOUSE:HOUSE&&{nm:HOUSE.sp.nm,kind:HOUSE.sp.kind},HSTOP,curInt:curInt&&curInt.label,joy:joy&&{x:joy.x,y:joy.y,sp:joy.sp,ox:joy.ox,oy:joy.oy}}),enterHouse:sp=>enterHouse(sp),leaveHouse:()=>leaveHouse(),tapAttack:()=>tapAttack(),lots:()=>{const c={};(window.LOTS||[]).forEach(l=>c[l.tag]=(c[l.tag]||0)+1);return{c,box:BOX.length,walk:WALK.length}},st:()=>({face:+P.face.toFixed(2),mda:+(P.mda||0).toFixed(2),lean:+(P.lean||0).toFixed(3),yaw:+camYaw.toFixed(2),v:+Math.hypot(P.vx,P.vz).toFixed(2),clip:pctl&&pctl.cur&&pctl.cur.getClip().name,dodge:+P.dodge.toFixed(2),oneT:pctl&&+pctl.oneT.toFixed(2)}),spawn:(t,x,z)=>spawn(t,x,z),build:()=>buildPlayer(),grimPanel:()=>grimPanel(),castSpell:id=>castSpell(id),selSlot:i=>selSlot(i),GR,mob:()=>MOBS,mk(L,anim='Idle',t=.5){const out=[];L.forEach(([k,sh,x,z,ry],i)=>{const c=makeChar(k,sh,1.6);c.root.position.set(x,height(x,z),z);c.root.rotation.y=ry||0;scene.add(c.root);loopTo(c,anim,0);c.mixer.update(t);out.push(c)});return out.length},lineup(){const ks=['knight','mage','barbarian','rogue_hooded'];for(let i=0;i<8;i++){const k=ks[i%4],v={h:i,s:i%3,c:(i+1)%5};const c=makeChar(k,[],1.6,PROP.head,v);const x=-200-7+i*2,z=60-4.5;c.root.position.set(x,height(x,z),z);c.root.rotation.y=0;scene.add(c.root);loopTo(c,'Idle',0,1);c.mixer.update(.1)}},camDbg(){const t=P.pos.clone();t.y+=3.05;const r=new THREE.Vector3(Math.cos(camYaw),0,-Math.sin(camYaw));t.addScaledVector(r,.95);const cp=Math.cos(camPitch);const c=new THREE.Vector3(t.x+Math.sin(camYaw)*cp*camDist,t.y+Math.sin(camPitch)*camDist,t.z+Math.cos(camYaw)*cp*camDist);colCells();const out=[];const L=Math.hypot(c.x-t.x,c.z-t.z),N=Math.ceil(L/.35);for(let i=2;i<=N;i++){const f=i/N,x=t.x+(c.x-t.x)*f,z=t.z+(c.z-t.z)*f,y=t.y+(c.y-t.y)*f;if(y<ground(x,z)+.4)out.push(['g',i,y,ground(x,z)]);const a=COLG.get(Math.floor(x/CGS)*100003+Math.floor(z/CGS));if(a)for(const q of a){if(q.r<.4)continue;if(Math.hypot(x-q.x,z-q.z)<q.r+(q.r<1.2?1.5:.3))out.push(['c',i,q])}for(const b of BOX){if(x>b.x1-.25&&x<b.x2+.25&&z>b.z1-.25&&z<b.z2+.25)out.push(['b',i,b])}}return JSON.stringify({t,c,hd:camHitD(t,c),out:out.slice(0,6)})},craftHub,profPanel,libPanel,gather,NODES,INT,crfHit,closePanel,statusPanel,get CRF(){return CRF},get Q(){return Q},get QL(){return QL},get PR(){return PR},coarse,startDuel,DUELS,duelPanel,mapPanel,get DUEL(){return DUEL},ANIMALS,WALK,get info(){renderer.info.reset();renderer.render(scene,camera);return Object.assign({},renderer.info.render)},scene,P,get S(){return S},shopPanel,kingPanel,buildPlayer,setYaw:v=>camYaw=v,setCam:(d,pt)=>{camDist=d;camPitch=pt},NPCS,enterDungeon,MOBS:()=>MOBS,releaseRight,releaseLeft,tapAttack,startMed,trainPanel,trainHit,get MTR(){return MTR},spellLib,mgDraw,aim:d=>aim(d),get PROJ(){return PROJ},get clock(){return clock},get paused(){return paused},growUp:()=>growUp(),postoPanel:()=>postoPanel(),get pm(){return pm},MED,medPress:()=>medPress(),medNeed:()=>medNeed()};
+window.__dbg={cam:(...a)=>{window.__camO=a},CLOTH:()=>CLOTH,bodyFx:d=>bodyFx(d),enterDungeon:i=>enterDungeon(i),leaveDungeon:()=>leaveDungeon(),DG:()=>DG,killMob:m=>killMob(m),dState:()=>dState,rb:()=>refreshBoard(),qTick:()=>qTick(),qText:q=>qText(q),qProg:q=>qProg(q),hs:()=>({HOUSE:HOUSE&&{nm:HOUSE.sp.nm,kind:HOUSE.sp.kind},HSTOP,curInt:curInt&&curInt.label,joy:joy&&{x:joy.x,y:joy.y,sp:joy.sp,ox:joy.ox,oy:joy.oy}}),enterHouse:sp=>enterHouse(sp),leaveHouse:()=>leaveHouse(),tapAttack:()=>tapAttack(),lots:()=>{const c={};(window.LOTS||[]).forEach(l=>c[l.tag]=(c[l.tag]||0)+1);return{c,box:BOX.length,walk:WALK.length}},st:()=>({face:+P.face.toFixed(2),mda:+(P.mda||0).toFixed(2),lean:+(P.lean||0).toFixed(3),yaw:+camYaw.toFixed(2),v:+Math.hypot(P.vx,P.vz).toFixed(2),clip:pctl&&pctl.cur&&pctl.cur.getClip().name,dodge:+P.dodge.toFixed(2),oneT:pctl&&+pctl.oneT.toFixed(2)}),spawn:(t,x,z)=>spawn(t,x,z),build:()=>buildPlayer(),grimPanel:()=>grimPanel(),castSpell:id=>castSpell(id),selSlot:i=>selSlot(i),GR,mob:()=>MOBS,mk(L,anim='Idle',t=.5){const out=[];L.forEach(([k,sh,x,z,ry],i)=>{const c=makeChar(k,sh,1.6);c.root.position.set(x,height(x,z),z);c.root.rotation.y=ry||0;scene.add(c.root);loopTo(c,anim,0);c.mixer.update(t);out.push(c)});return out.length},lineup(){const ks=['knight','mage','barbarian','rogue_hooded'];for(let i=0;i<8;i++){const k=ks[i%4],v={h:i,s:i%3,c:(i+1)%5};const c=makeChar(k,[],1.6,PROP.head,v);const x=-200-7+i*2,z=60-4.5;c.root.position.set(x,height(x,z),z);c.root.rotation.y=0;scene.add(c.root);loopTo(c,'Idle',0,1);c.mixer.update(.1)}},camDbg(){const t=P.pos.clone();t.y+=3.05;const r=new THREE.Vector3(Math.cos(camYaw),0,-Math.sin(camYaw));t.addScaledVector(r,.95);const cp=Math.cos(camPitch);const c=new THREE.Vector3(t.x+Math.sin(camYaw)*cp*camDist,t.y+Math.sin(camPitch)*camDist,t.z+Math.cos(camYaw)*cp*camDist);colCells();const out=[];const L=Math.hypot(c.x-t.x,c.z-t.z),N=Math.ceil(L/.35);for(let i=2;i<=N;i++){const f=i/N,x=t.x+(c.x-t.x)*f,z=t.z+(c.z-t.z)*f,y=t.y+(c.y-t.y)*f;if(y<ground(x,z)+.4)out.push(['g',i,y,ground(x,z)]);const a=COLG.get(Math.floor(x/CGS)*100003+Math.floor(z/CGS));if(a)for(const q of a){if(q.r<.4)continue;if(Math.hypot(x-q.x,z-q.z)<q.r+(q.r<1.2?1.5:.3))out.push(['c',i,q])}for(const b of BOX){if(x>b.x1-.25&&x<b.x2+.25&&z>b.z1-.25&&z<b.z2+.25)out.push(['b',i,b])}}return JSON.stringify({t,c,hd:camHitD(t,c),out:out.slice(0,6)})},craftHub,profPanel,libPanel,gather,NODES,INT,crfHit,closePanel,statusPanel,get CRF(){return CRF},get Q(){return Q},get QL(){return QL},get PR(){return PR},coarse,startDuel,DUELS,duelPanel,mapPanel,get DUEL(){return DUEL},ANIMALS,WALK,get info(){renderer.info.reset();renderer.render(scene,camera);return Object.assign({},renderer.info.render)},scene,P,get S(){return S},shopPanel,kingPanel,buildPlayer,setYaw:v=>camYaw=v,setCam:(d,pt)=>{camDist=d;camPitch=pt},NPCS,enterDungeon,MOBS:()=>MOBS,releaseRight,releaseLeft,tapAttack,startMed,trainPanel,trainHit,get MTR(){return MTR},spellLib,mgDraw,aim:d=>aim(d),get PROJ(){return PROJ},get clock(){return clock},get paused(){return paused},growUp:()=>growUp(),postoPanel:()=>postoPanel(),get pm(){return pm},MED,medPress:()=>medPress(),medNeed:()=>medNeed()};
 
 /* ================= NASCIMENTO (tela inicial) ================= */
 const cr=$('#create');
