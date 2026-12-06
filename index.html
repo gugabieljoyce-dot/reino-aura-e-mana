@@ -389,7 +389,7 @@ body.mob.land #wmLeg{width:160px;font-size:10.5px;padding:8px 10px}body.mob.land
 <script>
 // Modelos 3D CC0 (KayKit, Kay Lousberg): personagens animados, esqueletos e construções medievais
 const A={ok:false,clips:{},chars:{},world:null,weap:null,q:{clips:{}},fauna:{}};
-const BUILD='v50';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
+const BUILD='v51';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
 function showErr(e,extra){try{let d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#5a0f14;color:#fff;font:12px/1.4 monospace;padding:8px 10px;border-radius:8px;white-space:pre-wrap;max-height:40vh;overflow:auto';document.body.appendChild(d)}
  d.textContent='Erro: '+(e&&e.message||e)+'\n'+((e&&e.stack)||'').split('\n').slice(0,4).join('\n')+(extra?'\n'+extra:'')}catch(_){}}
 addEventListener('error',ev=>showErr(ev.error||ev.message));
@@ -496,11 +496,11 @@ const GEAR=[
  {id:'a2',slot:'armadura',n:'Cota de Malha',p:700,hp:35,def:.1,r:2,d:'+35 de vida · 10% menos dano.'},
  {id:'a3',slot:'armadura',n:'Armadura de Placas Real',p:3900,hp:80,def:.2,spd:-.04,r:5,d:'+80 de vida · 20% menos dano · um pouco mais lenta.'},
  {id:'a4',slot:'armadura',for:'mana',n:'Manto do Arquimago',p:3200,hp:40,def:.1,mreg:.35,r:4,d:'+40 de vida · 10% menos dano · mana +35%.'},
- {id:'j1',slot:'joia',n:'Anel do Vigor',p:280,hreg:1.2,d:'Regenera 1,2 de vida por segundo.'},
- {id:'j2',slot:'joia',for:'mana',n:'Amuleto da Brisa',p:950,mreg:.4,d:'Regeneração de mana +40%.'},
- {id:'j3',slot:'joia',for:'core',n:'Amuleto do Sol',p:950,areg:.4,d:'Regeneração de aura +40%.'},
- {id:'j4',slot:'joia',n:'Botas do Vento',p:750,spd:.12,d:'Corre 12% mais rápido.'},
- {id:'j5',slot:'joia',n:'Anel do Guerreiro',p:2600,dmg:6,def:.06,r:4,d:'+6 de dano · 6% menos dano.'},
+ {id:'j1',slot:'anel',k:'vida',n:'Anel do Vigor',p:280,hreg:1.2,d:'Regenera 1,2 de vida por segundo.'},
+ {id:'j2',slot:'amuleto',for:'mana',n:'Amuleto da Brisa',p:950,mreg:.4,d:'Regeneração de mana +40%.'},
+ {id:'j3',slot:'amuleto',for:'core',n:'Amuleto do Sol',p:950,areg:.4,d:'Regeneração de aura +40%.'},
+ {id:'j4',slot:'botas',n:'Botas do Vento',p:750,spd:.12,d:'Corre 12% mais rápido.'},
+ {id:'j5',slot:'anel',k:'forca',n:'Anel do Guerreiro',p:2600,dmg:6,def:.06,r:4,d:'+6 de dano · 6% menos dano.'},
  {id:'e1',slot:'escudo',n:'Escudo Redondo',p:320,def:.07,d:'7% menos dano.',show:['Round_Shield','Barbarian_Round_Shield']},
  {id:'e2',slot:'cabeca',n:'Elmo de Cavaleiro',p:480,hp:12,def:.05,d:'+12 de vida · 5% menos dano.',show:['Knight_Helmet','Barbarian_Hat']},
  {id:'e3',slot:'cabeca',for:'mana',n:'Chapéu de Mago',p:380,mreg:.12,mag:.05,d:'Mana +12% · magias +5%.',show:['Mage_Hat']},
@@ -508,14 +508,14 @@ const GEAR=[
  {id:'w4',slot:'arma',for:'sword',cap:1,n:'Espada do Grifo Real',p:15000,dmg:34,aur:.3,r:8,d:'Raríssima: só na Capital. +34 de dano · técnicas de aura +30%.'},
  {id:'s4',slot:'arma',for:'mana',cap:1,n:'Cajado Estelar',p:16000,mag:.9,mreg:.3,r:8,d:'Raríssimo: só na Capital. Magias +90% · mana +30%.',show:['2H_Staff'],hide:['1H_Wand']},
  {id:'a5',slot:'armadura',cap:1,n:'Armadura do Dragão Dourado',p:14000,hp:120,def:.26,spd:-.03,r:8,d:'Raríssima: só na Capital. +120 de vida · 26% menos dano.'},
- {id:'j6',slot:'joia',cap:1,n:'Anel Real do Leão',p:9000,dmg:10,def:.08,hreg:1,r:7,d:'Raro: só na Capital. +10 de dano · 8% menos dano · +1 de vida por segundo.'},
+ {id:'j6',slot:'anel',k:'forca',cap:1,n:'Anel Real do Leão',p:9000,dmg:10,def:.08,hreg:1,r:7,d:'Raro: só na Capital. +10 de dano · 8% menos dano · +1 de vida por segundo.'},
  {id:'e5',slot:'capa',cap:1,n:'Capa Real Escarlate',p:6000,spd:.08,hreg:1,def:.04,r:6,d:'Rara: só na Capital. Corre 8% mais rápido · +1 de vida por segundo · 4% menos dano.'}];
 const SHOPS={ferreiro:{n:'Ferreiro Real',t:'“Aço forjado para a guarda do Rei. Para mercenários, só com ouro na mão.”',items:['w1','w2','w3','w4']},
  arcana:{n:'Torre Arcana',t:'“Cajados afinados com a mana do ar. Só respondem a quem sente a mana.”',items:['s1','s2','s3','a4','s4']},
  armadura:{n:'Armaduraria',t:'“Cada placa salva uma vida. A sua, de preferência.”',items:['a1','a2','a3','a5']},
  joias:{n:'Joalheria Aurora',t:'“Pedras encantadas pelos magos da corte.”',items:['j1','j2','j3','j4','j5','j6']},
  alfaiate:{n:'Alfaiate e Escudeiro',t:'“Escudos, elmos, chapéus e capas sob medida.”',items:['e1','e2','e3','e4','e5']}};
-const SLOTN={arma:'Arma',armadura:'Armadura',joia:'Acessório',escudo:'Escudo',cabeca:'Cabeça',capa:'Capa'};
+const SLOTN={arma:'Arma',armadura:'Armadura',anel:'Anel',anel2:'Anel 2',amuleto:'Amuleto',botas:'Botas',escudo:'Escudo',cabeca:'Cabeça',capa:'Capa'};
 const GI=id=>GEAR.find(g=>g.id===id);
 const gs=k=>{let v=0;if(S&&S.gear)for(const sl in S.gear){const g=GI(S.gear[sl]);if(g&&g[k])v+=g[k]}if(typeof BUF!=='undefined'&&typeof clock!=='undefined'){if(k==='dmg'&&BUF.dmg>clock)v+=8;if(k==='def'&&BUF.def>clock)v+=.25}return v};
 const MT=[
@@ -1302,6 +1302,9 @@ function localBox(n){const b=new THREE.Box3();n.updateMatrixWorld(true);const in
 
 /* ---------- v41: aparência do equipamento ---------- */
 function gearMig(){if(!S||!S.gear)return;if(S.gear.extra){const g=GI(S.gear.extra);delete S.gear.extra;if(g&&!S.gear[g.slot])S.gear[g.slot]=g.id}
+ if(!S.v51g){S.v51g=1;if(S.gear.joia){const g=GI(S.gear.joia);delete S.gear.joia;if(g)S.gear[g.slot]=g.id}
+  for(const sl of['amuleto','botas']){if(S.gear[sl])continue;let best=null;(S.owned||[]).forEach(id=>{const g=GI(id);if(g&&g.slot===sl&&canUse(g)&&(!best||g.p>best.p))best=g});if(best)S.gear[sl]=best.id}
+  const rs=(S.owned||[]).map(GI).filter(g=>g&&g.slot==='anel'&&canUse(g)&&!Object.values(S.gear).includes(g.id)).sort((a,b)=>b.p-a.p);for(const g of rs){if(S.gear.anel&&S.gear.anel2)break;const o=GI(S.gear.anel);if(o&&o.k===g.k)continue;S.gear[S.gear.anel?'anel2':'anel']=g.id}}
  if(!S.v41g){S.v41g=1;for(const sl of['escudo','cabeca','capa']){if(S.gear[sl])continue;let best=null;(S.owned||[]).forEach(id=>{const g=GI(id);if(g&&g.slot===sl&&canUse(g)&&(!best||g.p>best.p))best=g});if(best){S.gear[sl]=best.id;if(best.hp){S.hpMax+=best.hp;S.hp+=best.hp}}}}}
 function plOutfit(key,show){const base=qOutfit(key,show,qLook(S.look)),o=Object.assign({},QOUT[base]),col={},ar=(S.gear.armadura||'').replace(/m$/,'');
  if(base==='knight'){o.plate=0;o.pauld=0;o.vest=1}
@@ -2200,22 +2203,26 @@ function alchPanel(place){const capt=place==='capital',PM=capt?CAPM:1,PL=POT.fil
 const price=it=>{const m=it.match(/^(.*?)(?: \((.+)\))?$/);const base=ITEMS[m[1]]||5;const d=m[2]?DUNG.find(x=>RANKS[x.rank]===m[2]):null;return Math.round(base*(d?d.mult:1))};
 function marketPanel(place){const its=Object.entries(S.inv);const tot=its.reduce((s,[k,n])=>s+price(k)*n,0);
  openPanel('Mercado',`<p>Partes de monstros e animais raros. Não precisa de pedido: é só caçar e vender.</p>${its.length?its.map(([k,n])=>`<div class="row"><div class="t"><b>${esc(k)} × ${n}</b><small>${price(k)} ouro cada</small></div><span class="price">${fmt(price(k)*n)} ouro</span><button data-act="sell" data-v="${esc(k)}">Vender</button></div>`).join('')+`<div class="btns"><button data-act="all">Vender tudo (${fmt(tot)} ouro)</button></div>`:'<p>Sua bolsa está vazia.</p>'}${Object.keys(S.cons||{}).map(k=>`<div class="row"><div class="t"><b>${CONS[k].n} × ${S.cons[k]}</b><small>feito por você · ${CONS[k].v} ouro cada</small></div><button data-act="sellc" data-v="${k}">Vender 1</button></div>`).join('')}<p class="dim">Peles, presas e núcleos também servem de ingrediente na alquimia e na forja.</p>${place==='cidade'?`<h3>Mercador de Valdória · equipamento simples</h3><p class="dim">Mais barato que na Capital, mas só o básico. Itens raros só lá.</p>${gearRows(VSHOP,1)}`:''}`,
- {buy(id){if(place==='cidade'&&VSHOP.includes(id)&&gearBuy(id,1))marketPanel(place)},eq(id){equip(id);marketPanel(place)},un(id){unequip(GI(id).slot);marketPanel(place)},sellc(k){if(!S.cons[k])return;S.cons[k]--;S.gold+=CONS[k].v;if(!S.cons[k])delete S.cons[k];marketPanel(place)},sell(k){const n=S.inv[k];if(!n)return;S.gold+=price(k)*n;delete S.inv[k];marketPanel(place)},all(){S.gold+=tot;S.inv={};marketPanel(place)}})}
+ {buy(id){if(place==='cidade'&&VSHOP.includes(id)&&gearBuy(id,1))marketPanel(place)},eq(id){equip(id);marketPanel(place)},un(id){unequipId(id);marketPanel(place)},sellc(k){if(!S.cons[k])return;S.cons[k]--;S.gold+=CONS[k].v;if(!S.cons[k])delete S.cons[k];marketPanel(place)},sell(k){const n=S.inv[k];if(!n)return;S.gold+=price(k)*n;delete S.inv[k];marketPanel(place)},all(){S.gold+=tot;S.inv={};marketPanel(place)}})}
 const canUse=g=>!g.for||(g.for==='mana'?hasMana():g.for==='core'?!!S.core:(!!S.core||!hasMana()));
-function equip(id){const g=GI(id);if(!g)return;const old=GI(S.gear[g.slot]);if(old&&old.hp){S.hpMax-=old.hp;S.hp=Math.min(S.hp,S.hpMax)}S.gear[g.slot]=id;if(g.hp){S.hpMax+=g.hp;S.hp+=g.hp}if(started)buildPlayer()}
+const isEq=id=>!!S.gear&&Object.values(S.gear).includes(id);
+const eqSlot=id=>Object.keys(S.gear).find(k=>S.gear[k]===id);
+function unequipId(id){const k=eqSlot(id);if(k)unequip(k)}
+function ringSlot(g){for(const k of['anel','anel2']){const o=GI(S.gear[k]);if(o&&o.k===g.k)return k}return !S.gear.anel?'anel':!S.gear.anel2?'anel2':'anel'}
+function equip(id){const g0=GI(id);if(!g0||isEq(id))return;const g=g0.slot==='anel'?Object.assign({},g0,{slot:ringSlot(g0)}):g0;const old=GI(S.gear[g.slot]);if(old&&g0.slot==='anel'&&old.k===g0.k&&old.id!==id)msg(`Não dá para usar dois anéis do mesmo tipo: ${old.n} foi trocado por ${g0.n}.`);if(old&&old.hp){S.hpMax-=old.hp;S.hp=Math.min(S.hp,S.hpMax)}S.gear[g.slot]=id;if(g.hp){S.hpMax+=g.hp;S.hp+=g.hp}if(started)buildPlayer()}
 function unequip(sl){const old=GI(S.gear[sl]);if(old&&old.hp){S.hpMax-=old.hp;S.hp=Math.min(S.hp,S.hpMax)}delete S.gear[sl];if(started)buildPlayer()}
 
 const CAPM=1.5,VSHOP=['w1','s1','a1','j1','e1','e4'];
-function gearRows(ids,mult){return ids.map(id=>{const g=GI(id),pr=Math.round(g.p*mult),own=S.owned.includes(id),eq=S.gear[g.slot]===id;let why='';
+function gearRows(ids,mult){return ids.map(id=>{const g=GI(id),pr=Math.round(g.p*mult),own=S.owned.includes(id),eq=isEq(id);let why='';
   if(!canUse(g))why=g.for==='mana'?'Exige afinidade com mana':g.for==='core'?'Exige núcleo de aura':'Só para quem luta sem magia';
   else if(!own&&g.r&&(!licensed()||S.rank<g.r))why=`Exige carteira rank ${RANKS[g.r]}`;else if(!own&&S.gold<pr)why='Ouro insuficiente';
   return`<div class="row"><div class="t"><b>${g.cap?'<span style="color:#ffcf3f">★ </span>':''}${g.n}</b><small>${SLOTN[g.slot]} · ${g.d}${why?' · '+why:''}</small></div><span class="price">${own?(eq?'equipado':'na bolsa'):fmt(pr)+' ouro'}</span>${eq?`<button class="ghost" data-act="un" data-v="${id}">Tirar</button>`:own?`<button data-act="eq" data-v="${id}" ${canUse(g)?'':'disabled'}>Equipar</button>`:`<button data-act="buy" data-v="${id}" ${why?'disabled':''}>Comprar</button>`}</div>`}).join('')}
 function gearBuy(id,mult){const g=GI(id),pr=g&&Math.round(g.p*mult);if(!g||S.owned.includes(id)||S.gold<pr||!canUse(g)||(g.r&&(!licensed()||S.rank<g.r)))return false;S.gold-=pr;S.owned.push(id);equip(id);msg(`Você comprou ${g.n} e já equipou.`);emit(SP,P.pos.x,P.pos.y+1.5,P.pos.z,40,0xffd04a,3,1,2);return true}
 function shopPanel(k){const sh=SHOPS[k];
  openPanel(sh.n,`<p>${sh.t}</p>${k==='ferreiro'?'<div class="btns"><button data-act="forge">⚒ Estudar forja e usar a bigorna</button></div>':''}<div class="grid2"><div class="kv"><span>Seu ouro</span><b>${fmt(S.gold)}</b></div><div class="kv"><span>Carteira</span><b>${licensed()?'rank '+RANKS[S.rank]:'sem licença'}</b></div></div>
- <p class="dim">Preços da Capital: tudo custa 50% a mais que em Valdória. Os itens com ★ são raros e só existem aqui.</p>${gearRows(sh.items,CAPM)}`,
+ <p class="dim">Preços da Capital: tudo custa 50% a mais que em Valdória. Os itens com ★ são raros e só existem aqui.</p>${k==='joias'?'<p class="dim">Dá para usar ao mesmo tempo: <b>2 anéis</b> (de tipos diferentes), <b>1 amuleto</b> e <b>botas</b>. Dois anéis do mesmo tipo não somam: o novo troca o antigo.</p>':''}${gearRows(sh.items,CAPM)}`,
  {buy(id){if(gearBuy(id,CAPM))shopPanel(k)},
-  forge(){craftHub('fer','capital')},eq(id){equip(id);shopPanel(k)},un(id){unequip(GI(id).slot);shopPanel(k)}})}
+  forge(){craftHub('fer','capital')},eq(id){equip(id);shopPanel(k)},un(id){unequipId(id);shopPanel(k)}})}
 function kingPanel(){const r=licensed()?S.rank:-1,hero=klass(S)==='Herói da Profecia',can=r>=6&&!S.royal;
  const line=hero?'Aura e mana no mesmo sangue... A profecia é verdadeira. O reino estará pronto quando você estiver.':r<0?'Um viajante sem carteira? Registre-se no Posto Mercenário de Valdória e volte quando seu nome for conhecido.':r<3?`Rank ${RANKS[r]}... O reino precisa de gente forte. Conquiste as dungeons e cresça.`:r<6?`Ouvi falar de você, mercenário rank ${RANKS[r]}. Chegue ao rank B e terei uma honra para você.`:S.royal?'Cavaleiro do Reino, a coroa confia em sua lâmina.':'Seu nome ecoa pelas tavernas. Ajoelhe-se.';
  openPanel('Palácio Real',`<p>O Rei <b>Aldric III de Aurélia</b> observa você do trono de pedra branca.</p><p>“${line}”</p>
@@ -3097,8 +3104,8 @@ const FGEAR=[
  {id:'f3',slot:'armadura',n:'Couraça de Couro e Ferro',p:520,hp:24,def:.07},
  {id:'f4',slot:'arma',for:'mana',n:'Cajado de Prata Rúnica',p:1500,mag:.24,show:['2H_Staff'],hide:['1H_Wand']},
  {id:'f5',slot:'arma',for:'sword',n:'Espada de Prata',p:1800,dmg:14,aur:.12},
- {id:'f6',slot:'joia',for:'mana',n:'Anel de Cristal de Mana',p:1600,mreg:.22,mag:.08},
- {id:'f7',slot:'joia',for:'core',n:'Medalhão de Brasa',p:1600,areg:.25,aur:.06},
+ {id:'f6',slot:'anel',k:'mana',for:'mana',n:'Anel de Cristal de Mana',p:1600,mreg:.22,mag:.08},
+ {id:'f7',slot:'amuleto',for:'core',n:'Medalhão de Brasa',p:1600,areg:.25,aur:.06},
  {id:'f8',slot:'armadura',n:'Armadura de Placas Prateadas',p:4200,hp:55,def:.16},
  {id:'f9',slot:'arma',for:'sword',n:'Lâmina do Artesão',p:7000,dmg:26,aur:.24}];
 const gDesc=g=>{const a=[];if(g.dmg)a.push(`+${g.dmg} de dano`);if(g.hp)a.push(`+${g.hp} de vida`);if(g.def)a.push(`${Math.round(g.def*100)}% menos dano`);if(g.mag)a.push(`magias +${Math.round(g.mag*100)}%`);if(g.mreg)a.push(`mana +${Math.round(g.mreg*100)}%`);if(g.areg)a.push(`regeneração de aura +${Math.round(g.areg*100)}%`);if(g.aur)a.push(`técnicas de aura +${Math.round(g.aur*100)}%`);return a.join(' · ')+'.'};
@@ -3176,7 +3183,7 @@ function finishCraft(){const c=CRF;CRF=null;const r=c.r,p=c.p,hits=c.res.filter(
  else if(t==='mat'){const n=qual==='exc'?2:1;S.mat[id]=(S.mat[id]||0)+n;got=`${n} ${id}`}
  else{let gid=qual==='exc'&&!S.owned.includes(id+'m')?id+'m':id;if(S.owned.includes(gid))gid=S.owned.includes(id+'m')?id:id+'m';
   if(S.owned.includes(gid)){S.gold+=Math.round(GI(gid).p*.4);got=`uma peça repetida, vendida por ${Math.round(GI(gid).p*.4)} ouro`}
-  else{S.owned.push(gid);const g=GI(gid);if(canUse(g)&&(!S.gear[g.slot]||GI(S.gear[g.slot]).p<g.p))equip(gid);got=g.n+(S.gear[g.slot]===gid?' (equipado)':'')}}
+  else{S.owned.push(gid);const g=GI(gid);if(canUse(g)&&(!S.gear[g.slot]||GI(S.gear[g.slot]).p<g.p||(g.slot==='anel'&&!S.gear.anel2)))equip(gid);got=g.n+(isEq(gid)?' (equipado)':'')}}
  const first=!S.made[r.id];S.made[r.id]=(S.made[r.id]||0)+1;const gap=S.prof[p].lv-r.lv;
  let xp=Math.round((15+r.lv*18)*{exc:1.3,boa:1,com:.7}[qual]*(gap>=3?.15:gap===2?.5:1))+(first?20+r.lv*25:0);const up=profXp(p,xp);
  emit(SP,P.pos.x,P.pos.y+1.4,P.pos.z,45,p==='alq'?0x9aff7a:0xffb060,3,1,2);
@@ -3194,10 +3201,10 @@ function profPanel(back){pInit();const mats=Object.keys(MATS).filter(n=>haveIt(n
  openPanel('Ofícios e bolsa',`${xpBar('alq')}${xpBar('fer')}
  <p class="dim">Estude alquimia no Herbanário da Vila (até Nv 3), no Alquimista Real da Capital (até Nv 7) e na Biblioteca da Academia (até Nv 10). Forja: Ferraria da Vila, Ferreiro Real e Biblioteca.</p>
  <h3>Consumíveis feitos por você</h3>${cs.length?cs.map(id=>`<div class="row"><div class="t"><b>${CONS[id].n} × ${S.cons[id]}</b><small>${CONS[id].d}</small></div><button data-act="use" data-v="${id}">Usar</button></div>`).join(''):'<p class="dim">Nada ainda. Prepare poções num caldeirão.</p>'}
- <h3>Equipamentos forjados</h3>${fg.length?fg.map(id=>{const g=GI(id),eq=S.gear[g.slot]===id;return`<div class="row"><div class="t"><b>${g.n}</b><small>${SLOTN[g.slot]} · ${g.d}</small></div>${eq?`<button class="ghost" data-act="un" data-v="${id}">Tirar</button>`:`<button data-act="eq" data-v="${id}" ${canUse(g)?'':'disabled'}>Equipar</button>`}</div>`}).join(''):'<p class="dim">Nada ainda.</p>'}
+ <h3>Equipamentos forjados</h3>${fg.length?fg.map(id=>{const g=GI(id),eq=isEq(id);return`<div class="row"><div class="t"><b>${g.n}</b><small>${SLOTN[g.slot]} · ${g.d}</small></div>${eq?`<button class="ghost" data-act="un" data-v="${id}">Tirar</button>`:`<button data-act="eq" data-v="${id}" ${canUse(g)?'':'disabled'}>Equipar</button>`}</div>`}).join(''):'<p class="dim">Nada ainda.</p>'}
  <h3>Materiais</h3>${mats.length||parts.length?`<div class="grid2">${mats.map(n=>`<div class="kv"><span>${MATS[n].ico} ${n}</span><b>${haveIt(n)}</b></div>`).join('')}${parts.map(n=>`<div class="kv"><span>${n}</span><b>${haveIt(n)}</b></div>`).join('')}</div>`:'<p class="dim">Colha ervas brilhantes e minere pedras com veios pelo mundo (aperte E perto delas). Partes de monstros também servem.</p>'}
  ${back?'<div class="btns"><button class="ghost" data-act="back">Voltar</button></div>':''}`,
- {use(id){useCons(id);profPanel(back)},eq(id){equip(id);profPanel(back)},un(id){unequip(GI(id).slot);profPanel(back)},back(){back&&back()}})}
+ {use(id){useCons(id);profPanel(back)},eq(id){equip(id);profPanel(back)},un(id){unequipId(id);profPanel(back)},back(){back&&back()}})}
 function libPanel(m){pInit();openPanel('Biblioteca da Academia',`${hasMana()?'<div class="ltabs"><button class="ghost" data-act="tm">Tomos de magia</button><button class="on" data-act="to">Alquimia e forja</button></div>':''}${m?`<p style="color:#ffe9a8">${m}</p>`:''}${xmStudy()}<p>Estantes até o teto com tratados de alquimia e metalurgia. Aqui se estuda até o nível 10, mas sem caldeirão nem bigorna: pratique na Vila ou na Capital.</p>
  ${['alq','fer'].map(p=>{const q=S.prof[p],st=S.study[p]||{d:-1,n:0},n=st.d===S.day?st.n:0,sc=15+q.lv*25,can=q.lv<10&&n<2&&S.fatigue+20<=100&&S.gold>=sc&&q.lv>=3;
   return xpBar(p)+`<div class="row"><div class="t"><b>Estudar ${PROFN[p]}</b><small>+${SXP(q.lv)} exp · +20 fadiga${q.lv<3?' · <i>exige nível 3 (aprenda o básico na Vila)</i>':n>=2?' · <i>já estudou 2 vezes hoje</i>':''}</small></div><span class="price">${fmt(sc)} ouro</span><button data-act="s" data-v="${p}" ${can?'':'disabled'}>Estudar</button></div>`}).join('')}`,
