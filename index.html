@@ -389,7 +389,7 @@ body.mob.land #wmLeg{width:160px;font-size:10.5px;padding:8px 10px}body.mob.land
 <script>
 // Modelos 3D CC0 (KayKit, Kay Lousberg): personagens animados, esqueletos e construções medievais
 const A={ok:false,clips:{},chars:{},world:null,weap:null,q:{clips:{}},fauna:{}};
-const BUILD='v55';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
+const BUILD='v56';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
 function showErr(e,extra){try{let d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#5a0f14;color:#fff;font:12px/1.4 monospace;padding:8px 10px;border-radius:8px;white-space:pre-wrap;max-height:40vh;overflow:auto';document.body.appendChild(d)}
  d.textContent='Erro: '+(e&&e.message||e)+'\n'+((e&&e.stack)||'').split('\n').slice(0,4).join('\n')+(extra?'\n'+extra:'')}catch(_){}}
 addEventListener('error',ev=>showErr(ev.error||ev.message));
@@ -481,6 +481,8 @@ const POT=[
  {id:'a1',n:'Poção de Aura Menor',p:180,d:'+3 de capacidade e +0,3 de concentração. Exige núcleo.',r:0,st:'auraMax',v:3,tol:'tolA',core:1},
  {id:'m2',n:'Poção de Mana Superior',p:950,d:'+14 de mana máxima.',r:3,st:'manaMax',v:14,tol:'tolM',mana:1},
  {id:'a2',n:'Elixir de Aura',p:1250,d:'+11 de capacidade e +1,1 de concentração.',r:3,st:'auraMax',v:11,tol:'tolA',core:1},
+ {id:'m4',n:'Essência de Mana Pura',p:22000,d:'+85 de mana máxima. Lendária.',r:9,st:'manaMax',v:85,tol:'tolM',mana:1},
+ {id:'a4p',n:'Coração de Titã',p:26000,d:'+65 de capacidade e +6,5 de concentração. Lendário.',r:9,core:1,st:'auraMax',v:65,tol:'tolA'},
  {id:'m3',n:'Elixir Arcano Real',p:6500,d:'+40 de mana máxima.',r:6,st:'manaMax',v:40,tol:'tolM',mana:1},
  {id:'a3',n:'Sangue de Dragão',p:8000,d:'+32 de capacidade e +3,2 de concentração.',r:6,st:'auraMax',v:32,tol:'tolA',core:1}
 ];
@@ -509,12 +511,25 @@ const GEAR=[
  {id:'s4',slot:'arma',for:'mana',cap:1,n:'Cajado Estelar',p:16000,mag:.9,mreg:.3,r:8,d:'Raríssimo: só na Capital. Magias +90% · mana +30%.',show:['2H_Staff'],hide:['1H_Wand']},
  {id:'a5',slot:'armadura',cap:1,n:'Armadura do Dragão Dourado',p:14000,hp:120,def:.26,spd:-.03,r:8,d:'Raríssima: só na Capital. +120 de vida · 26% menos dano.'},
  {id:'j6',slot:'anel',k:'forca',cap:1,n:'Anel Real do Leão',p:9000,dmg:10,def:.08,hreg:1,r:7,d:'Raro: só na Capital. +10 de dano · 8% menos dano · +1 de vida por segundo.'},
+ {id:'w5',slot:'arma',for:'sword',cap:1,n:'Lâmina do Eclipse',p:42000,dmg:48,aur:.42,r:10,d:'Lendária: só na Capital. +48 de dano · técnicas de aura +42%.'},
+ {id:'w6',slot:'arma',for:'sword',cap:1,n:'Espada da Aurora',p:11000,dmg:27,aur:.2,hreg:.8,r:7,d:'Rara: só na Capital. +27 de dano · técnicas de aura +20% · +0,8 de vida por segundo.'},
+ {id:'s5',slot:'arma',for:'mana',cap:1,n:'Cajado do Vazio',p:45000,mag:1.25,mreg:.45,r:10,d:'Lendário: só na Capital. Magias +125% · mana +45%.',show:['2H_Staff'],hide:['1H_Wand']},
+ {id:'a7',slot:'armadura',for:'mana',cap:1,n:'Túnica Estelar',p:12000,hp:60,def:.14,mreg:.45,r:8,d:'Rara: só na Capital. +60 de vida · 14% menos dano · mana +45%.'},
+ {id:'a6',slot:'armadura',cap:1,n:'Couraça das Sombras',p:10000,hp:70,def:.18,spd:.06,r:7,d:'Rara: só na Capital. +70 de vida · 18% menos dano · corre 6% mais rápido.'},
+ {id:'a8',slot:'armadura',cap:1,n:'Armadura do Titã',p:40000,hp:220,def:.34,spd:-.05,r:10,d:'Lendária: só na Capital. +220 de vida · 34% menos dano · 5% mais lento.'},
+ {id:'j7',slot:'amuleto',cap:1,n:'Amuleto da Fênix',p:15000,hreg:2.2,areg:.3,mreg:.3,r:8,d:'Raro: só na Capital. +2,2 de vida por segundo · regeneração de aura e mana +30%.'},
+ {id:'j8',slot:'botas',cap:1,n:'Botas Aladas',p:8500,spd:.2,def:.03,r:7,d:'Raras: só na Capital. Corre 20% mais rápido · 3% menos dano.'},
+ {id:'j9',slot:'anel',k:'mana',cap:1,for:'mana',n:'Anel do Arcanista',p:7000,mag:.2,mreg:.3,r:6,d:'Raro: só na Capital. Magias +20% · mana +30%.'},
+ {id:'j10',slot:'anel',k:'vida',cap:1,n:'Anel da Vida Eterna',p:12000,hreg:2.5,hp:40,r:8,d:'Raro: só na Capital. +2,5 de vida por segundo · +40 de vida.'},
+ {id:'e6',slot:'escudo',cap:1,n:'Escudo do Leão Dourado',p:9000,def:.15,hp:40,r:7,d:'Raro: só na Capital. 15% menos dano · +40 de vida.',show:['Round_Shield','Barbarian_Round_Shield']},
+ {id:'e7',slot:'cabeca',cap:1,n:'Elmo do Dragão',p:11000,hp:60,def:.1,r:8,d:'Raro: só na Capital. +60 de vida · 10% menos dano.',show:['Knight_Helmet','Barbarian_Hat']},
+ {id:'e8',slot:'capa',cap:1,n:'Capa da Noite',p:9500,spd:.1,def:.06,hreg:.8,r:7,d:'Rara: só na Capital. Corre 10% mais rápido · 6% menos dano · +0,8 de vida por segundo.'},
  {id:'e5',slot:'capa',cap:1,n:'Capa Real Escarlate',p:6000,spd:.08,hreg:1,def:.04,r:6,d:'Rara: só na Capital. Corre 8% mais rápido · +1 de vida por segundo · 4% menos dano.'}];
-const SHOPS={ferreiro:{n:'Ferreiro Real',t:'“Aço forjado para a guarda do Rei. Para mercenários, só com ouro na mão.”',items:['w1','w2','w3','w4']},
- arcana:{n:'Torre Arcana',t:'“Cajados afinados com a mana do ar. Só respondem a quem sente a mana.”',items:['s1','s2','s3','a4','s4']},
- armadura:{n:'Armaduraria',t:'“Cada placa salva uma vida. A sua, de preferência.”',items:['a1','a2','a3','a5']},
- joias:{n:'Joalheria Aurora',t:'“Pedras encantadas pelos magos da corte.”',items:['j1','j2','j3','j4','j5','j6']},
- alfaiate:{n:'Alfaiate e Escudeiro',t:'“Escudos, elmos, chapéus e capas sob medida.”',items:['e1','e2','e3','e4','e5']}};
+const SHOPS={ferreiro:{n:'Ferreiro Real',t:'“Aço forjado para a guarda do Rei. Para mercenários, só com ouro na mão.”',items:['w1','w2','w3','w6','w4','w5']},
+ arcana:{n:'Torre Arcana',t:'“Cajados afinados com a mana do ar. Só respondem a quem sente a mana.”',items:['s1','s2','s3','a4','a7','s4','s5']},
+ armadura:{n:'Armaduraria',t:'“Cada placa salva uma vida. A sua, de preferência.”',items:['a1','a2','a3','a6','a5','a8']},
+ joias:{n:'Joalheria Aurora',t:'“Pedras encantadas pelos magos da corte.”',items:['j1','j2','j3','j4','j5','j9','j8','j6','j10','j7']},
+ alfaiate:{n:'Alfaiate e Escudeiro',t:'“Escudos, elmos, chapéus e capas sob medida.”',items:['e1','e2','e3','e4','e5','e8','e6','e7']}};
 const SLOTN={arma:'Arma',armadura:'Armadura',anel:'Anel',anel2:'Anel 2',amuleto:'Amuleto',botas:'Botas',escudo:'Escudo',cabeca:'Cabeça',capa:'Capa'};
 const GI=id=>GEAR.find(g=>g.id===id);
 const gs=k=>{let v=0;if(S&&S.gear)for(const sl in S.gear){const g=GI(S.gear[sl]);if(g&&g[k])v+=g[k]}if(typeof BUF!=='undefined'&&typeof clock!=='undefined'){if(k==='dmg'&&BUF.dmg>clock)v+=8;if(k==='def'&&BUF.def>clock)v+=.25}return v};
@@ -560,7 +575,7 @@ function xBar(v,c){return`<div class="kv"><span>Progresso</span><b>${Math.floor(
 function xmStudy(){if(!S.core||hasMana()||S.xaD)return'';const d=S.xmDay===S.day,can=!d&&S.gold>=XM.cost&&S.fatigue+XM.fat<=100;
  return`<h3>Estudar a mana (sem afinidade)</h3>${xBar(S.xm||0,'#6ab0ff')}<div class="row"><div class="t"><b>Sessão de estudo da mana</b><small>Para quem nasceu com aura. Muito difícil: só 1 sessão por dia · +${XM.fat} fadiga${d?' · <i>você já estudou hoje</i>':''}</small></div><span class="price">${fmt(XM.cost)} ouro</span><button data-act="xm" ${can?'':'disabled'}>Estudar</button></div>`}
 const XMT=['Você tenta sentir a mana do ar. Por um instante, quase consegue... mas a sua aura abafa tudo.','Os tratados dizem que a aura fecha os canais de mana. Você passa horas tentando abri-los.','Uma faísca azul na ponta do dedo! Some no mesmo segundo, mas existe.','Você decora os círculos básicos. Entender não é o mesmo que sentir, mas ajuda.','A cabeça dói. A aura briga com a mana dentro de você.','O bibliotecário balança a cabeça: "Pouquíssimos conseguem. Continue."'];
-const XMP={m1:4,m2:10,m3:22};
+const XMP={m1:4,m2:10,m3:22,m4:40};
 function xmWake(){S.xmD=1;S.talent=Math.max(S.talent||0,10);S.manaMax=S.mana=5;try{gInit()}catch(e){}save();sfx&&sfx('cast');try{buildPlayer()}catch(e){}}
 const xmPot=()=>S.core&&!hasMana();
 function xmDo(){if(!S.core||hasMana()||S.xmDay===S.day||S.gold<XM.cost||S.fatigue+XM.fat>100)return;S.gold-=XM.cost;S.fatigue+=XM.fat;S.xmDay=S.day;const g=R(2.4,4);S.xm=Math.min(100,(S.xm||0)+g);
@@ -1315,8 +1330,11 @@ function plOutfit(key,show){const base=qOutfit(key,show,qLook(S.look)),o=Object.
  else if(ar==='a3'){o.plate=1;o.pauld=1;o.vest=0;o.gloves=1;col.plate=0xe6eaf2;col.cloth=0x24387e;col.belt=0xd8b04a;col.metalG=1}
  else if(ar==='f8'){o.plate=1;o.pauld=1;o.vest=0;o.gloves=1;col.plate=0xc4ccd8;col.cloth=0x3a3f50;col.metalG=1}
  else if(ar==='a5'){o.plate=1;o.pauld=1;o.vest=0;o.gloves=1;col.plate=0xd8a83a;col.cloth=0x7a1420;col.belt=0xffe08a;col.metalG=1}
+ else if(ar==='a6'){o.plate=1;o.pauld=1;o.vest=0;o.gloves=1;col.plate=0x2a2a38;col.cloth=0x1a1424;col.belt=0x8a6aff;col.metalG=0}
+ else if(ar==='a8'){o.plate=1;o.pauld=1;o.vest=0;o.gloves=1;col.plate=0x9aa4b4;col.cloth=0x2a3a5a;col.belt=0xffd04a;col.metalG=1}
+ else if(ar==='a7'){o.skirt='robe';o.plate=0;o.pauld=0;o.vest=0;o.cape=0;col.cloth=0x1a2a6a;col.belt=0xe8e0ff}
  else if(ar==='a4'){o.skirt='robe';o.plate=0;o.pauld=0;o.vest=0;o.cape=0;col.cloth=0x34206a;col.belt=0xd8b04a}
- if(S.gear.capa){o.cape=1;o.capeL=1;col.cape=/^e5/.test(S.gear.capa)?0x9a1622:0x2c5a3a}
+ if(S.gear.capa){o.cape=1;o.capeL=1;col.cape=/^e5/.test(S.gear.capa)?0x9a1622:/^e8/.test(S.gear.capa)?0x1a1428:0x2c5a3a}
  else if(o.cape)col.cape=0xa8222c;
  const ok='pl_'+Object.keys(o).sort().map(k=>k+o[k]).join('');QOUT[ok]=o;return{ok,col}}
 const SWD={base:{bl:1.22,bw:.12,bc:0xb8bec8,gc:0x6a5a48,gw:.4,hc:0x4a2e1a,pc:0x707078,sh:60},
@@ -1326,6 +1344,8 @@ const SWD={base:{bl:1.22,bw:.12,bc:0xb8bec8,gc:0x6a5a48,gw:.4,hc:0x4a2e1a,pc:0x7
  f1:{bl:1.26,bw:.145,bc:0x989ca4,gc:0x46464c,gw:.44,hc:0x6a4424,pc:0x46464c,sh:40},
  f5:{bl:1.38,bw:.125,bc:0xfafcff,gc:0xc8d0dc,gw:.54,hc:0x3a3a4a,pc:0xc8d0dc,gem:0xbfe8ff,curl:1,ful:1,sh:150},
  f9:{bl:1.48,bw:.145,bc:0xe2e8f0,gc:0xd8b04a,gw:.6,hc:0x123a3a,pc:0xd8b04a,gem:0x3affd8,rune:0x3affd8,curl:1,sh:130},
+ w5:{bl:1.62,bw:.16,bc:0x2a1a3a,gc:0x9a6aff,gw:.74,hc:0x1a1020,pc:0xd8b8ff,gem:0xff3aff,rune:0xc86aff,curl:1,spike:1,ful:1,sh:180},
+ w6:{bl:1.42,bw:.14,bc:0xfff4e0,gc:0xff9a5a,gw:.6,hc:0xf0e0c0,pc:0xffb06a,gem:0xffd84a,rune:0xffc07a,curl:1,sh:140},
  w4:{bl:1.56,bw:.15,bc:0xfdfaf0,gc:0xffc83a,gw:.72,hc:0xf2f2f2,pc:0xffc83a,gem:0x4ac8ff,rune:0x8ad8ff,curl:1,spike:1,ful:1,sh:160}};
 function swordModel(id){const k=(id||'').replace(/[mR]$/,''),d=Object.assign({},SWD.base,SWD[k]||{}),ms=!!id&&k!==id;
  const g=new THREE.Group(),M=(c,o={})=>new THREE.MeshPhongMaterial(Object.assign({color:c,shininess:60,specular:0x777777},o)),add=(geo,m,x,y,z)=>{const q=new THREE.Mesh(geo,m);q.position.set(x,y,z);q.castShadow=true;g.add(q);return q};
@@ -1374,7 +1394,7 @@ function swTick(c,dt){try{sheathTick(c)}catch(e){}const n=pb&&pb.sword,piv=n&&n.
  qd.premultiply(qn.clone().invert()).multiply(qn);piv.quaternion.set(0,0,0,1).slerp(qd,t)}
 function buildPlayerM(k){const L={'Herói da Profecia':['rogue_hooded',[]],'Espadachim de Aura':['knight',['1H_Sword']],'Mago':['mage',['2H_Staff','Mage_Hat']],'Aprendiz de magia':['mage',['1H_Wand']],'Sem afinidade':['barbarian',['1H_Axe']]}[k];
  if(!S.look)S.look=randLook();gearMig();QPL=QC.ok?plOutfit(L[0],L[1]):null;try{pctl=makeChar(L[0],L[1],ageScale(),isKid()?.58:PROP.head,S.look)}finally{QPL=null}pm=pctl.root;scene.add(pm);pb={};
- if(pctl.q){const hg=S.gear.cabeca,hd=hg&&qSlot(pctl.o,'head');if(hd){const helm=/^e2/.test(hg);hd.add(helm?helmModel():hatModel());if(helm)pctl.o.traverse(q=>{if(q.name==='q_hair')q.visible=false})}}
+ if(pctl.q){const hg=S.gear.cabeca,hd=hg&&qSlot(pctl.o,'head');if(hd){const helm=/^e[27]/.test(hg);hd.add(helm?helmModel():hatModel());if(helm)pctl.o.traverse(q=>{if(q.name==='q_hair')q.visible=false})}}
  for(const sl in S.gear){const g=GI(S.gear[sl]);if(!g)continue;(g.show||[]).forEach(n=>{const q=pctl.o.getObjectByName(n);if(q)q.visible=true});(g.hide||[]).forEach(n=>{const q=pctl.o.getObjectByName(n);if(q)q.visible=false})}
  if(S.gear.escudo&&pctl.q){const g=GI(S.gear.escudo);if(g&&!(g.show||[]).some(n=>{const q=pctl.o.getObjectByName(n);return q&&q.visible})){const src=A.chars.knight.getObjectByName(g.show[0]);const sl=src&&qSlot(pctl.o,src.parent.name);if(sl){const c=qProp(src.clone(),src.name);c.visible=true;c.traverse(m=>{if(m.isMesh)m.castShadow=true});sl.add(c)}}}
  if(k==='Herói da Profecia'){const sw=A.chars.knight.getObjectByName('1H_Sword'),h=pctl.o.getObjectByName(sw.parent.name);const c=sw.clone();if(pctl.q)qProp(c,'1H_Sword');c.visible=true;h.add(c);pb.sword=c}
@@ -2286,7 +2306,7 @@ function postoPanel(){if(!S.merc&&ageOf()<14){openPanel('Posto Mercenário',`<p>
   drop(id){S.missions=S.missions.filter(x=>x.id!==id);postoPanel()},
   turn(id){const q=S.missions.find(x=>x.id===id);if(!q||!qDone(q))return;if(q.t==='deliver'){S.inv[q.it]--;if(!S.inv[q.it])delete S.inv[q.it]}S.gold+=q.gold;S.pts+=q.pts;S.missions=S.missions.filter(x=>x!==q);msg(`Pedido concluído: +${q.gold} ouro, +${ptsTxt(q.pts)}.`);postoPanel()},
   prom(){if(!canP)return;S.gold-=fee;S.rank++;refreshBoard();msg(`Promovido! Agora você é mercenário rank ${RANKS[S.rank]}. O quadro agora tem pedidos do seu novo nível.`);emit(BP,P.pos.x,P.pos.y+1,P.pos.z,60,0xffd04a,5,1.2,3);postoPanel()}})}
-function alchPanel(place){const capt=place==='capital',PM=capt?CAPM:1,PL=POT.filter(p=>capt||p.r<6),EM=capt?RYM:1;openPanel(capt?'Alquimista Real':'Alquimista',`<p>${capt?'<b>Poções Reais: custam 50% a mais e são 40% mais fortes.</b> Só aqui se vendem o Elixir Arcano Real e o Sangue de Dragão. ':''}“Poções de verdade custam caro. O corpo também se acostuma: cada dose rende menos, até descansar alguns dias.”</p><div class="btns"><button data-act="lab">⚗ Estudar alquimia e usar o laboratório</button></div>
+function alchPanel(place){const capt=place==='capital',PM=capt?CAPM:1,PL=POT.filter(p=>capt||p.r<6),EM=capt?RYM:1;openPanel(capt?'Alquimista Real':'Alquimista',`<p>${capt?'<b>Poções Reais: custam 50% a mais e são 40% mais fortes.</b> Só aqui se vendem os elixires raros e lendários. ':''}“Poções de verdade custam caro. O corpo também se acostuma: cada dose rende menos, até descansar alguns dias.”</p><div class="btns"><button data-act="lab">⚗ Estudar alquimia e usar o laboratório</button></div>
  <div class="grid2"><div class="kv"><span>Eficácia mana</span><b>${hasMana()||xmPot()?Math.round(S.tolM*100)+'%':'sem afinidade'}</b></div><div class="kv"><span>Eficácia aura</span><b>${S.core?Math.round(S.tolA*100)+'%':'sem núcleo'}</b></div></div>${xmPot()?`<p class="dim">Você usa aura, mas as poções de mana ajudam a abrir os canais de mana. Despertar: <b>${Math.floor(S.xm||0)}%</b>. Estudar na Biblioteca continua sendo o caminho principal; cada dose rende menos até você descansar.</p>`:''}
  ${PL.map(p=>{const pp=Math.round(p.p*PM);let why='';if(p.r&&(!licensed()||S.rank<p.r))why=`Exige carteira rank ${RANKS[p.r]}`;else if(p.core&&!S.core)why='Você não tem núcleo de aura';else if(p.mana&&!hasMana()&&!xmPot())why='Você não tem afinidade com mana';else if(S.gold<pp)why='Ouro insuficiente';
   const ef=p.mana&&xmPot()?` · <span style="color:#8ad0ff">para você: +${(XMP[p.id]*EM*S.tolM).toFixed(1)}% no despertar da mana</span>`:p.tol?` · rende agora +${(p.v*EM*S[p.tol]).toFixed(1)}`:` · na bolsa: ${S.potions}${S.potR?` (+${S.potR} reais)`:''}`;const pn=capt?(p.id==='vida'?'Poção de Vida Real':p.n+' Real'):p.n,pd=capt?(p.id==='vida'?'Recupera 100 de vida (a comum recupera 60). Beba com Q.':p.d.replace(/\+(\d+)/,(a,b)=>'+'+Math.round(b*RYM))):p.d;return`<div class="row"><div class="t"><b>${pn}</b><small>${pd}${ef}${why?' · '+why:''}</small></div><span class="price">${fmt(pp)} ouro</span><button data-act="buy" data-v="${p.id}" ${why?'disabled':''}>Comprar</button></div>`}).join('')}${capt?'':'<p class="dim">Os elixires mais raros só são vendidos no Alquimista Real, na Capital.</p>'}`,
