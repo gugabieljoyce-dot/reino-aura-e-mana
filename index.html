@@ -282,7 +282,7 @@ body.hasbar #ztitle{top:26%}
 <script>
 // Modelos 3D CC0 (KayKit, Kay Lousberg): personagens animados, esqueletos e construções medievais
 const A={ok:false,clips:{},chars:{},world:null,weap:null,q:{clips:{}}};
-const BUILD='v22';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
+const BUILD='v23';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
 function showErr(e,extra){try{let d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#5a0f14;color:#fff;font:12px/1.4 monospace;padding:8px 10px;border-radius:8px;white-space:pre-wrap;max-height:40vh;overflow:auto';document.body.appendChild(d)}
  d.textContent='Erro: '+(e&&e.message||e)+'\n'+((e&&e.stack)||'').split('\n').slice(0,4).join('\n')+(extra?'\n'+extra:'')}catch(_){}}
 addEventListener('error',ev=>showErr(ev.error||ev.message));
@@ -1119,7 +1119,7 @@ function killMob(m,src){m.dead=true;m.dt=0;m.bar.visible=false;if(m.ctl){m.mesh.
  const def=m.def;const g=Math.round(R(def.gold[0],def.gold[1])*m.mult);S.gold+=g;S.kills++;sfx('kill');setTimeout(()=>sfx('coin'),180);
  const tier=m.dung&&inDung>0?` (${RANKS[DUNG[inDung].rank]})`:'';const it=def.loot+tier;S.inv[it]=(S.inv[it]||0)+1;
  msg(`${m.name} derrotado · +${g} ouro · +1 ${it}`);
- S.missions.forEach(q=>{if(q.t==='kill'&&q.m===m.type&&q.have<q.n)q.have++});
+ S.missions.forEach(q=>{if(q.t==='kill'&&q.m===m.type&&q.have<q.n)q.have++;if(q.t==='hunt'&&m.qid===q.id&&q.have<q.n){q.have++;if(q.have>=q.n)msg(`Contrato cumprido: ${q.nm}. Volte ao Posto para receber.`)}});
  if(src==='aura'&&S.core)S.conc+=.01*CORE_MULT[S.core]/S.conc;
  if(def.boss&&dState){dState.boss=true;const d=DUNG[inDung];const gold=Math.round(R(40,70)*d.mult);S.gold+=gold;S.cleared++;
   S.missions.forEach(q=>{if(q.t==='dungeon'&&q.d===inDung)q.have=1});msg(`Dungeon conquistada! Baú do chefe: +${gold} ouro. Volte pelo portal azul.`);
@@ -1152,7 +1152,7 @@ function updMob(m,dt){if(m.tgt)return;if(m.def.duel)return duelAI(m,dt);const b=
  m.flashT-=dt;m.mesh.visible=m.flashT>0?Math.floor(m.flashT*40)%2===0:true;
  m.bar.position.set(m.x,m.y+(m.ctl?3.8:2.2)*m.def.sz+.4,m.z);m.bar.quaternion.copy(camera.quaternion);m.fg.scale.x=Math.max(0,m.hp/m.max)}
 let spawnT=0,lastDeer=-60,lastBear=-90,clock=0;
-function spawner(){const all=MOBS.filter(m=>!m.dung&&!m.dead&&!m.def.duel&&!m.tgt);
+function spawner(){const all=MOBS.filter(m=>!m.dung&&!m.dead&&!m.def.duel&&!m.tgt&&!m.qid);
  for(const m of all){if(!m.aggro&&Math.hypot(m.x-P.pos.x,m.z-P.pos.z)>430){scene.remove(m.mesh);scene.remove(m.bar);m.dead=true;m.gone=true}}
  const w=all.filter(m=>!m.gone&&Math.hypot(m.x-P.pos.x,m.z-P.pos.z)<320),cnt=t=>w.filter(m=>m.type===t).length;
  const spot=pred=>{for(let k=0;k<30;k++){const a=R(0,6.28),r=R(55,240),x=P.pos.x+Math.cos(a)*r,z=P.pos.z+Math.sin(a)*r;if(Math.abs(x)<WH-20&&Math.abs(z)<WH-20&&pred(x,z)&&!inLake(x,z,-4)&&!inBox(x,z,2))return[x,z]}return null};
@@ -1550,11 +1550,43 @@ pnl.addEventListener('click',e=>{if(e.target.closest('button'))sfx('click')},tru
 cfgApply();
 const rankName=()=>licensed()?RANKS[S.rank]:'sem licença';
 function ladder(){return`<div class="ladder">${RANKS.map((r,i)=>`<span class="${i===S.rank?'me':i<S.rank?'done':''}">${r}</span>`).join('')}</div>`}
-function qText(q){if(q.t==='kill')return`Caçar ${q.n} × ${MON[q.m].n}`;if(q.t==='deliver')return`Entregar 1 × ${q.it}`;return`Conquistar a ${DUNG[q.d].n}`}
-function qProg(q){if(q.t==='kill')return`${q.have}/${q.n}`;if(q.t==='deliver')return`${S.inv[q.it]||0}/1 na bolsa`;return q.have?'conquistada':'pendente'}
-const qDone=q=>q.t==='deliver'?(S.inv[q.it]||0)>=1:q.t==='kill'?q.have>=q.n:q.have>=1;
+function qText(q){if(q.t==='hunt')return`${q.hard?'⚠ ':''}Contrato ${RANKS[q.rk]}: ${q.nm} (${q.n} × ${MON[q.m].n.replace(/ \(.*\)/,'')}, força ×${q.mult.toFixed(1)})`;if(q.t==='kill')return`Caçar ${q.n} × ${MON[q.m].n}`;if(q.t==='deliver')return`Entregar 1 × ${q.it}`;return`Conquistar a ${DUNG[q.d].n}`}
+function qProg(q){if(q.t==='hunt')return`${q.have}/${q.n}`+(q.have<q.n&&q.x!=null?` · ${qWhere(q)} (siga a luz)`:'');if(q.t==='kill')return`${q.have}/${q.n}`;if(q.t==='deliver')return`${S.inv[q.it]||0}/1 na bolsa`;return q.have?'conquistada':'pendente'}
+const qDone=q=>q.t==='hunt'?q.have>=q.n:q.t==='deliver'?(S.inv[q.it]||0)>=1:q.t==='kill'?q.have>=q.n:q.have>=1;
 const ptsTxt=n=>`${n} ${n>1?'pontos':'ponto'}`;
-function refreshBoard(){const pool=MT.filter(t=>t.r<=S.rank);S.board=[];for(let i=0;i<5;i++){const t=pick(pool),n=t.n?RI(t.n[0],t.n[1]):1;S.board.push({t:t.t,m:t.m,d:t.d,it:t.it,n,have:0,gold:Math.round(t.g*n*R(.9,1.2)),pts:t.p+(n>3?1:0),id:Math.random().toString(36).slice(2,8)})}S.boardDay=S.day}
+const CT=[{r:0,m:'lobo',n:[3,5],nm:'Matilha faminta',w:'F'},{r:0,m:'javali',n:[2,3],nm:'Javalis furiosos',w:'F'},{r:0,m:'slime',n:[5,8],nm:'Praga de slimes',w:'P'},
+ {r:2,m:'lobo',n:[5,7],nm:'Matilha das Sombras',w:'M'},{r:2,m:'goblin',n:[4,6],nm:'Lacaios fugidos da cripta',w:'R'},{r:3,m:'urso',n:[1,1],nm:'Urso Rúnico desgarrado',w:'D'},
+ {r:4,m:'esqueleto',n:[5,7],nm:'Patrulha de esqueletos',w:'R'},{r:5,m:'javali',n:[4,6],nm:'Javalis rúnicos',w:'D'},{r:6,m:'urso',n:[2,3],nm:'Ursos Rúnicos ancestrais',w:'D'},
+ {r:7,m:'golem',n:[1,1],nm:'Cavaleiro Ossudo errante',w:'R'},{r:8,m:'lobo',n:[7,9],nm:'Lobos da Tempestade',w:'M'},{r:9,m:'esqueleto',n:[8,11],nm:'Legião sem nome',w:'R'},
+ {r:10,m:'urso',n:[3,4],nm:'Senhores da Floresta Funda',w:'D'},{r:11,m:'golem',n:[2,2],nm:'Dupla de Cavaleiros Ossudos',w:'R'},{r:13,m:'golem',n:[3,3],nm:'Guarda do Rei Esquecido',w:'R'}];
+const rankMult=r=>Math.max(1,RANK_POW[Math.min(r,RANKS.length-1)]/19),rankPts=r=>r>=RANKS.length-1?45:Math.max(1,Math.round((RANK_PTS[r+1]-RANK_PTS[r])/4));
+const qid=()=>Math.random().toString(36).slice(2,8);
+function contract(rk,hard){rk=clamp(rk,0,RANKS.length-1);const pool=CT.filter(c=>c.r<=rk&&c.r>=rk-3),c=pick(pool.length?pool:CT.filter(c=>c.r<=rk)),n=RI(c.n[0],c.n[1]);
+ const mult=+(rankMult(rk)*(hard?1.3:1)*(n>=4?.75:1)*(1+Math.max(0,rk-c.r)*.08)).toFixed(2);
+ return{t:'hunt',m:c.m,n,nm:c.nm,w:c.w,mult,rk,hard:!!hard,have:0,gold:Math.round(14*Math.pow(1.5,rk)*Math.sqrt(n)*(hard?1.6:1)*R(.9,1.15)),pts:Math.round(rankPts(rk)*(hard?1.6:1)),id:qid()}}
+function refreshBoard(){const r=S.rank;S.board=[];
+ S.board.push(contract(r,false));S.board.push(contract(r,true));if(r>0)S.board.push(contract(r-1,false));
+ const pool=MT.filter(t=>t.r<=r&&t.r>=r-2);
+ while(S.board.length<5){if(!pool.length||Math.random()<.35){S.board.push(contract(r,Math.random()<.3));continue}
+  const t=pick(pool),up=r-t.r,n=t.n?Math.round(RI(t.n[0],t.n[1])*(1+up*.3)):1;S.board.push({t:t.t,m:t.m,d:t.d,it:t.it,n,have:0,gold:Math.round(t.g*n*R(.9,1.2)*Math.pow(1.25,up)),pts:t.p+(n>3?1:0)+up,id:qid()})}
+ S.boardDay=S.day}
+/* contratos: grupo de monstros mais fortes num lugar marcado */
+const QLIVE={},BEAC={};
+function qSpot(w){const ok=(x,z)=>{if(Math.abs(x)>WH-30||Math.abs(z)>WH-30||inLake(x,z,-4)||inBox(x,z,3)||ZONES.some(q=>Math.hypot(x-q.x,z-q.z)<q.r+25))return false;
+  const F=inForest(x,z);return w==='F'?F&&x>-430:w==='D'?(F&&x<-430)||z<-900:w==='M'?z<-900||(F&&x<-300):w==='R'?Math.hypot(x-900,z+200)<185:!F&&z>-900&&roadD(x,z)>14};
+ for(let k=0;k<80;k++){const a=R(0,6.28),r=R(90,330),x=P.pos.x+Math.cos(a)*r,z=P.pos.z+Math.sin(a)*r;if(ok(x,z))return[x,z]}
+ let best=null,bd=1e9;for(let k=0;k<1500;k++){const x=R(-WH,WH)*.9,z=R(-WH,WH)*.9,d=Math.hypot(x-P.pos.x,z-P.pos.z);if(d>=90&&d<bd&&ok(x,z)){bd=d;best=[x,z]}}if(best)return best;
+ const a=R(0,6.28);return[P.pos.x+Math.cos(a)*140,P.pos.z+Math.sin(a)*140]}
+const DIRN=['norte','nordeste','leste','sudeste','sul','sudoeste','oeste','noroeste'];
+function qWhere(q){const dx=q.x-P.pos.x,dz=q.z-P.pos.z,d=Math.hypot(dx,dz);if(d<40)return'aqui perto';return`a ${Math.round(d)} m, ${DIRN[(Math.round(Math.atan2(dx,-dz)/(Math.PI/4))+8)%8]}`}
+function qTick(){if(!S||inDung>=0||HOUSE)return;const act=new Set();
+ for(const q of S.missions){if(q.t!=='hunt')continue;if(q.x==null){[q.x,q.z]=qSpot(q.w)}const done=q.have>=q.n;if(!done)act.add(q.id);
+  if(!done&&!QLIVE[q.id]&&Math.hypot(P.pos.x-q.x,P.pos.z-q.z)<220){QLIVE[q.id]=true;const left=q.n-q.have;
+   for(let i=0;i<left;i++){const a=i/left*6.28,rr=left>1?R(3,8):0,x=q.x+Math.cos(a)*rr,z=q.z+Math.sin(a)*rr,m=spawn(q.m,x,z,q.mult,false,`${MON[q.m].n.replace(/ \(.*\)/,'')} · ${q.nm}`);m.qid=q.id;m.hx=q.x;m.hz=q.z}}
+  if(!done&&!BEAC[q.id]){const g=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,90,10,1,true),new THREE.MeshBasicMaterial({color:q.hard?0xff5a3a:0xc58aff,transparent:true,opacity:.28,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+   g.position.set(q.x,height(q.x,q.z)+45,q.z);scene.add(g);BEAC[q.id]=g}}
+ for(const id in BEAC)if(!act.has(id)){scene.remove(BEAC[id]);BEAC[id].geometry.dispose();delete BEAC[id]}
+ for(const m of MOBS)if(m.qid&&!m.dead&&!act.has(m.qid)&&!m.aggro){scene.remove(m.mesh);scene.remove(m.bar);m.dead=true;m.gone=true}}
 function postoPanel(){if(!S.merc&&ageOf()<14){openPanel('Posto Mercenário',`<p>O atendente olha por cima do balcão. “Você é muito novo para isso, pequeno. Carteira de mercenário só a partir dos <b>14 anos</b>.”</p><p>Você tem <b>${Math.floor(ageOf())} anos</b>. Cada noite dormida passa meio ano. Até lá: treine nos bonecos, aprenda magias, ajude os moradores e faça duelos de treino com o Mestre Bram.</p>`);return}
  if(!S.merc){openPanel('Posto Mercenário',`<p>“Quer pegar pedidos e entrar em dungeons? Precisa da carteira de mercenário. Todo mundo começa no rank F.”</p>
  ${S.guild?`<p>Você já é afiliado à guilda <b>${esc(S.guild)}</b> e pode entrar em dungeons, mas pedidos do Posto exigem registro.</p>`:''}${ladder()}
@@ -1567,10 +1599,10 @@ function postoPanel(){if(!S.merc&&ageOf()<14){openPanel('Posto Mercenário',`<p>
  <div class="row"><div class="t"><b>Prova de promoção para rank ${RANKS[nx]}</b><small>Um examinador mede seu poder e seu histórico.</small></div><span class="price">${fee} ouro</span><button data-act="prom" ${canP?'':'disabled'}>Fazer prova</button></div>`:'<p>Você chegou ao topo: rank SSS.</p>'}
  <h3>Pedidos aceitos (${S.missions.length}/3)</h3>${S.missions.length?S.missions.map(q=>`<div class="row"><div class="t"><b>${esc(qText(q))}</b><small>${esc(qProg(q))} · +${ptsTxt(q.pts)}</small></div><span class="price">${q.gold} ouro</span>${qDone(q)?`<button data-act="turn" data-v="${q.id}">Entregar</button>`:`<button class="ghost" data-act="drop" data-v="${q.id}">Desistir</button>`}</div>`).join(''):'<p>Nenhum pedido aceito.</p>'}
  <h3>Quadro de pedidos de hoje</h3>${S.board.map(q=>`<div class="row"><div class="t"><b>${esc(qText(q))}</b><small>+${ptsTxt(q.pts)} de contribuição</small></div><span class="price">${q.gold} ouro</span><button data-act="take" data-v="${q.id}" ${S.missions.length>=3?'disabled':''}>Aceitar</button></div>`).join('')||'<p>Quadro vazio. Volte amanhã.</p>'}`,
- {take(id){const q=S.board.find(x=>x.id===id);if(!q||S.missions.length>=3)return;S.board=S.board.filter(x=>x!==q);S.missions.push(q);postoPanel()},
+ {take(id){const q=S.board.find(x=>x.id===id);if(!q||S.missions.length>=3)return;S.board=S.board.filter(x=>x!==q);S.missions.push(q);if(q.t==='hunt'){[q.x,q.z]=qSpot(q.w);msg(`Contrato aceito: ${q.nm}, ${qWhere(q)}. Siga a coluna de luz.`)}postoPanel()},
   drop(id){S.missions=S.missions.filter(x=>x.id!==id);postoPanel()},
   turn(id){const q=S.missions.find(x=>x.id===id);if(!q||!qDone(q))return;if(q.t==='deliver'){S.inv[q.it]--;if(!S.inv[q.it])delete S.inv[q.it]}S.gold+=q.gold;S.pts+=q.pts;S.missions=S.missions.filter(x=>x!==q);msg(`Pedido concluído: +${q.gold} ouro, +${ptsTxt(q.pts)}.`);postoPanel()},
-  prom(){if(!canP)return;S.gold-=fee;S.rank++;msg(`Promovido! Agora você é mercenário rank ${RANKS[S.rank]}.`);emit(BP,P.pos.x,P.pos.y+1,P.pos.z,60,0xffd04a,5,1.2,3);postoPanel()}})}
+  prom(){if(!canP)return;S.gold-=fee;S.rank++;refreshBoard();msg(`Promovido! Agora você é mercenário rank ${RANKS[S.rank]}. O quadro agora tem pedidos do seu novo nível.`);emit(BP,P.pos.x,P.pos.y+1,P.pos.z,60,0xffd04a,5,1.2,3);postoPanel()}})}
 function alchPanel(){openPanel('Alquimista',`<p>“Poções de verdade custam caro. O corpo também se acostuma: cada dose rende menos, até descansar alguns dias.”</p><div class="btns"><button data-act="lab">⚗ Estudar alquimia e usar o laboratório</button></div>
  <div class="grid2"><div class="kv"><span>Eficácia mana</span><b>${hasMana()?Math.round(S.tolM*100)+'%':'sem afinidade'}</b></div><div class="kv"><span>Eficácia aura</span><b>${S.core?Math.round(S.tolA*100)+'%':'sem núcleo'}</b></div></div>
  ${POT.map(p=>{let why='';if(p.r&&(!licensed()||S.rank<p.r))why=`Exige carteira rank ${RANKS[p.r]}`;else if(p.core&&!S.core)why='Você não tem núcleo de aura';else if(p.mana&&!hasMana())why='Você não tem afinidade com mana';else if(S.gold<p.p)why='Ouro insuficiente';
@@ -1880,7 +1912,7 @@ function update(dt){clock+=dt;for(const k in P.cd)P.cd[k]=Math.max(0,P.cd[k]-dt)
  if(pb.orb)pb.orb.material.color.setHex(manaCh?0xffd0a0:0xff5a3a);
  if(pctl)animateM(dt,charging);else animate(dt,sp,charging);for(const c of NPCS)if(Math.abs(c.root.position.x-P.pos.x)+Math.abs(c.root.position.z-P.pos.z)<130)c.mixer.update(dt);updWalkers(dt,P.pos);updAnimals(dt);updCraft(dt);updSpar(dt);duelTick();
  for(const m of MOBS)if(m.dung===(inDung>=0)||m.dead)updMob(m,dt);if(MTR)mtUpd(dt);MOBS=MOBS.filter(m=>!m.gone);
- updProj(dt);spawnT-=dt;if(spawnT<=0&&inDung<0&&!HOUSE){spawnT=3;spawner()}
+ updProj(dt);spawnT-=dt;if(spawnT<=0&&inDung<0&&!HOUSE){spawnT=3;spawner();qTick()}
  if(zn!==zoneNow){zoneNow=zn;if(zn==='capital'&&!S.capSeen){S.capSeen=true;hudT=0}if(zn!=='planicie'&&zn!=='dungeon')zoneTitle(zn)}
  curInt=null;let bd=1e9;if(DUEL){curInt={label:'Desistir do duelo',fn:()=>duelEnd(false)};bd=-1}else for(const it of INT){if(!!it.dung!==(inDung>=0))continue;const d=Math.hypot(it.x-P.pos.x,it.z-P.pos.z);if(d<it.r&&d<bd){bd=d;curInt=it}}
  const pr=$('#prompt');if(curInt){pr.style.display='block';pr.innerHTML=(coarse?'':'<kbd>E</kbd>')+esc(curInt.label)}else pr.style.display='none';
@@ -2366,7 +2398,7 @@ function loop(now){requestAnimationFrame(loop);const rdt=(now-last)/1000,dt=Math
  for(let i=FX.length-1;i>=0;i--){const f=FX[i];f.t+=dt;const k=Math.min(1,f.t/f.life);f.upd(k,dt);if(k>=1){f.end&&f.end();FX.splice(i,1)}}
  updP(SP,dt);updP(BP,dt);if(window.__camO){const o=window.__camO;camera.position.set(o[0],o[1],o[2]);camera.lookAt(o[3],height(o[3],o[4]),o[4]);if(typeof updGrass==='function')updGrass(o[3],o[4])}if(composer)composer.render();else renderer.render(scene,camera)}
 requestAnimationFrame(loop);
-window.__dbg={cam:(...a)=>{window.__camO=a},hs:()=>({HOUSE:HOUSE&&{nm:HOUSE.sp.nm,kind:HOUSE.sp.kind},HSTOP,curInt:curInt&&curInt.label,joy:joy&&{x:joy.x,y:joy.y,sp:joy.sp,ox:joy.ox,oy:joy.oy}}),enterHouse:sp=>enterHouse(sp),leaveHouse:()=>leaveHouse(),tapAttack:()=>tapAttack(),lots:()=>{const c={};(window.LOTS||[]).forEach(l=>c[l.tag]=(c[l.tag]||0)+1);return{c,box:BOX.length,walk:WALK.length}},st:()=>({face:+P.face.toFixed(2),mda:+(P.mda||0).toFixed(2),lean:+(P.lean||0).toFixed(3),yaw:+camYaw.toFixed(2),v:+Math.hypot(P.vx,P.vz).toFixed(2),clip:pctl&&pctl.cur&&pctl.cur.getClip().name,dodge:+P.dodge.toFixed(2),oneT:pctl&&+pctl.oneT.toFixed(2)}),spawn:(t,x,z)=>spawn(t,x,z),build:()=>buildPlayer(),grimPanel:()=>grimPanel(),castSpell:id=>castSpell(id),selSlot:i=>selSlot(i),GR,mob:()=>MOBS,mk(L,anim='Idle',t=.5){const out=[];L.forEach(([k,sh,x,z,ry],i)=>{const c=makeChar(k,sh,1.6);c.root.position.set(x,height(x,z),z);c.root.rotation.y=ry||0;scene.add(c.root);loopTo(c,anim,0);c.mixer.update(t);out.push(c)});return out.length},lineup(){const ks=['knight','mage','barbarian','rogue_hooded'];for(let i=0;i<8;i++){const k=ks[i%4],v={h:i,s:i%3,c:(i+1)%5};const c=makeChar(k,[],1.6,PROP.head,v);const x=-200-7+i*2,z=60-4.5;c.root.position.set(x,height(x,z),z);c.root.rotation.y=0;scene.add(c.root);loopTo(c,'Idle',0,1);c.mixer.update(.1)}},camDbg(){const t=P.pos.clone();t.y+=3.05;const r=new THREE.Vector3(Math.cos(camYaw),0,-Math.sin(camYaw));t.addScaledVector(r,.95);const cp=Math.cos(camPitch);const c=new THREE.Vector3(t.x+Math.sin(camYaw)*cp*camDist,t.y+Math.sin(camPitch)*camDist,t.z+Math.cos(camYaw)*cp*camDist);colCells();const out=[];const L=Math.hypot(c.x-t.x,c.z-t.z),N=Math.ceil(L/.35);for(let i=2;i<=N;i++){const f=i/N,x=t.x+(c.x-t.x)*f,z=t.z+(c.z-t.z)*f,y=t.y+(c.y-t.y)*f;if(y<ground(x,z)+.4)out.push(['g',i,y,ground(x,z)]);const a=COLG.get(Math.floor(x/CGS)*100003+Math.floor(z/CGS));if(a)for(const q of a){if(q.r<.4)continue;if(Math.hypot(x-q.x,z-q.z)<q.r+(q.r<1.2?1.5:.3))out.push(['c',i,q])}for(const b of BOX){if(x>b.x1-.25&&x<b.x2+.25&&z>b.z1-.25&&z<b.z2+.25)out.push(['b',i,b])}}return JSON.stringify({t,c,hd:camHitD(t,c),out:out.slice(0,6)})},craftHub,profPanel,libPanel,gather,NODES,INT,crfHit,closePanel,statusPanel,get CRF(){return CRF},get Q(){return Q},get QL(){return QL},get PR(){return PR},coarse,startDuel,DUELS,duelPanel,mapPanel,get DUEL(){return DUEL},ANIMALS,WALK,get info(){renderer.info.reset();renderer.render(scene,camera);return Object.assign({},renderer.info.render)},scene,P,get S(){return S},shopPanel,kingPanel,buildPlayer,setYaw:v=>camYaw=v,setCam:(d,pt)=>{camDist=d;camPitch=pt},NPCS,enterDungeon,MOBS:()=>MOBS,releaseRight,releaseLeft,tapAttack,startMed,trainPanel,trainHit,get MTR(){return MTR},spellLib,mgDraw,aim:d=>aim(d),get PROJ(){return PROJ},get clock(){return clock},get paused(){return paused},growUp:()=>growUp(),postoPanel:()=>postoPanel(),get pm(){return pm},MED,medPress:()=>medPress(),medNeed:()=>medNeed()};
+window.__dbg={cam:(...a)=>{window.__camO=a},rb:()=>refreshBoard(),qTick:()=>qTick(),qText:q=>qText(q),qProg:q=>qProg(q),hs:()=>({HOUSE:HOUSE&&{nm:HOUSE.sp.nm,kind:HOUSE.sp.kind},HSTOP,curInt:curInt&&curInt.label,joy:joy&&{x:joy.x,y:joy.y,sp:joy.sp,ox:joy.ox,oy:joy.oy}}),enterHouse:sp=>enterHouse(sp),leaveHouse:()=>leaveHouse(),tapAttack:()=>tapAttack(),lots:()=>{const c={};(window.LOTS||[]).forEach(l=>c[l.tag]=(c[l.tag]||0)+1);return{c,box:BOX.length,walk:WALK.length}},st:()=>({face:+P.face.toFixed(2),mda:+(P.mda||0).toFixed(2),lean:+(P.lean||0).toFixed(3),yaw:+camYaw.toFixed(2),v:+Math.hypot(P.vx,P.vz).toFixed(2),clip:pctl&&pctl.cur&&pctl.cur.getClip().name,dodge:+P.dodge.toFixed(2),oneT:pctl&&+pctl.oneT.toFixed(2)}),spawn:(t,x,z)=>spawn(t,x,z),build:()=>buildPlayer(),grimPanel:()=>grimPanel(),castSpell:id=>castSpell(id),selSlot:i=>selSlot(i),GR,mob:()=>MOBS,mk(L,anim='Idle',t=.5){const out=[];L.forEach(([k,sh,x,z,ry],i)=>{const c=makeChar(k,sh,1.6);c.root.position.set(x,height(x,z),z);c.root.rotation.y=ry||0;scene.add(c.root);loopTo(c,anim,0);c.mixer.update(t);out.push(c)});return out.length},lineup(){const ks=['knight','mage','barbarian','rogue_hooded'];for(let i=0;i<8;i++){const k=ks[i%4],v={h:i,s:i%3,c:(i+1)%5};const c=makeChar(k,[],1.6,PROP.head,v);const x=-200-7+i*2,z=60-4.5;c.root.position.set(x,height(x,z),z);c.root.rotation.y=0;scene.add(c.root);loopTo(c,'Idle',0,1);c.mixer.update(.1)}},camDbg(){const t=P.pos.clone();t.y+=3.05;const r=new THREE.Vector3(Math.cos(camYaw),0,-Math.sin(camYaw));t.addScaledVector(r,.95);const cp=Math.cos(camPitch);const c=new THREE.Vector3(t.x+Math.sin(camYaw)*cp*camDist,t.y+Math.sin(camPitch)*camDist,t.z+Math.cos(camYaw)*cp*camDist);colCells();const out=[];const L=Math.hypot(c.x-t.x,c.z-t.z),N=Math.ceil(L/.35);for(let i=2;i<=N;i++){const f=i/N,x=t.x+(c.x-t.x)*f,z=t.z+(c.z-t.z)*f,y=t.y+(c.y-t.y)*f;if(y<ground(x,z)+.4)out.push(['g',i,y,ground(x,z)]);const a=COLG.get(Math.floor(x/CGS)*100003+Math.floor(z/CGS));if(a)for(const q of a){if(q.r<.4)continue;if(Math.hypot(x-q.x,z-q.z)<q.r+(q.r<1.2?1.5:.3))out.push(['c',i,q])}for(const b of BOX){if(x>b.x1-.25&&x<b.x2+.25&&z>b.z1-.25&&z<b.z2+.25)out.push(['b',i,b])}}return JSON.stringify({t,c,hd:camHitD(t,c),out:out.slice(0,6)})},craftHub,profPanel,libPanel,gather,NODES,INT,crfHit,closePanel,statusPanel,get CRF(){return CRF},get Q(){return Q},get QL(){return QL},get PR(){return PR},coarse,startDuel,DUELS,duelPanel,mapPanel,get DUEL(){return DUEL},ANIMALS,WALK,get info(){renderer.info.reset();renderer.render(scene,camera);return Object.assign({},renderer.info.render)},scene,P,get S(){return S},shopPanel,kingPanel,buildPlayer,setYaw:v=>camYaw=v,setCam:(d,pt)=>{camDist=d;camPitch=pt},NPCS,enterDungeon,MOBS:()=>MOBS,releaseRight,releaseLeft,tapAttack,startMed,trainPanel,trainHit,get MTR(){return MTR},spellLib,mgDraw,aim:d=>aim(d),get PROJ(){return PROJ},get clock(){return clock},get paused(){return paused},growUp:()=>growUp(),postoPanel:()=>postoPanel(),get pm(){return pm},MED,medPress:()=>medPress(),medNeed:()=>medNeed()};
 
 /* ================= NASCIMENTO (tela inicial) ================= */
 const cr=$('#create');
