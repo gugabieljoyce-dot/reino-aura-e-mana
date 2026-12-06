@@ -315,7 +315,7 @@ body.mob.land #wmLeg{width:160px;font-size:10.5px;padding:8px 10px}body.mob.land
 <div id="fx"></div><div id="flash"></div>
 <div id="hud">
   <div id="log" class="hud"></div>
-  <div id="mapbox" class="hud"><div id="miniw"><canvas id="mini" width="264" height="264"></canvas><button id="mzI" class="mz" aria-label="Aproximar">+</button><button id="mzO" class="mz" aria-label="Afastar">−</button><button id="mzM" class="mz" aria-label="Abrir mapa">⤢</button><div id="mwp"></div></div><div id="quests"></div><div id="dhud"></div></div>
+  <div id="mapbox" class="hud"><div id="miniw"><canvas id="mini" width="264" height="264"></canvas><div id="mwp"></div></div><div id="quests"></div><div id="dhud"></div></div>
   <div id="rbanner" class="hud"></div>
   <div id="wmo"><div class="wm-top"><div class="wm-t"><small id="wmSub">Reino de Aurélia</small><b id="wmTit">Mapa do Reino</b></div><div class="wm-btns"><button data-w="leg" class="on">Legenda</button><button data-w="ctr">◎ Eu</button><button data-w="clr">Tirar marcador</button><button data-w="x" class="wx">✕</button></div></div>
   <canvas id="wmc"></canvas><div class="wm-zoom"><button data-w="in">+</button><button data-w="out">−</button></div>
@@ -386,7 +386,7 @@ body.mob.land #wmLeg{width:160px;font-size:10.5px;padding:8px 10px}body.mob.land
 <script>
 // Modelos 3D CC0 (KayKit, Kay Lousberg): personagens animados, esqueletos e construções medievais
 const A={ok:false,clips:{},chars:{},world:null,weap:null,q:{clips:{}},fauna:{}};
-const BUILD='v38';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
+const BUILD='v39';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
 function showErr(e,extra){try{let d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#5a0f14;color:#fff;font:12px/1.4 monospace;padding:8px 10px;border-radius:8px;white-space:pre-wrap;max-height:40vh;overflow:auto';document.body.appendChild(d)}
  d.textContent='Erro: '+(e&&e.message||e)+'\n'+((e&&e.stack)||'').split('\n').slice(0,4).join('\n')+(extra?'\n'+extra:'')}catch(_){}}
 addEventListener('error',ev=>showErr(ev.error||ev.message));
@@ -2189,7 +2189,7 @@ function hud(){{const cn=hasMana()?circleN():-1,hm=hasMana();if(cn!==lastCN||hm!
 const mini=$('#mini').getContext('2d');let MZ=+(localStorage.getItem('ram_mz')||1),WP=(()=>{try{return JSON.parse(localStorage.getItem('ram_wp'))}catch(e){return null}})();
 function setMZ(f){MZ=Math.max(.45,Math.min(2.6,MZ*f));localStorage.setItem('ram_mz',MZ);sfx&&sfx('open')}
 function setWP(w){WP=w;try{localStorage.setItem('ram_wp',JSON.stringify(w))}catch(e){}}
-{const hb=(id,fn)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!started)return;fn()})};hb('#mzI',()=>setMZ(1.35));hb('#mzO',()=>setMZ(1/1.35));hb('#mzM',()=>openWMap());
+{const hb=(id,fn)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!started)return;fn()})};
  $('#mini').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!started||paused)return;openWMap()})}
 function drawMini(){const c=mini,W=132,cx=W/2,sc=.55*MZ;c.setTransform(2,0,0,2,0,0);c.save();c.clearRect(0,0,W,W);c.beginPath();c.arc(cx,cx,cx,0,7);c.clip();
  if(HOUSE){const r=HOUSE.r,s2=sc*4;c.fillStyle='#140c08';c.fillRect(0,0,W,W);c.translate(cx,cx);c.rotate(camYaw);c.fillStyle='#6a4a30';c.fillRect((r.ox-r.W/2-P.pos.x)*s2,(r.oz-r.D/2-P.pos.z)*s2,r.W*s2,r.D*s2);c.fillStyle='#ffd27a';c.fillRect((r.ox-1.3-P.pos.x)*s2,(r.oz+r.D/2-.6-P.pos.z)*s2,2.6*s2,1.2*s2);c.restore();arrow();return}
