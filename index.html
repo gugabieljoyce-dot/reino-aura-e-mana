@@ -140,6 +140,9 @@ button.big:active{transform:translateY(3px);box-shadow:0 3px 0 #7a5420}
 @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
 .bh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.bh small{color:var(--mut);font-weight:700}.bh h3{margin:2px 0 0!important;font-size:20px!important;color:#ffe2a0!important}
 .badge{font:800 15px Cinzel,serif;padding:7px 14px;border-radius:999px;border:1px solid currentColor;background:rgba(0,0,0,.3)}
+.agepick{margin-top:12px;padding-top:10px;border-top:1px solid #ffffff1f}.agepick h4{margin:0 0 6px;font:800 13px Cinzel,serif;color:var(--gold)}
+.agepick .ab{display:flex;gap:8px;flex-wrap:wrap}.agepick .ab button{flex:1;min-width:150px;text-align:left;padding:8px 12px;line-height:1.25}.agepick .ab button small{display:block;font-weight:500;opacity:.85;font-size:11.5px}
+.agepick .ab button:not(.on){background:transparent;color:var(--ink,#f3e6c8);border:1px solid #8a6528}
 .bgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px;margin-top:10px}.bgrid h4{margin:6px 0 4px;font:800 13px Cinzel,serif;color:var(--gold)}
 #cont .res{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 6px}#cont .btns{margin:0}
 @media(max-width:600px){.bgrid{grid-template-columns:1fr}.step{gap:10px}.fate i{font-size:10px}}
@@ -268,7 +271,7 @@ body.hasbar #ztitle{top:26%}
 <script>
 // Modelos 3D CC0 (KayKit, Kay Lousberg): personagens animados, esqueletos e construções medievais
 const A={ok:false,clips:{},chars:{},world:null,weap:null,q:{clips:{}}};
-const BUILD='v19';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
+const BUILD='v20';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
 function showErr(e,extra){try{let d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#5a0f14;color:#fff;font:12px/1.4 monospace;padding:8px 10px;border-radius:8px;white-space:pre-wrap;max-height:40vh;overflow:auto';document.body.appendChild(d)}
  d.textContent='Erro: '+(e&&e.message||e)+'\n'+((e&&e.stack)||'').split('\n').slice(0,4).join('\n')+(extra?'\n'+extra:'')}catch(_){}}
 addEventListener('error',ev=>showErr(ev.error||ev.message));
@@ -500,6 +503,8 @@ function instPropsR(key,list,cast,tint,cell=520){const M={};list.forEach(q=>{con
 // personagens com esqueleto e animações (crossfade suave)
 // proporções humanas: as animações são compartilhadas, então alongamos pernas, braços e tronco direto nas trilhas
 const PROP={leg:2.5,arm:1.6,torso:1.22,head:.4,wx:.74,wz:.8};
+const AGEADULT=16,ageOf=()=>(typeof S==='undefined'||!S||S.age==null)?AGEADULT:S.age,isKid=()=>ageOf()<12,ageK=()=>Math.min(1,Math.max(0,(ageOf()-6)/10)),kidMul=()=>ageOf()<AGEADULT?1.3:1;
+const ageScale=()=>1.06+(1.72-1.06)*ageK();let AGE0=6;
 if(A.ok){const LEGF={lowerlegl:1,lowerlegr:1,footl:1,footr:1},ARMF={lowerarml:1,lowerarmr:1,wristl:1,wristr:1},TORF={spine:1,chest:1};const nm=x=>x.replace(/\./g,'');
  const hipK=(.406+.376*(PROP.leg-1)*.97)/.406;
  for(const n in A.clips)for(const t of A.clips[n].tracks){const li=t.name.lastIndexOf('.'),b=nm(t.name.slice(0,li)),pp=t.name.slice(li+1);if(pp!=='position')continue;
@@ -1035,11 +1040,11 @@ let pm=null,pb=null,glow=null,pctl=null;
 const pa=(n,o)=>{if(pctl)oneShot(pctl,n,o)};
 function localBox(n){const b=new THREE.Box3();n.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(n.matrixWorld).invert();n.traverse(q=>{if(q.isMesh){q.geometry.computeBoundingBox();const bb=q.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,q.matrixWorld));b.union(bb)}});return b}
 function buildPlayerM(k){const L={'Herói da Profecia':['rogue_hooded',[]],'Espadachim de Aura':['knight',['1H_Sword']],'Mago':['mage',['2H_Staff','Mage_Hat']],'Aprendiz de magia':['mage',['1H_Wand']],'Sem afinidade':['barbarian',['1H_Axe']]}[k];
- if(!S.look)S.look=randLook();pctl=makeChar(L[0],L[1],1.72,PROP.head,S.look);pm=pctl.root;scene.add(pm);pb={};
+ if(!S.look)S.look=randLook();pctl=makeChar(L[0],L[1],ageScale(),isKid()?.58:PROP.head,S.look);pm=pctl.root;scene.add(pm);pb={};
  for(const sl in S.gear){const g=GI(S.gear[sl]);if(!g)continue;(g.show||[]).forEach(n=>{const q=pctl.o.getObjectByName(n);if(q)q.visible=true});(g.hide||[]).forEach(n=>{const q=pctl.o.getObjectByName(n);if(q)q.visible=false})}
  if(k==='Herói da Profecia'){const sw=A.chars.knight.getObjectByName('1H_Sword'),h=pctl.o.getObjectByName(sw.parent.name);const c=sw.clone();if(pctl.q)qProp(c,'1H_Sword');c.visible=true;h.add(c);pb.sword=c}
  else if(L[1][0]==='1H_Sword'||L[1][0]==='1H_Axe')pb.sword=pctl.o.getObjectByName(L[1][0]);
- if(L[0]==='mage'){const st=pctl.o.getObjectByName('2H_Staff');pb.staff=st&&st.visible?st:pctl.o.getObjectByName('1H_Wand');pb.staff.visible=true}
+ if(L[0]==='mage'){const st=pctl.o.getObjectByName('2H_Staff');pb.staff=st&&st.visible?st:pctl.o.getObjectByName('1H_Wand');if(pb.staff)pb.staff.visible=true}
  const fx=(n,isBlade)=>{const b=localBox(n),sz=b.getSize(new THREE.Vector3()),ce=b.getCenter(new THREE.Vector3()),ax=sz.x>sz.y&&sz.x>sz.z?'x':sz.y>sz.z?'y':'z';
   if(isBlade){n.traverse(q=>{if(q.isMesh){q.material=q.material.clone();bladeMat=q.material}});
    const gs=sz.clone().multiplyScalar(2.2);gs[ax]=sz[ax]*.62;const g=new THREE.Mesh(new THREE.BoxGeometry(gs.x,gs.y,gs.z),new THREE.MeshBasicMaterial({color:0xffd04a,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));
@@ -1453,7 +1458,8 @@ function qProg(q){if(q.t==='kill')return`${q.have}/${q.n}`;if(q.t==='deliver')re
 const qDone=q=>q.t==='deliver'?(S.inv[q.it]||0)>=1:q.t==='kill'?q.have>=q.n:q.have>=1;
 const ptsTxt=n=>`${n} ${n>1?'pontos':'ponto'}`;
 function refreshBoard(){const pool=MT.filter(t=>t.r<=S.rank);S.board=[];for(let i=0;i<5;i++){const t=pick(pool),n=t.n?RI(t.n[0],t.n[1]):1;S.board.push({t:t.t,m:t.m,d:t.d,it:t.it,n,have:0,gold:Math.round(t.g*n*R(.9,1.2)),pts:t.p+(n>3?1:0),id:Math.random().toString(36).slice(2,8)})}S.boardDay=S.day}
-function postoPanel(){if(!S.merc){openPanel('Posto Mercenário',`<p>“Quer pegar pedidos e entrar em dungeons? Precisa da carteira de mercenário. Todo mundo começa no rank F.”</p>
+function postoPanel(){if(!S.merc&&ageOf()<14){openPanel('Posto Mercenário',`<p>O atendente olha por cima do balcão. “Você é muito novo para isso, pequeno. Carteira de mercenário só a partir dos <b>14 anos</b>.”</p><p>Você tem <b>${Math.floor(ageOf())} anos</b>. Cada noite dormida passa meio ano. Até lá: treine nos bonecos, aprenda magias, ajude os moradores e faça duelos de treino com o Mestre Bram.</p>`);return}
+ if(!S.merc){openPanel('Posto Mercenário',`<p>“Quer pegar pedidos e entrar em dungeons? Precisa da carteira de mercenário. Todo mundo começa no rank F.”</p>
  ${S.guild?`<p>Você já é afiliado à guilda <b>${esc(S.guild)}</b> e pode entrar em dungeons, mas pedidos do Posto exigem registro.</p>`:''}${ladder()}
  <div class="row"><div class="t"><b>Registrar-se como mercenário</b><small>Carteira rank F. Libera pedidos, provas de promoção e dungeons.</small></div><span class="price">10 ouro</span><button data-act="reg" ${S.gold<10?'disabled':''}>Registrar</button></div>`,
  {reg(){S.gold-=10;S.merc=true;refreshBoard();msg('Você recebeu sua carteira de mercenário rank F!');postoPanel()}});return}
@@ -1498,8 +1504,11 @@ function kingPanel(){const r=licensed()?S.rank:-1,hero=klass(S)==='Herói da Pro
 function sleepPanel(home){openPanel(home?'Casa da família':'Estalagem',`<p>Dormir recupera vida, mana, aura e fadiga, e avança um dia. ${ORIGINS[S.origin].mesada?`Sua família envia <b>${ORIGINS[S.origin].mesada} ouro</b> de mesada por dia.`:''}</p>
  <div class="row"><div class="t"><b>Dormir até amanhã</b><small>Dia ${S.day} → ${S.day+1}. A tolerância às poções diminui um pouco.</small></div><span class="price">${home?'grátis':'5 ouro'}</span><button data-act="s" ${!home&&S.gold<5?'disabled':''}>Dormir</button></div>`,
  {s(){if(!home)S.gold-=5;closePanel();paused=true;fadeMsg(`Dia ${S.day+1}`,()=>{doSleep(home);paused=false})}})}
-function doSleep(home,dead){S.day++;S.fatigue=0;S.hp=dead?Math.round(S.hpMax*.5):S.hpMax;S.mana=S.manaMax;S.aura=S.auraMax;S.tolM=Math.min(1,S.tolM+.05);S.tolA=Math.min(1,S.tolA+.05);
+function doSleep(home,dead){S.day++;growUp();S.fatigue=0;S.hp=dead?Math.round(S.hpMax*.5):S.hpMax;S.mana=S.manaMax;S.aura=S.auraMax;S.tolM=Math.min(1,S.tolM+.05);S.tolA=Math.min(1,S.tolA+.05);
  const m=ORIGINS[S.origin].mesada;if(m){S.gold+=m;msg(`Mesada da família: +${m} ouro.`)}if(S.merc)refreshBoard();save()}
+function growUp(){if(S.age==null||S.age>=AGEADULT)return;const a0=Math.floor(S.age);S.age=Math.min(AGEADULT,Math.round((S.age+.5)*100)/100);const a=Math.floor(S.age);if(a===a0)return;
+ S.hpMax+=1.5;const t={12:' Agora você pode entrar na Arena da Academia Real.',14:' Agora você pode se registrar no Posto Mercenário de Valdória.',16:' Você agora é adulto!'}[a]||'';
+ msg(`Feliz aniversário! Você fez ${a} anos.${t}`);try{buildPlayer();updCls();emit(SP,P.pos.x,P.pos.y+1.5,P.pos.z,60,0xffd98a,4,1.1,3)}catch(e){}}
 // treino: minijogo de tempo, difícil e cansativo
 let TR=null;const REPS=6,TCOST=35;
 function trainPanel(){const ce=auraCeil();openPanel('Campo de treino',`<p>Seis repetições. Aperte <kbd>Espaço</kbd> (ou o botão) quando o marcador passar pela faixa dourada. A faixa encolhe e o marcador acelera a cada repetição. Errar cansa do mesmo jeito.</p>
@@ -1513,8 +1522,8 @@ function renderTrain(){openPanel('Treino',`<p>Repetição <b>${Math.min(TR.rep+1
  <div class="btns"><button data-act="hit">Golpear (Espaço)</button></div>`,{hit(){trainHit()}});paused=true;if(document.activeElement)document.activeElement.blur()}
 function trainHit(){if(!TR||TR.lock>0)return;const p=TR.pos,ok=p>=TR.z&&p<=TR.z+TR.w,pf=p>=TR.z+TR.w*.4&&p<=TR.z+TR.w*.6;TR.res.push(pf?'p':ok?'h':'m');TR.rep++;TR.lock=.25;
  if(TR.rep>=REPS)return finishTrain();TR.w*=.8;TR.speed*=1.17;TR.z=R(.05,.95-TR.w);renderTrain()}
-function finishTrain(){const h=TR.res.filter(r=>r!=='m').length,p=TR.res.filter(r=>r==='p').length;let hp=h*.35+p*.25;S.hpMax+=hp;let ag=0,cap=false;
- if(S.core){const mult=CORE_MULT[S.core];for(const r of TR.res){if(r==='m')continue;ag+=.22*mult*20/(S.auraMax+ag+10)*(r==='p'?1.5:1)}const ce=auraCeil();if(S.auraMax+ag>ce){ag=Math.max(0,ce-S.auraMax);cap=true}S.auraMax+=ag}
+function finishTrain(){const h=TR.res.filter(r=>r!=='m').length,p=TR.res.filter(r=>r==='p').length;let hp=(h*.35+p*.25)*kidMul();S.hpMax+=hp;let ag=0,cap=false;
+ if(S.core){const mult=CORE_MULT[S.core];for(const r of TR.res){if(r==='m')continue;ag+=.22*mult*20/(S.auraMax+ag+10)*(r==='p'?1.5:1)*kidMul()}const ce=auraCeil();if(S.auraMax+ag>ce){ag=Math.max(0,ce-S.auraMax);cap=true}S.auraMax+=ag}
  const res=TR.res.slice();TR=null;emit(SP,P.pos.x,P.pos.y+1,P.pos.z,30,S.core?0xffd04a:0xffffff,3,.8,2);
  openPanel('Resultado do treino',`<div class="reps">${res.map(r=>`<span class="${r}">${r==='p'?'★':r==='h'?'✓':'✗'}</span>`).join('')}</div>
  <div class="grid2"><div class="kv"><span>Acertos</span><b>${h}/${REPS} (${p} perfeitos)</b></div><div class="kv"><span>Vida máx.</span><b>+${hp.toFixed(2)}</b></div>${S.core?`<div class="kv"><span>Capacidade de aura</span><b>+${ag.toFixed(2)}</b></div>`:''}<div class="kv"><span>Fadiga</span><b>${S.fatigue}/100</b></div></div>
@@ -1574,7 +1583,7 @@ function mtUpd(dt){if(paused)return;MTR.t+=dt;$('#prompt').style.visibility='hid
 function mtClear(){$('#prompt').style.visibility='';for(const m of MOBS)if(m.tgt){scene.remove(m.mesh);m.dead=true;m.gone=true}$('#mtH').style.display='none'}
 function mtStop(){mtClear();MTR=null}
 function mtFinish(){const T=MTR;mtClear();MTR=null;const acc=T.shots?Math.min(1,T.hits/T.shots):0,avg=T.rt.length?T.rt.reduce((a,b)=>a+b,0)/T.rt.length:3,pr0=S.mPrec||0,vl0=S.mVel||0;
- const gP=T.hits*acc*acc*.2*(1-pr0/100)*Math.sqrt(tf()),gV=T.hits*Math.max(0,Math.min(1,(2.8-avg)/2))*.2*(1-vl0/100)*Math.sqrt(tf()),gM=T.hits*acc*.02;
+ const gP=T.hits*acc*acc*.2*(1-pr0/100)*Math.sqrt(tf())*kidMul(),gV=T.hits*Math.max(0,Math.min(1,(2.8-avg)/2))*.2*(1-vl0/100)*Math.sqrt(tf())*kidMul(),gM=T.hits*acc*.02;
  S.mPrec=Math.min(100,pr0+gP);S.mVel=Math.min(100,vl0+gV);S.manaMax+=gM;const rec=T.pts>(S.mtBest||0);if(rec)S.mtBest=T.pts;
  const st=acc>=.85&&T.hits>=T.spawned*.8?3:acc>=.6&&T.hits>=T.spawned*.5?2:T.hits>0?1:0;save();sbarDraw();
  emit(SP,P.pos.x,P.pos.y+1,P.pos.z,50,0xb89aff,4,.9,2);
@@ -1628,7 +1637,7 @@ function gatePanel(i){const d=DUNG[i];let why='';if(!licensed())why='Sem carteir
 function statusPanel(){const o=ORIGINS[S.origin],k=klass(S);
  openPanel(S.name,`<p><b class="${k==='Herói da Profecia'?'prophecy':''}">${k}</b> · ${esc(o.n)}${S.guild?' · afiliado: '+esc(S.guild):''} · ${S.merc?'mercenário rank '+RANKS[S.rank]:'sem carteira do Posto'}</p>
  <h3>Herança</h3>${S.parents.map(p=>`<div class="kv"><span>${esc(p.role)}</span><b>Aura: ${CORES[p.aura]} · Mana: ${p.mana}</b></div>`).join('')}${S.notes.map(n=>`<p>✦ ${esc(n)}</p>`).join('')}
- <h3>Atributos</h3><div class="grid2"><div class="kv"><span>Poder</span><b>${poder()}</b></div><div class="kv"><span>Vida máx.</span><b>${S.hpMax.toFixed(1)}</b></div>
+ <h3>Atributos</h3><div class="grid2"><div class="kv"><span>Idade</span><b>${Math.floor(ageOf())} anos${ageOf()<AGEADULT?" · cresce ao dormir":""}</b></div><div class="kv"><span>Poder</span><b>${poder()}</b></div><div class="kv"><span>Vida máx.</span><b>${S.hpMax.toFixed(1)}</b></div>
  ${hasMana()?`<div class="kv"><span>Talento de mana</span><b>${S.talent}/100</b></div><div class="kv"><span>Mana máx.</span><b>${S.manaMax.toFixed(1)} · Estágio ${stage()}</b></div>`:''}
  ${S.core?`<div class="kv"><span>Núcleo de aura</span><b>${CORES[S.core]}</b></div><div class="kv"><span>Capacidade</span><b>${S.auraMax.toFixed(1)} / ${auraCeil().toFixed(1)}</b></div><div class="kv"><span>Concentração</span><b>${S.conc.toFixed(2)}</b></div><div class="kv"><span>Potência da aura</span><b>×${auraPot().toFixed(2)}</b></div>`:''}
  ${auraStage()?`<div class="kv"><span>Estágio da aura</span><b>${auraStage()}</b></div>`:''}${manaStage()?`<div class="kv"><span>Mana</span><b>${manaStage()}</b></div>`:''}<div class="kv"><span>Ranking da Academia</span><b>${(S.duelA||0)>=10?'1º':'#'+(11-(S.duelA||0))}</b></div><div class="kv"><span>Abates</span><b>${S.kills}</b></div><div class="kv"><span>Dungeons</span><b>${S.cleared}</b></div></div>
@@ -1665,7 +1674,7 @@ function hud(){{const cn=hasMana()?circleN():-1,hm=hasMana();if(cn!==lastCN||hm!
   const ti=$('#ticks');ti.setAttribute('opacity',T.length>1?1:0);if(T.length>1){const ang=x=>-Math.PI/2+x/max*Math.PI*2;[[2,T[1].t],[3,T[2].t]].forEach(([n,tt])=>{const e=$('#tk'+n);e.setAttribute('cx',45+Math.cos(ang(tt))*22);e.setAttribute('cy',45+Math.sin(ang(tt))*22)})}
   const i=tierAt(kind,t),ok=i>=0&&usable(kind,i);if(i<0){lb.textContent='';}else{const x=T[i];lb.textContent=ok?x.n:`${x.n} (${x.req&&!x.req()?'exige '+x.rq:'sem energia'})`;lb.style.color=ok?(kind==='mana'?'#ff8a6a':'#ffe27a'):'#998'}}
  else{ring.style.strokeDashoffset=138.2;$('#chgBg').setAttribute('opacity',0);$('#ticks').setAttribute('opacity',0);lb.textContent=''}
- hudT-=1;if(hudT<=0){hudT=20;$('#quests').innerHTML=S.missions.length?`<b>Pedidos</b>`+S.missions.map(q=>`<div>${esc(qText(q))}<br><span style="color:${qDone(q)?'#9fe07a':'#cbb995'}">${qDone(q)?'pronto para entregar':esc(qProg(q))}</span></div>`).join(''):(!S.merc?'<b>Objetivo</b><div>Registre-se no Posto Mercenário, na Cidade de Valdória (norte)</div>':!S.capSeen?'<b>Objetivo</b><div>Visite a Capital Real, ao norte de Valdória: lojas e o Palácio do Rei</div>':'')}
+ hudT-=1;if(hudT<=0){hudT=20;$('#quests').innerHTML=S.missions.length?`<b>Pedidos</b>`+S.missions.map(q=>`<div>${esc(qText(q))}<br><span style="color:${qDone(q)?'#9fe07a':'#cbb995'}">${qDone(q)?'pronto para entregar':esc(qProg(q))}</span></div>`).join(''):(!S.merc&&ageOf()<14?`<b>Objetivo</b><div>Cresça e fique forte: aos 14 anos o Posto Mercenário aceita você (agora: ${Math.floor(ageOf())} anos)</div>`:!S.merc?'<b>Objetivo</b><div>Registre-se no Posto Mercenário, na Cidade de Valdória (norte)</div>':!S.capSeen?'<b>Objetivo</b><div>Visite a Capital Real, ao norte de Valdória: lojas e o Palácio do Rei</div>':'')}
  const mu=$('#med');if(P.med){const s=medScale();const c=$('#medIn');c.setAttribute('r',80*s);c.setAttribute('stroke',s>.88?'#fff':S.core&&!hasMana()?'#ffcf3f':'#5ab8ff');$('#medF').textContent='Foco '+'●'.repeat(MED.focus)+'○'.repeat(5-MED.focus)+' · ganho ×'+focusMult().toFixed(2)}
  $('#lockh').style.display=!coarse&&!locked()&&!noLock&&!paused?'block':'none'}
 const mini=$('#mini').getContext('2d');
@@ -1813,7 +1822,7 @@ function camHitD(t,c){colCells();const L=Math.hypot(c.x-t.x,c.z-t.z),D=camDist;i
   if(!hit){const a=COLG.get(Math.floor(x/CGS)*100003+Math.floor(z/CGS));if(a)for(const q of a){if(q.r<.4)continue;if(Math.hypot(x-q.x,z-q.z)<q.r+(q.r<1.2?1.5:.3)){hit=true;break}}}
   if(!hit)for(const b of BOX){if(x>b.x1-.25&&x<b.x2+.25&&z>b.z1-.25&&z<b.z2+.25&&!(t.x>b.x1-.6&&t.x<b.x2+.6&&t.z>b.z1-.6&&t.z<b.z2+.6)){hit=true;break}}
   if(hit)return Math.max(1.3,D*(i-1.6)/N)}return D}
-function updCam(dt){const t=P.pos.clone();t.y+=3.05;const right=new THREE.Vector3(Math.cos(camYaw),0,-Math.sin(camYaw));t.addScaledVector(right,.95);
+function updCam(dt){const t=P.pos.clone();t.y+=1.25+1.8*ageScale()/1.72;const right=new THREE.Vector3(Math.cos(camYaw),0,-Math.sin(camYaw));t.addScaledVector(right,.95);
  const cp=Math.cos(camPitch);const c=new THREE.Vector3(t.x+Math.sin(camYaw)*cp*camDist,t.y+Math.sin(camPitch)*camDist,t.z+Math.cos(camYaw)*cp*camDist);
  if(inDung<0){const hd=camHitD(t,c);camDistNow+=(hd-camDistNow)*(hd<camDistNow?1-Math.pow(.0001,dt):1-Math.pow(.25,dt));const k=camDistNow/camDist;c.x=t.x+(c.x-t.x)*k;c.y=t.y+(c.y-t.y)*k;c.z=t.z+(c.z-t.z)*k}
  const gy=ground(c.x,c.z)+1.5;if(c.y<gy)c.y=gy;if(inDung>=0){c.x=clamp(c.x,DX-14,DX+14);c.z=Math.min(c.z,4)}
@@ -1914,7 +1923,7 @@ const DUELS={
   {n:'Elara',t:'instrutora-chefe · Mestre',r:8,key:'knight',show:['2H_Sword'],hp:340,dmg:21,spd:6.4,blk:.5,aura:.9,ac:0x9fe0ff,gold:75},
   {n:'Diretor Kaius',t:'Mestre da Espada · Grão-Mestre',r:10,key:'knight',show:['1H_Sword','Knight_Helmet'],hp:460,dmg:25,spd:6.8,blk:.55,aura:1,ac:0xfff3c0,gold:140}]};
 let DUEL=null;
-function duelPanel(kind,center){const L=DUELS[kind],prog=kind==='vila'?(S.duelV||0):(S.duelA||0);
+function duelPanel(kind,center){if(kind==='academia'&&ageOf()<12)return openPanel('Academia Real',`<p>“A Arena e o sparring da Academia são para cadetes a partir de <b>12 anos</b>. Você tem ${Math.floor(ageOf())}. Treine na vila com o Mestre Bram e volte depois!”</p>`);const L=DUELS[kind],prog=kind==='vila'?(S.duelV||0):(S.duelA||0);
  const intro=kind==='vila'?'<p>“Espada sem treino é só ferro.” O Mestre Bram organiza duelos de treino. Ninguém morre aqui: quem cai, se rende.</p>':'<p>Batalhas de ranking da Academia. Vença o próximo da lista para subir. Perder também ensina, mas rende menos.</p>';
  openPanel(kind==='vila'?'Duelos de treino · Mestre Bram':'Arena da Academia · Ranking',intro+`<p>Seu estágio: <b>${esc(auraStage()||manaStage()||'sem aura nem mana treinadas')}</b>${kind==='academia'?` · Ranking: <b>${prog>=L.length?'1º lugar':'#'+(L.length-prog+1)}</b>`:''} · Fadiga ${S.fatigue}/100</p>
  <div class="list">${L.map((d,i)=>`<div class="row"><span><b>${esc(d.n)}</b> <span class="rk">${RANKS[d.r]}</span><small>${esc(d.t)}${d.aura>=.4?' · usa aura':''}${i<prog?' · vencido ✓':''}</small></span><button data-act="duel" data-v="${i}" ${i>prog||S.fatigue+12>100?'disabled':''}>${i<prog?'Revanche':i===prog?'Desafiar':'Trancado'}</button></div>`).join('')}</div>
@@ -2259,7 +2268,7 @@ function loop(now){requestAnimationFrame(loop);const rdt=(now-last)/1000,dt=Math
  for(let i=FX.length-1;i>=0;i--){const f=FX[i];f.t+=dt;const k=Math.min(1,f.t/f.life);f.upd(k,dt);if(k>=1){f.end&&f.end();FX.splice(i,1)}}
  updP(SP,dt);updP(BP,dt);if(window.__camO){const o=window.__camO;camera.position.set(o[0],o[1],o[2]);camera.lookAt(o[3],height(o[3],o[4]),o[4]);if(typeof updGrass==='function')updGrass(o[3],o[4])}if(composer)composer.render();else renderer.render(scene,camera)}
 requestAnimationFrame(loop);
-window.__dbg={cam:(...a)=>{window.__camO=a},lots:()=>{const c={};(window.LOTS||[]).forEach(l=>c[l.tag]=(c[l.tag]||0)+1);return{c,box:BOX.length,walk:WALK.length}},st:()=>({face:+P.face.toFixed(2),mda:+(P.mda||0).toFixed(2),lean:+(P.lean||0).toFixed(3),yaw:+camYaw.toFixed(2),v:+Math.hypot(P.vx,P.vz).toFixed(2),clip:pctl&&pctl.cur&&pctl.cur.getClip().name,dodge:+P.dodge.toFixed(2),oneT:pctl&&+pctl.oneT.toFixed(2)}),spawn:(t,x,z)=>spawn(t,x,z),build:()=>buildPlayer(),grimPanel:()=>grimPanel(),castSpell:id=>castSpell(id),selSlot:i=>selSlot(i),GR,mob:()=>MOBS,mk(L,anim='Idle',t=.5){const out=[];L.forEach(([k,sh,x,z,ry],i)=>{const c=makeChar(k,sh,1.6);c.root.position.set(x,height(x,z),z);c.root.rotation.y=ry||0;scene.add(c.root);loopTo(c,anim,0);c.mixer.update(t);out.push(c)});return out.length},lineup(){const ks=['knight','mage','barbarian','rogue_hooded'];for(let i=0;i<8;i++){const k=ks[i%4],v={h:i,s:i%3,c:(i+1)%5};const c=makeChar(k,[],1.6,PROP.head,v);const x=-200-7+i*2,z=60-4.5;c.root.position.set(x,height(x,z),z);c.root.rotation.y=0;scene.add(c.root);loopTo(c,'Idle',0,1);c.mixer.update(.1)}},camDbg(){const t=P.pos.clone();t.y+=3.05;const r=new THREE.Vector3(Math.cos(camYaw),0,-Math.sin(camYaw));t.addScaledVector(r,.95);const cp=Math.cos(camPitch);const c=new THREE.Vector3(t.x+Math.sin(camYaw)*cp*camDist,t.y+Math.sin(camPitch)*camDist,t.z+Math.cos(camYaw)*cp*camDist);colCells();const out=[];const L=Math.hypot(c.x-t.x,c.z-t.z),N=Math.ceil(L/.35);for(let i=2;i<=N;i++){const f=i/N,x=t.x+(c.x-t.x)*f,z=t.z+(c.z-t.z)*f,y=t.y+(c.y-t.y)*f;if(y<ground(x,z)+.4)out.push(['g',i,y,ground(x,z)]);const a=COLG.get(Math.floor(x/CGS)*100003+Math.floor(z/CGS));if(a)for(const q of a){if(q.r<.4)continue;if(Math.hypot(x-q.x,z-q.z)<q.r+(q.r<1.2?1.5:.3))out.push(['c',i,q])}for(const b of BOX){if(x>b.x1-.25&&x<b.x2+.25&&z>b.z1-.25&&z<b.z2+.25)out.push(['b',i,b])}}return JSON.stringify({t,c,hd:camHitD(t,c),out:out.slice(0,6)})},craftHub,profPanel,libPanel,gather,NODES,INT,crfHit,closePanel,statusPanel,get CRF(){return CRF},get Q(){return Q},get QL(){return QL},get PR(){return PR},coarse,startDuel,DUELS,duelPanel,mapPanel,get DUEL(){return DUEL},ANIMALS,WALK,get info(){renderer.info.reset();renderer.render(scene,camera);return Object.assign({},renderer.info.render)},scene,P,get S(){return S},shopPanel,kingPanel,buildPlayer,setYaw:v=>camYaw=v,setCam:(d,pt)=>{camDist=d;camPitch=pt},NPCS,enterDungeon,MOBS:()=>MOBS,releaseRight,releaseLeft,tapAttack,startMed,trainPanel,trainHit,get MTR(){return MTR},spellLib,mgDraw,aim:d=>aim(d),get PROJ(){return PROJ},get clock(){return clock},get paused(){return paused}};
+window.__dbg={cam:(...a)=>{window.__camO=a},lots:()=>{const c={};(window.LOTS||[]).forEach(l=>c[l.tag]=(c[l.tag]||0)+1);return{c,box:BOX.length,walk:WALK.length}},st:()=>({face:+P.face.toFixed(2),mda:+(P.mda||0).toFixed(2),lean:+(P.lean||0).toFixed(3),yaw:+camYaw.toFixed(2),v:+Math.hypot(P.vx,P.vz).toFixed(2),clip:pctl&&pctl.cur&&pctl.cur.getClip().name,dodge:+P.dodge.toFixed(2),oneT:pctl&&+pctl.oneT.toFixed(2)}),spawn:(t,x,z)=>spawn(t,x,z),build:()=>buildPlayer(),grimPanel:()=>grimPanel(),castSpell:id=>castSpell(id),selSlot:i=>selSlot(i),GR,mob:()=>MOBS,mk(L,anim='Idle',t=.5){const out=[];L.forEach(([k,sh,x,z,ry],i)=>{const c=makeChar(k,sh,1.6);c.root.position.set(x,height(x,z),z);c.root.rotation.y=ry||0;scene.add(c.root);loopTo(c,anim,0);c.mixer.update(t);out.push(c)});return out.length},lineup(){const ks=['knight','mage','barbarian','rogue_hooded'];for(let i=0;i<8;i++){const k=ks[i%4],v={h:i,s:i%3,c:(i+1)%5};const c=makeChar(k,[],1.6,PROP.head,v);const x=-200-7+i*2,z=60-4.5;c.root.position.set(x,height(x,z),z);c.root.rotation.y=0;scene.add(c.root);loopTo(c,'Idle',0,1);c.mixer.update(.1)}},camDbg(){const t=P.pos.clone();t.y+=3.05;const r=new THREE.Vector3(Math.cos(camYaw),0,-Math.sin(camYaw));t.addScaledVector(r,.95);const cp=Math.cos(camPitch);const c=new THREE.Vector3(t.x+Math.sin(camYaw)*cp*camDist,t.y+Math.sin(camPitch)*camDist,t.z+Math.cos(camYaw)*cp*camDist);colCells();const out=[];const L=Math.hypot(c.x-t.x,c.z-t.z),N=Math.ceil(L/.35);for(let i=2;i<=N;i++){const f=i/N,x=t.x+(c.x-t.x)*f,z=t.z+(c.z-t.z)*f,y=t.y+(c.y-t.y)*f;if(y<ground(x,z)+.4)out.push(['g',i,y,ground(x,z)]);const a=COLG.get(Math.floor(x/CGS)*100003+Math.floor(z/CGS));if(a)for(const q of a){if(q.r<.4)continue;if(Math.hypot(x-q.x,z-q.z)<q.r+(q.r<1.2?1.5:.3))out.push(['c',i,q])}for(const b of BOX){if(x>b.x1-.25&&x<b.x2+.25&&z>b.z1-.25&&z<b.z2+.25)out.push(['b',i,b])}}return JSON.stringify({t,c,hd:camHitD(t,c),out:out.slice(0,6)})},craftHub,profPanel,libPanel,gather,NODES,INT,crfHit,closePanel,statusPanel,get CRF(){return CRF},get Q(){return Q},get QL(){return QL},get PR(){return PR},coarse,startDuel,DUELS,duelPanel,mapPanel,get DUEL(){return DUEL},ANIMALS,WALK,get info(){renderer.info.reset();renderer.render(scene,camera);return Object.assign({},renderer.info.render)},scene,P,get S(){return S},shopPanel,kingPanel,buildPlayer,setYaw:v=>camYaw=v,setCam:(d,pt)=>{camDist=d;camPitch=pt},NPCS,enterDungeon,MOBS:()=>MOBS,releaseRight,releaseLeft,tapAttack,startMed,trainPanel,trainHit,get MTR(){return MTR},spellLib,mgDraw,aim:d=>aim(d),get PROJ(){return PROJ},get clock(){return clock},get paused(){return paused},growUp:()=>growUp(),postoPanel:()=>postoPanel(),get pm(){return pm}};
 
 /* ================= NASCIMENTO (tela inicial) ================= */
 const cr=$('#create');
@@ -2280,15 +2289,20 @@ function showBirth(){const b=born,k=klass(b),col=k==='Herói da Profecia'?'#fff3
  <div class="kv"><span>Talento de mana</span><b style="color:#7cc0ff">${b.talent>=10?b.talent+'/100':'não sente a mana'}</b></div>${meter(b.talent,'#3d9bff')}</div></div>
  ${b.notes.map(n=>`<p>✦ ${esc(n)}</p>`).join('')}
  <p><small>${b.core&&b.talent<10?'Quem nasce com aura quase nunca sente a mana. Seu caminho é a espada.':!b.core&&b.talent>=10?'Sem núcleo de aura, mas a mana do ar responde a você. Seu caminho é a magia.':''}</small></p></div>`;
+ $('#birth').insertAdjacentHTML('beforeend',`<div class="agepick"><h4>Como começar</h4><div class="ab">
+  <button data-age="6" class="${AGE0===6?'on':''}">Nascer criança · 6 anos<small>Cresce meio ano a cada dia de jogo. Vira adulto aos 16. Treinar desde pequeno rende 30% mais.</small></button>
+  <button data-age="16" class="${AGE0===16?'on':''}">Começar adulto · 16 anos<small>Já pode se registrar no Posto Mercenário e entrar na Arena da Academia.</small></button></div></div>`);
+ $('#birth').querySelectorAll('[data-age]').forEach(b=>b.onclick=()=>{AGE0=+b.dataset.age;$('#birth').querySelectorAll('[data-age]').forEach(x=>x.classList.toggle('on',x===b))});
  $('#bornB').style.display='none';
- if(!$('#goB')){const g=document.createElement('button');g.id='goB';g.className='big';g.textContent='Começar jornada';$('#bornB').after(g);g.onclick=()=>start(newState(($('#pname').value||'Kael').trim().slice(0,16),born.origin,born));g.focus()}}
+ if(!$('#goB')){const g=document.createElement('button');g.id='goB';g.className='big';g.textContent='Começar jornada';$('#bornB').after(g);g.onclick=()=>{const st=newState(($('#pname').value||'Kael').trim().slice(0,16),born.origin,born);st.age=AGE0;start(st)};g.focus()}}
 $('#bornB').onclick=()=>{if(born||$('#bornB').disabled)return;const o=rollOrigin();const r=birth(o);r.origin=o;$('#bornB').disabled=true;
  const E=Object.entries(ORIGINS);let st=0;for(const [k,v] of E){if(k===o)break;st+=v.w}const tgt=st+ORIGINS[o].w*R(.25,.75),mk=$('#fmk');mk.style.display='block';
  const T=reduceMotion?0:1500,t0=performance.now(),from=R(0,100);
  const step=now=>{const f=T?Math.min(1,(now-t0)/T):1,e=1-Math.pow(1-f,3),pos=from+(200+tgt-from)*e;mk.style.left=(pos%100)+'%';if(f<1)requestAnimationFrame(step);else{mk.style.left=tgt+'%';born=r;$('#bornB').disabled=false;showBirth()}};requestAnimationFrame(step)};
 const cb=$('#contB');if(cb)cb.onclick=()=>start(ex);
+function updCls(){const e=$('#clsB');if(e)e.textContent=klass(S)+(ageOf()<AGEADULT?` · ${Math.floor(ageOf())} anos`:'')}
 function start(st){S=st;S.inv=S.inv||{};S.gear=S.gear||{};S.owned=S.owned||[];pInit();craftOnStart();cr.style.display='none';started=true;$('#hud').style.display='block';buildPlayer();
- $('#nm').textContent=S.name;$('#clsB').textContent=klass(S);$('#emb').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${CLSICON[klass(S)]}</svg>`;
+ $('#nm').textContent=S.name;updCls();$('#emb').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${CLSICON[klass(S)]}</svg>`;
  P.pos.set(S.pos[0],height(S.pos[0],S.pos[1]),S.pos[1]);camYaw=0;setEnv('out');for(let i=0;i<8;i++)spawner();zoneNow='';
  const tips=$('#tips');tips.innerHTML=coarse?'Esquerda: mover · Direita: toque ataca, segure carrega, arraste gira, deslize para cima pula, toque duplo rola':'<kbd>WASD</kbd> mover · <kbd>Espaço</kbd> pular · <kbd>Shift</kbd> correr/rolar · clique ataca · segure o esquerdo: aura · direito: lança a magia da barra · <kbd>1</kbd>–<kbd>9</kbd> escolhe · <kbd>G</kbd> grimório · <kbd>M</kbd> meditar · <kbd>H</kbd> controles';
  setTimeout(()=>tips.style.opacity=0,14000);if(!A.ok)msg('Os modelos 3D não carregaram neste aparelho; usando gráficos simples. Recarregue a página para tentar de novo.');if(!A.ok)showErr('Modelos 3D: '+(A.whyFail||'?'),'Mande um print desta caixa para eu corrigir.');save()}
