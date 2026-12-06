@@ -389,7 +389,7 @@ body.mob.land #wmLeg{width:160px;font-size:10.5px;padding:8px 10px}body.mob.land
 <script>
 // Modelos 3D CC0 (KayKit, Kay Lousberg): personagens animados, esqueletos e construções medievais
 const A={ok:false,clips:{},chars:{},world:null,weap:null,q:{clips:{}},fauna:{}};
-const BUILD='v53';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
+const BUILD='v54';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
 function showErr(e,extra){try{let d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#5a0f14;color:#fff;font:12px/1.4 monospace;padding:8px 10px;border-radius:8px;white-space:pre-wrap;max-height:40vh;overflow:auto';document.body.appendChild(d)}
  d.textContent='Erro: '+(e&&e.message||e)+'\n'+((e&&e.stack)||'').split('\n').slice(0,4).join('\n')+(extra?'\n'+extra:'')}catch(_){}}
 addEventListener('error',ev=>showErr(ev.error||ev.message));
@@ -469,7 +469,7 @@ const MON={
  esqueleto:{n:'Esqueleto Guerreiro',hp:46,dmg:10,spd:5,sz:1,kind:'skel',col:0xe8e4d8,loot:'Núcleo de Monstro',gold:[3,7],aggro:22},
  golem:{n:'Cavaleiro Ossudo',hp:320,dmg:22,spd:3.8,sz:2.5,kind:'golem',col:0x7a7466,loot:'Núcleo Grande',gold:[40,80],aggro:30,boss:true}
 };
-const ITEMS={'Gel de Slime':5,'Pele de Lobo':8,'Presa de Javali':14,'Chifre de Prata':240,'Coração Rúnico':420,'Núcleo de Monstro':22,'Núcleo Grande':160};
+const ITEMS={'Essência Dimensional':380,'Gel de Slime':5,'Pele de Lobo':8,'Presa de Javali':14,'Chifre de Prata':240,'Coração Rúnico':420,'Núcleo de Monstro':22,'Núcleo Grande':160};
 const DUNG=[
  {n:'Cripta dos Lacaios',rank:0,mult:1,col:0x5cff8a,css:'#5cff8a',mobs:['goblin'],boss:'Cavaleiro Musgoso',bcol:0x6f8a5a,pos:[185,-15]},
  {n:'Ruínas Afundadas',rank:3,mult:2.4,col:0xb36cff,css:'#b36cff',mobs:['goblin','esqueleto'],boss:'Rei das Ruínas',bcol:0x6a6a8a,pos:[208,22]},
@@ -846,7 +846,7 @@ function height(x,z){if(x>1500)return 0;let f=1;for(const q of ZONES)f=Math.min(
  let hh=(hRaw(x,z)*(1+far*1.7)+mn)*f+e*e*.008+e*.6;
  for(const L of LAKES){const ld=Math.hypot(x-L.x,z-L.z);if(ld<L.r){let k=clamp((L.r-ld)/(L.r*.39),0,1);k=k*k*(3-2*k);hh=hh*(1-k)+(L.y-4.5)*k}}return hh}
 LAKES.forEach(L=>{let m=1e9;for(let i=0;i<64;i++){const a=i/64*Math.PI*2;m=Math.min(m,hRaw(L.x+Math.cos(a)*L.r,L.z+Math.sin(a)*L.r))}L.y=m-.6});const LKY=LK.y;
-const ground=(x,z)=>inDung>=0?0:height(x,z);
+const ground=(x,z)=>inDung>=0?(REALM?realmH(x,z):0):height(x,z);
 function zoneOf(x,z){if(x>1500)return'dungeon';if(Math.abs(x-CAP.x)<CAP.h+2&&Math.abs(z-CAP.z)<CAP.h+2)return'capital';if(Math.abs(x)<102&&z<-48&&z>-252)return'cidade';if(Math.abs(x-430)<142&&Math.abs(z+470)<142)return'academia';if(Math.hypot(x,z-190)<112)return'vila';if(Math.hypot(x+760,z-560)<105)return'pastoria';if(Math.hypot(x-205,z-20)<65)return'portoes';if(Math.hypot(x-900,z+200)<180)return'ruinas';if(Math.hypot(x-720,z-660)<230)return'lago';if(z<-860)return'montanhas';if(inForest(x,z))return'floresta';return'planicie'}
 const nz=(x,z)=>Math.sin(x*.06+Math.cos(z*.045)*2.2)*.5+Math.sin(z*.08-x*.035)*.5;
 const inSand=(x,z)=>SANDS.some(q=>Math.hypot(x-q.x,z-q.z)<q.r)||(Math.abs(x-430)<11&&z>-442&&z<-326);
@@ -1430,7 +1430,7 @@ function spawn(type,x,z,mult=1,dung=false,name){const def=MON[type];const ctl=A.
  mesh.scale.setScalar(def.sz);scene.add(mesh);const bar=new THREE.Group();const bg=new THREE.Mesh(BARG,new THREE.MeshBasicMaterial({color:0x220000,depthTest:false,transparent:true,opacity:.7})),fg=new THREE.Mesh(BARG,new THREE.MeshBasicMaterial({color:def.boss?0xff8a2a:0xe5484d,depthTest:false}));
  bg.position.x=fg.position.x=-.5;fg.position.z=.001;bar.add(bg,fg);bar.scale.setScalar(def.boss?3:1.2);bar.visible=false;bar.renderOrder=9;scene.add(bar);
  const m={type,def,x,z,hx:x,hz:z,hp:def.hp*mult,max:def.hp*mult,dmg:def.dmg*mult,mult,dung,name:name||def.n,mesh,bar,fg,cd:R(0,1),wind:0,aggro:false,face:R(0,6),walk:0,wt:R(1,4),tx:x,tz:z,flashT:0,kx:0,kz:0,vy:0,y:ground(x,z),reach:(def.boss?2.4:1.85)*Math.max(1,def.sz*.8)*1.3};
- m.iq=def.flee?0:Math.min(1.2,(dung&&inDung>=0?DUNG[inDung].rank/6:Math.max(0,(mult-1)*.25))+(def.boss?.25:0));m.fl=R(-1,1);m.side=Math.random()<.5?1:-1;
+ m.iq=def.flee?0:Math.min(1.2,(dung&&inDung>=0?DUNG[inDung].rank/6+(REALM?.2:0):Math.max(0,(mult-1)*.25))+(def.boss?.25:0));m.fl=R(-1,1);m.side=Math.random()<.5?1:-1;
  if(ctl){m.ctl=ctl;if(dung){m.dormant=true;mesh.visible=false}}
  MOBS.push(m);return m}
 function hitMob(m,dmg,col='#fff',kb=0,src,up=0){if(m.dead||m.dormant)return;if(m.tgt)return tgtHit(m);sfx('hit');dmg=Math.round(dmg*R(.9,1.1));
@@ -1446,7 +1446,8 @@ function killMob(m,src){if(m.keyDrop&&DG&&!DG.key){DG.key=true;sfx('coin');emit(
  msg(`${m.name} derrotado · +${g} ouro · +1 ${it}`);
  S.missions.forEach(q=>{if(q.t==='kill'&&q.m===m.type&&q.have<q.n)q.have++;if(q.t==='hunt'&&m.qid===q.id&&q.have<q.n){q.have++;if(q.have>=q.n)msg(`Contrato cumprido: ${q.nm}. Volte ao Posto para receber.`)}});
  if(src==='aura'&&S.core)S.conc+=.01*CORE_MULT[S.core]/S.conc;
- if(def.boss&&dState){dState.boss=true;const d=DUNG[inDung];const gold=Math.round(R(40,70)*d.mult);S.gold+=gold;const sn=dState.sneak;if(!sn){S.cleared++;S.missions.forEach(q=>{if(q.t==='dungeon'&&q.d===inDung)q.have=1})}else{S.sneakWin=(S.sneakWin||0)+1}
+ if(def.boss&&dState&&dState.realm){dState.boss=true;realmWin(m);return}
+ if(def.boss&&dState){dState.boss=true;setTimeout(()=>spawnRift(m.x,m.z),2500);const d=DUNG[inDung];const gold=Math.round(R(40,70)*d.mult);S.gold+=gold;const sn=dState.sneak;if(!sn){S.cleared++;S.missions.forEach(q=>{if(q.t==='dungeon'&&q.d===inDung)q.have=1})}else{S.sneakWin=(S.sneakWin||0)+1}
   msg(sn?`Dungeon conquistada às escondidas! +${gold} ouro. O Posto não registra conquistas clandestinas.`:`Dungeon conquistada! Baú do chefe: +${gold} ouro. Volte pelo portal azul.`);
   magicCircle(new THREE.Vector3(m.x,.1,m.z),8,TEX.gold,3,false);emit(BP,m.x,1,m.z,80,0xffd04a,6,1.5,4)}}
 function hurtPlayer(d){if(P.iframe>0||!started)return;if(P.spr){P.spr.fv-=3.2;P.spr.lv+=R(-2.5,2.5)}d=Math.round(d*R(.9,1.1)*(1-Math.min(.6,gs('def')))*(P.stoneT>clock?.6:1));S.hp-=d;P.hurtT=0;sfx('hurt');if(P.med)stopMed();cancelCharge();if(pctl&&pctl.oneT<=0)pa('Hit_A',{ts:1.6,hold:.3});flash();shake=Math.max(shake,.25);dmgText(P.pos.clone().setY(P.pos.y+2.4),'-'+d,'#ff6a6a');if(S.hp<=0){if(DUEL){S.hp=1;duelEnd(false);return}die()}}
@@ -1734,7 +1735,7 @@ function medTick(dt,dens){if(medLeft()<=0||MED.focus<3)return;MED.ins+=(MED.focu
 
 /* ================= DUNGEON ================= */
 function setEnv(k){const e=ENV[k==='dun'?'dun':k==='in'?'in':'out'];scene.background.setHex(e.bg);scene.fog.color.setHex(e.fog);LASTENV=e;scene.fog.near=e.near*CFG.dist/100;scene.fog.far=e.far*CFG.dist/100;hemi.intensity=e.hemi;sun.intensity=e.sun;sky.visible=k==='out';grass.visible=k==='out'}
-function clearDungeon(){if(DG){scene.remove(DG.g);const pi=portals.indexOf(DG.exit);if(pi>=0)portals.splice(pi,1);BOX.length=DG.box0;COL.length=DG.col0;colN=-1;for(const it of DG.ints){const k=INT.indexOf(it);if(k>=0)INT.splice(k,1)}DG=null}MOBS.forEach(m=>{if(m.dung){scene.remove(m.mesh);scene.remove(m.bar);m.gone=true}});MOBS=MOBS.filter(m=>!m.gone);inDung=-1;dState=null}
+function clearDungeon(){if(DG){scene.remove(DG.g);const pi=portals.indexOf(DG.exit);if(pi>=0)portals.splice(pi,1);BOX.length=DG.box0;COL.length=DG.col0;colN=-1;for(const it of DG.ints){const k=INT.indexOf(it);if(k>=0)INT.splice(k,1)}DG=null}MOBS.forEach(m=>{if(m.dung){scene.remove(m.mesh);scene.remove(m.bar);m.gone=true}});MOBS=MOBS.filter(m=>!m.gone);inDung=-1;dState=null;REALM=null}
 /* ================= INTERIORES ================= */
 let HOUSE=null,ROOMN=0;const ROOMS={};
 function ikind(lab,fl){const s=(lab||'')+' '+fl;if(/Casa da família/.test(s))return'casa';if(/Estalagem|aberna/.test(s))return'taverna';if(/Posto/.test(s))return'posto';if(/Palácio|Rei/.test(s))return'palacio';if(/Salão|Diretora/.test(s))return'salao';if(/Biblioteca/.test(s))return'biblio';
@@ -1907,6 +1908,83 @@ function accBox(A,x1,y1,z1,x2,y2,z2,s=4){const F=[[[x2,y1,z1],[x2,y1,z2],[x2,y2,
   [[x1,y2,z1],[x2,y2,z1],[x2,y2,z2],[x1,y2,z2],[0,1,0],'t'],[[x1,y1,z2],[x2,y1,z2],[x2,y1,z1],[x1,y1,z1],[0,-1,0],'t'],[[x1,y1,z2],[x2,y1,z2],[x2,y2,z2],[x1,y2,z2],[0,0,1],'x'],[[x2,y1,z1],[x1,y1,z1],[x1,y2,z1],[x2,y2,z1],[0,0,-1],'x']];
  for(const [a,b,c,d,nm,ax] of F){const uv=v=>ax==='t'?[v[0]/s,v[2]/s]:ax==='x'?[v[0]/s,v[1]/s]:[v[2]/s,v[1]/s];for(const v of (ax==='x'?[a,b,c,a,c,d]:[a,c,b,a,d,c])){A.p.push(...v);A.n.push(...nm);A.u.push(...uv(v))}}}
 function accMesh(A,mat){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(A.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(A.n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(A.u,2));const m=new THREE.Mesh(g,mat);m.receiveShadow=true;return m}
+
+/* ================= OUTROS MUNDOS (v54) ================= */
+var REALM=null;const RX=6000,RZ=0,RRAD=108;
+const RL=[
+ {n:'Vale Esmeralda',sub:'Um mundo de cogumelos gigantes e cristais vivos',boss:'Guardião do Vale',mobs:['lobo','javali','goblin'],fog:0x5f9f8a,skyT:0x1f5a6a,skyH:0x9fe0c0,moon:0xd0fff0,hemi:.95,sun:.85,amp:1,c:[0x2f6a3a,0x4f9a4a,0x8ad07a],kind:'shroom',dust:0x9affd8,bcol:0x3a7a5a},
+ {n:'Ermos de Cinza',sub:'Terra de vulcões, lava e obsidiana',boss:'Senhor das Cinzas',mobs:['esqueleto','goblin','urso'],fog:0x5a2a1e,skyT:0x1a0a0a,skyH:0xc0482a,moon:0xff7a3a,hemi:.8,sun:.7,amp:1.5,c:[0x1e1a1c,0x3a2e2a,0x6a4a3a],kind:'ash',dust:0xff7a2a,bcol:0x3a1a14},
+ {n:'Planície Celeste',sub:'Ilhas flutuantes sob um céu de estrelas',boss:'Arauto Estelar',mobs:['esqueleto','urso','lobo'],fog:0x4a3a7a,skyT:0x0a0a2a,skyH:0x9a7ae0,moon:0xe8d8ff,hemi:1,sun:.8,amp:.8,c:[0x4a4a8a,0x7a7ac0,0xc8c0f0],kind:'sky',dust:0xd8c8ff,bcol:0x4a3a8a}];
+function realmH(x,z){const R0=REALM||RL[0],lx=x-RX,lz=z-RZ,r=Math.hypot(lx,lz);
+ let h=(3.2*Math.sin(lx*.045)*Math.cos(lz*.038)+2*Math.sin(lx*.11+lz*.07)+1.2*Math.sin(lz*.16-lx*.05))*R0.amp;
+ const fs=Math.min(1,Math.hypot(lx,lz-90)/18),fb=Math.min(1,Math.hypot(lx,lz+80)/22);h*=Math.min(fs,fb);
+ if(r>92)h+=(r-92)*(r-92)*.07;return h}
+function realmDecor(i,g,RLi){const T=RLi.kind,Z=new THREE.Object3D(),C=new THREE.Color();
+ const inst=(geo,mat,list,shadow)=>{const im=new THREE.InstancedMesh(geo,mat,list.length);list.forEach((o,k)=>{Z.position.set(o.x,o.y,o.z);Z.rotation.set(o.rx||0,o.ry||0,o.rz||0);Z.scale.set(o.sx,o.sy,o.sz);Z.updateMatrix();im.setMatrixAt(k,Z.matrix);if(o.c!=null)im.setColorAt(k,C.setHex(o.c))});if(im.instanceColor)im.instanceColor.needsUpdate=true;im.castShadow=!!shadow;im.receiveShadow=true;g.add(im);return im};
+ const spots=[];const free=(x,z,r)=>{const lx=x-RX,lz=z-RZ;if(Math.hypot(lx,lz)>RRAD-6||Math.hypot(lx,lz-90)<14||Math.hypot(lx,lz+80)<20)return false;for(const s of spots)if(Math.hypot(s[0]-x,s[1]-z)<s[2]+r)return false;spots.push([x,z,r]);return true};
+ const pick2=(n,r)=>{const out=[];let t=0;while(out.length<n&&t++<n*30){const a=R(0,6.283),d=Math.sqrt(Math.random())*(RRAD-8),x=RX+Math.sin(a)*d,z=RZ+Math.cos(a)*d;if(free(x,z,r))out.push([x,z])}return out};
+ const rocks=pick2(40,1.5).map(([x,z])=>{const s=R(.6,1.8);return{x,y:realmH(x,z)+s*.2,z,sx:s,sy:s*R(.6,1),sz:s*R(.8,1.2),ry:R(0,6),c:RLi.c[0]}});
+ inst(new THREE.DodecahedronGeometry(1,0),new THREE.MeshLambertMaterial({color:0xffffff,flatShading:true}),rocks,true);
+ if(T==='shroom'){const L=pick2(34,2.4),st=[],cp=[],cr=[];
+  L.forEach(([x,z])=>{const h=R(4,11),w=R(.5,1.1),y=realmH(x,z);st.push({x,y:y+h/2,z,sx:w,sy:h,sz:w,c:0xe8e0c8});cp.push({x,y:y+h-.2,z,sx:h*R(.35,.5),sy:h*R(.18,.28),sz:h*R(.35,.5),c:pick([0xd84a5a,0x4ad8b8,0xb86ae8,0xe8a83a])});COL.push({x,z,r:w*.9+.3})});
+  inst(new THREE.CylinderGeometry(.5,.7,1,8),new THREE.MeshLambertMaterial({color:0xffffff}),st,true);
+  inst(new THREE.SphereGeometry(1,12,7,0,6.283,0,1.6),new THREE.MeshLambertMaterial({color:0xffffff,emissive:0x222222}),cp,true);
+  pick2(26,1.2).forEach(([x,z])=>{const s=R(.6,1.6);cr.push({x,y:realmH(x,z)+s*.8,z,sx:s*.5,sy:s*1.6,sz:s*.5,ry:R(0,6),rz:R(-.3,.3),c:0x6affd8})});
+  inst(new THREE.OctahedronGeometry(1,0),new THREE.MeshLambertMaterial({color:0xffffff,emissive:0x1a8a6a}),cr,false)}
+ else if(T==='ash'){const L=pick2(30,2.5),sp=[],lv=[],tr=[];
+  L.forEach(([x,z])=>{const h=R(5,15),w=R(1.2,2.6);sp.push({x,y:realmH(x,z)+h/2-.5,z,sx:w,sy:h,sz:w,ry:R(0,6),rz:R(-.12,.12),c:pick([0x1a1418,0x2a1e22,0x14100e])});COL.push({x,z,r:w*.8})});
+  inst(new THREE.ConeGeometry(1,1,6),new THREE.MeshLambertMaterial({color:0xffffff,flatShading:true}),sp,true);
+  pick2(14,4).forEach(([x,z])=>{const r=R(2.5,5);lv.push({x,y:realmH(x,z)+.08,z,sx:r,sy:1,sz:r*R(.6,1),ry:R(0,6),c:0xff5a1a})});
+  inst(new THREE.CylinderGeometry(1,1,.12,16),new THREE.MeshBasicMaterial({color:0xffffff}),lv,false);
+  pick2(20,1).forEach(([x,z])=>{const h=R(3,6);tr.push({x,y:realmH(x,z)+h/2,z,sx:.25,sy:h,sz:.25,rz:R(-.25,.25),ry:R(0,6),c:0x2a201c})});
+  inst(new THREE.CylinderGeometry(.6,1,1,5),new THREE.MeshLambertMaterial({color:0xffffff}),tr,true)}
+ else{const L=pick2(34,1.6),cr=[],is=[],it=[];
+  L.forEach(([x,z])=>{const n=1+Math.floor(R(1,4));for(let k=0;k<n;k++){const s=R(.8,2.6),ox=R(-1.2,1.2),oz=R(-1.2,1.2);cr.push({x:x+ox,y:realmH(x+ox,z+oz)+s*.9,z:z+oz,sx:s*.45,sy:s*1.9,sz:s*.45,ry:R(0,6),rx:R(-.35,.35),rz:R(-.35,.35),c:pick([0xff8ad8,0x8ad8ff,0xd8b8ff,0xffffff])})}COL.push({x,z,r:1.4})});
+  inst(new THREE.OctahedronGeometry(1,0),new THREE.MeshLambertMaterial({color:0xffffff,emissive:0x3a2a6a}),cr,true);
+  for(let k=0;k<12;k++){const a=k/12*6.283+R(-.2,.2),d=R(40,150),x=RX+Math.sin(a)*d,z=RZ+Math.cos(a)*d,y=R(26,60),w=R(7,16);is.push({x,y:y-w*.55,z,sx:w,sy:w*1.1,sz:w,rx:Math.PI,c:0x6a5a8a});it.push({x,y,z,sx:w,sy:1.4,sz:w,c:0x8a8ad8})}
+  inst(new THREE.ConeGeometry(1,1,7),new THREE.MeshLambertMaterial({color:0xffffff,flatShading:true}),is,false);
+  inst(new THREE.CylinderGeometry(1,1,1,7),new THREE.MeshLambertMaterial({color:0xffffff,flatShading:true}),it,false)}}
+function genRealm(i){const RLi=RL[i],g=new THREE.Group(),TX=dgTextures(i);scene.add(g);
+ const DGx={g,rooms:[],cors:[],rects:[{x1:RX-RRAD,x2:RX+RRAD,z1:RZ-RRAD,z2:RZ+RRAD,room:{vis:true,t:'realm'}}],traps:[],ints:[],box0:BOX.length,col0:COL.length,key:true,cur:-1,gate:null,i,realm:true};DG=DGx;
+ // terreno
+ const N=80,SZ=270,geo=new THREE.PlaneGeometry(SZ,SZ,N,N);geo.rotateX(-Math.PI/2);const pos=geo.attributes.position,col=[],ca=new THREE.Color(RLi.c[0]),cb=new THREE.Color(RLi.c[1]),cc=new THREE.Color(RLi.c[2]),t=new THREE.Color();
+ for(let k=0;k<pos.count;k++){const x=pos.getX(k)+RX,z=pos.getZ(k)+RZ,h=realmH(x,z);pos.setY(k,h);const n=.5+.5*Math.sin(x*.21+z*.17)*Math.cos(z*.13-x*.07),f=clamp((h+3)/9,0,1);
+  t.copy(ca).lerp(cb,clamp(n*.8+f*.3,0,1));if(h>8)t.lerp(cc,clamp((h-8)/18,0,1));col.push(t.r,t.g,t.b)}
+ geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.computeVertexNormals();
+ const ter=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({vertexColors:true}));ter.position.set(RX,0,RZ);ter.receiveShadow=true;g.add(ter);
+ // céu
+ const sg=new THREE.SphereGeometry(520,24,14),sc=[],top=new THREE.Color(RLi.skyT),hor=new THREE.Color(RLi.skyH);for(let k=0;k<sg.attributes.position.count;k++){const y=sg.attributes.position.getY(k)/520;t.copy(hor).lerp(top,clamp(y*1.6,0,1));sc.push(t.r,t.g,t.b)}
+ sg.setAttribute('color',new THREE.Float32BufferAttribute(sc,3));const sky2=new THREE.Mesh(sg,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false,depthWrite:false}));sky2.position.set(RX,0,RZ);sky2.renderOrder=-5;g.add(sky2);DGx.sky=sky2;
+ const moon=new THREE.Mesh(new THREE.CircleGeometry(34,40),new THREE.MeshBasicMaterial({color:RLi.moon,fog:false,transparent:true,opacity:.92}));moon.position.set(RX+170,190,RZ-380);moon.lookAt(RX,0,RZ);g.add(moon);
+ const mh=new THREE.Mesh(new THREE.CircleGeometry(70,40),new THREE.MeshBasicMaterial({map:TX.glow,color:RLi.moon,fog:false,transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending}));mh.position.copy(moon.position).add(new THREE.Vector3(0,0,1));mh.lookAt(RX,0,RZ);g.add(mh);
+ realmDecor(i,g,RLi);
+ // partículas
+ const dp=[];for(let k=0;k<320;k++){const a=R(0,6.283),d=Math.sqrt(Math.random())*RRAD,x=RX+Math.sin(a)*d,z=RZ+Math.cos(a)*d;dp.push(x,realmH(x,z)+R(.5,12),z)}
+ const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.Float32BufferAttribute(dp,3));const pts=new THREE.Points(dg,new THREE.PointsMaterial({map:TX.glow,size:.35,transparent:true,opacity:.7,depthWrite:false,blending:THREE.AdditiveBlending,color:RLi.dust}));pts.frustumCulled=false;g.add(pts);DGx.rdust=pts;
+ // arena do chefe: pedras em círculo
+ const bx=RX,bz=RZ-80;for(let k=0;k<10;k++){const a=k/10*6.283,x=bx+Math.sin(a)*17,z=bz+Math.cos(a)*17,h=R(4,7);const m=new THREE.Mesh(new THREE.BoxGeometry(1.4,h,1.1),new THREE.MeshLambertMaterial({color:RLi.c[0]}));m.position.set(x,realmH(x,z)+h/2-.3,z);m.rotation.y=a;m.castShadow=true;g.add(m);COL.push({x,z,r:.9})}
+ const ring=new THREE.Mesh(new THREE.CircleGeometry(12,48),new THREE.MeshBasicMaterial({map:TEX.red,transparent:true,opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending}));ring.rotation.x=-Math.PI/2;ring.position.set(bx,realmH(bx,bz)+.12,bz);g.add(ring);DGx.rring=ring;
+ // portal de volta
+ const sx=RX,sz=RZ+92,ex=new THREE.Mesh(new THREE.CircleGeometry(2.4,32),new THREE.MeshBasicMaterial({map:TEX.blue,transparent:true,side:THREE.DoubleSide}));ex.position.set(sx,realmH(sx,sz)+3,sz+5);g.add(ex);portals.push(ex);DGx.exit=ex;
+ DGx.ints.push({x:sx,z:sz+3.5,r:3.5,label:'Voltar para o reino',fn:()=>leaveDungeon(),dung:true});INT.push(...DGx.ints);
+ // monstros em grupos
+ const d=DUNG[i],mult=d.mult*1.5;for(let k=0;k<6;k++){const a=k/6*6.283+R(-.3,.3),dd=R(35,80),cx=RX+Math.sin(a)*dd,cz=RZ+Math.cos(a)*dd;if(Math.hypot(cx-sx,cz-sz)<30)continue;const n=2+Math.floor(R(0,2.5)),tp=pick(RLi.mobs);for(let q=0;q<n;q++)spawn(tp,cx+R(-5,5),cz+R(-5,5),mult,true)}
+ spawn('golem',bx,bz,d.mult*2.1,true,`${RLi.boss} (chefe)`);
+ colN=-1;return{x:sx,z:sz-6}}
+function enterRealm(i){closePanel();paused=true;fadeMsg('Atravessando a fenda...',()=>{clearDungeon();inDung=i;REALM=RL[i];dState={boss:false,realm:true};setEnv('dun');const R0=REALM;scene.background.setHex(R0.fog);scene.fog.color.setHex(R0.fog);scene.fog.near=70*CFG.dist/100;scene.fog.far=330*CFG.dist/100;hemi.intensity=R0.hemi;sun.intensity=R0.sun;
+ const st=genRealm(i);P.pos.set(st.x,realmH(st.x,st.z),st.z);P.vy=0;P.air=false;camYaw=0;P.face=Math.PI;S.realms=S.realms||{};const first=!S.realms[i];S.realms[i]=S.realms[i]||1;
+ zoneTitle('dungeon');$('#ztitle').innerHTML=`${esc(R0.n)}<small>${esc(R0.sub)}</small>`;setTimeout(dhudDraw,50);if(first)setTimeout(()=>msg(`Você chegou a outro mundo: ${R0.n}! Os monstros daqui são mais fortes e espertos. O chefe espera no círculo vermelho ao norte.`),900);paused=false})}
+function realmTick(dt){const lx=P.pos.x-RX,lz=P.pos.z-RZ,r=Math.hypot(lx,lz);if(r>RRAD){P.pos.x=RX+lx/r*RRAD;P.pos.z=RZ+lz/r*RRAD}
+ if(DG.rdust){DG.rdust.position.y=Math.sin(clock*.4)*.6;DG.rdust.rotation.y+=dt*.01}if(DG.rring)DG.rring.rotation.z+=dt*.3;if(DG.sky)DG.sky.position.set(P.pos.x,0,P.pos.z)}
+function realmWin(m){const i=inDung,R0=REALM,gold=Math.round(R(180,320)*DUNG[i].mult);S.gold+=gold;S.inv['Essência Dimensional']=(S.inv['Essência Dimensional']||0)+1+Math.floor(DUNG[i].rank/3);S.realms=S.realms||{};S.realms[i]=2;
+ msg(`${R0.boss} derrotado! +${gold} ouro e Essência Dimensional. Volte pelo portal azul ao sul ou continue explorando.`);magicCircle(new THREE.Vector3(m.x,realmH(m.x,m.z)+.1,m.z),10,TEX.gold,3,false);emit(BP,m.x,realmH(m.x,m.z)+1,m.z,90,0xffd04a,6,1.5,4);
+ const it={x:m.x,z:m.z,r:4,label:'Voltar para o reino',fn:()=>leaveDungeon(),dung:true};DG.ints.push(it);INT.push(it);
+ const ex=new THREE.Mesh(new THREE.CircleGeometry(2.4,32),new THREE.MeshBasicMaterial({map:TEX.blue,transparent:true,side:THREE.DoubleSide}));ex.position.set(m.x,realmH(m.x,m.z)+3,m.z-1.5);DG.g.add(ex);DG.ex2=ex;setTimeout(dhudDraw,50)}
+function spawnRift(x,z){if(!DG||DG.rift)return;const i=DG.i,R0=RL[i];if(!R0)return;const g=new THREE.Group();g.position.set(x,0,z);
+ const a=new THREE.Mesh(new THREE.CircleGeometry(2.8,40),new THREE.MeshBasicMaterial({map:circleTex('#b86aff'),transparent:true,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));a.position.y=3.2;g.add(a);
+ const b=new THREE.Mesh(new THREE.CircleGeometry(2.2,32),new THREE.MeshBasicMaterial({color:R0.skyH,transparent:true,opacity:.75,side:THREE.DoubleSide}));b.position.y=3.2;g.add(b);DG.g.add(g);DG.rift=a;DG.rift2=b;
+ const it={x,z,r:4,label:`Entrar na fenda: ${R0.n}`,fn:()=>enterRealm(i),dung:true};DG.ints.push(it);INT.push(it);
+ setTimeout(()=>msg(`Uma fenda se abriu! Ela leva a outro mundo: ${R0.n}. Entre se tiver coragem.`),1600)}
 function genDungeon(i){const d=DUNG[i],NM=[6,8,10][i]||7,NB=[3,5,7][i]||4;const g=new THREE.Group();scene.add(g);
  const DGx={g,rooms:[],cors:[],rects:[],traps:[],ints:[],box0:BOX.length,col0:COL.length,key:false,cur:-1,gate:null,i};DG=DGx;
  const cells=new Map(),K=(x,y)=>x+','+y,rooms=DGx.rooms;
@@ -2045,6 +2123,8 @@ function roomBanner(r){const e=$('#rbanner');if(!e)return;e.innerHTML=`<small>${
 let DHMIN=localStorage.getItem('ram_dhmin')==='1';
 function dhudToggle(){DHMIN=!DHMIN;localStorage.setItem('ram_dhmin',DHMIN?'1':'0');dhudDraw()}
 function dhudDraw(){const e=$('#dhud');if(!e)return;if(!e.dataset.v42){e.dataset.v42=1;e.addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();if(!started)return;dhudToggle()})}if(!DG||inDung<0){e.style.display='none';$('#quests').style.display='';return}e.style.display='block';$('#quests').style.display='none';e.classList.toggle('min',DHMIN);
+ if(DG.realm){const tot=MOBS.filter(m=>m.dung&&!m.dead).length,R1=RL[DG.i],bs=dState&&dState.boss;if(DHMIN){e.innerHTML=`🌌 ${esc(R1.n)} <span class="pg">${bs?1:0}/1 · ☠ ${tot}</span> ▾`;return}
+  const ck=(ok,t)=>`<div class="ck${ok?' ok':''}">${ok?'✔':'◆'} ${t}</div>`;e.innerHTML=`<span class="dx" title="Minimizar">–</span><b>🌌 ${esc(R1.n)}<span class="rk" style="border-color:#b86aff;color:#d8b8ff">Outro mundo</span></b><div class="rm"><i>${esc(R1.sub)}</i></div><div class="mt"><span>☠ ${tot} monstros</span></div>${ck(bs,'Derrotar '+esc(R1.boss)+' (círculo vermelho ao norte)')}${ck(false,'Portal azul ao sul: voltar ao reino')}`;return}
  const d=DUNG[DG.i],R0=DG.rooms,cur=R0[DG.cur]||R0[0],vis=R0.filter(r=>r.vis).length,alive=MOBS.filter(m=>m.dung&&!m.dead&&m.room===cur.id).length,tot=MOBS.filter(m=>m.dung&&!m.dead).length;
  const ch=DG.ints.filter(it=>'open' in it),chO=ch.filter(it=>it.open).length,gate=DG.gate&&DG.gate.open,boss=dState&&dState.boss;
  const ck=(ok,t)=>`<div class="ck${ok?' ok':''}">${ok?'✔':'◆'} ${t}</div>`;
@@ -2054,7 +2134,7 @@ function dhudDraw(){const e=$('#dhud');if(!e)return;if(!e.dataset.v42){e.dataset
  <div class="mt"><span>👹 ${alive} na sala</span><span>☠ ${tot} restantes</span></div>
  ${ck(DG.key,'Pegar a Chave de Ossos')}${ck(gate,'Abrir o portão do chefe')}${ck(boss,'Derrotar '+esc(d.boss))}
  <div class="mt"><span>🗺 ${vis}/${R0.length} salas</span><span>💰 ${chO}/${ch.length} baús</span></div>`}
-function dgFx(dt){if(!DG)return;if(DG.flm)DG.flm.size=1.45+Math.sin(clock*13)*.08+Math.sin(clock*7.3)*.07;if(DG.runes)for(const r of DG.runes)r.rotation.z+=dt*.25;if(DG.dust){DG.dust.position.y=Math.sin(clock*.3)*.4;DG.dust.position.x=Math.sin(clock*.17)*.6}
+function dgFx(dt){if(!DG)return;if(DG.realm){realmTick(dt);return}if(DG.rift){DG.rift.rotation.z+=dt*1.6;DG.rift2.rotation.z-=dt*.6;const k=1+Math.sin(clock*3)*.05;DG.rift.scale.set(k,k,1)}if(DG.flm)DG.flm.size=1.45+Math.sin(clock*13)*.08+Math.sin(clock*7.3)*.07;if(DG.runes)for(const r of DG.runes)r.rotation.z+=dt*.25;if(DG.dust){DG.dust.position.y=Math.sin(clock*.3)*.4;DG.dust.position.x=Math.sin(clock*.17)*.6}
  dhT-=dt;if(dhT<=0){dhT=.3;dhudDraw()}}
 function dgTick(dt){if(!DG)return;dgFx(dt);const px=P.pos.x,pz=P.pos.z;
  for(const r of DG.rooms)if(px>r.x1&&px<r.x2&&pz>r.z1&&pz<r.z2){if(DG.cur!==r.id){DG.cur=r.id;if(!r.vis){r.vis=true;roomBanner(r);if(RMSG[r.t])msg(RMSG[r.t])}}break}
@@ -2063,7 +2143,7 @@ function dgTick(dt){if(!DG)return;dgFx(dt);const px=P.pos.x,pz=P.pos.z;
   if(up&&t.sp.position.y>-.4&&Math.abs(px-t.x)<1.7&&Math.abs(pz-t.z)<1.7&&P.pos.y<.6&&clock-t.hit>.8){t.hit=clock;hurtPlayer(6*dm)}}}
 function enterDungeon(i,sneak){const d=DUNG[i];closePanel();paused=true;fadeMsg(sneak?'Você se esgueira para dentro...':d.n,()=>{inDung=i;dState={boss:false,sneak:!!sneak};setEnv('dun');{const T=DTH[i]||DTH[0];scene.background.setHex(T.fog);scene.fog.color.setHex(T.fog);hemi.intensity=.62}const st=genDungeon(i);P.pos.set(st.cx,0,st.z2-5);P.vy=0;P.air=false;camYaw=0;P.face=Math.PI;
 zoneTitle('dungeon');$('#ztitle').innerHTML=`${esc(d.n)}<small>Ache a Chave de Ossos, abra o portão e derrote o chefe</small>`;paused=false})}
-function leaveDungeon(){paused=true;const i=inDung;fadeMsg('Voltando à superfície',()=>{clearDungeon();setTimeout(dhudDraw,50);setEnv('out');const [x,z]=DUNG[i].pos;P.pos.set(x-7,0,z);camYaw=Math.PI/2;save();paused=false})}
+function leaveDungeon(){paused=true;const i=inDung;fadeMsg(REALM?'Voltando ao reino':'Voltando à superfície',()=>{clearDungeon();setTimeout(dhudDraw,50);setEnv('out');const [x,z]=DUNG[i].pos;P.pos.set(x-7,0,z);camYaw=Math.PI/2;save();paused=false})}
 
 /* ================= PAINÉIS ================= */
 const pnl=$('#panel'),pc=$('#pcard');let onAct={};
@@ -3325,7 +3405,7 @@ function dsTick(rdt){if(!started||paused||document.hidden)return;dsT+=rdt;if(dsT
  if(Math.abs(renderer.getPixelRatio()-pr)>.01){renderer.setPixelRatio(pr);renderer.setSize(innerWidth,innerHeight);if(composer){composer.setPixelRatio(pr);composer.setSize(innerWidth,innerHeight)}}}
 const PF={u:0,r:0,f:0,n:0,s:0};
 requestAnimationFrame(loop);
-window.__dbg={alchPanel:p=>alchPanel(p),marketPanel:p=>marketPanel(p),sleepPanel:(a,b)=>sleepPanel(a,b),mkc:(...a)=>makeChar(...a),xaGain:(h,p)=>xaGain(h,p),birth:o=>birth(o),newState:(a,b,c)=>newState(a,b,c),klass:s=>klass(s),ORIG:()=>ORIGINS,v38t:()=>{const t=performance.now();return t},SIGNS:()=>SIGNS,sneak:i=>sneakPanel(i),gate:i=>gatePanel(i),MV:()=>MV,dung:i=>enterDungeon(i),DG:()=>DG,ground:(x,z)=>ground(x,z),pctl:()=>pctl,cam:(...a)=>{window.__camO=a},camera:()=>camera,pf:()=>{const o={u:PF.u/PF.n,r:PF.r/PF.n,f:PF.f/PF.n,n:PF.n,calls:renderer.info.render.calls,tris:renderer.info.render.triangles,geo:renderer.info.memory.geometries,tex:renderer.info.memory.textures,prog:renderer.info.programs.length,Q,PR};PF.u=PF.r=PF.f=PF.n=0;return o},setQ:q=>setQuality(q,true),scene:()=>scene,renderer:()=>renderer,CLOTH:()=>CLOTH,bodyFx:d=>bodyFx(d),enterDungeon:i=>enterDungeon(i),leaveDungeon:()=>leaveDungeon(),DG:()=>DG,killMob:m=>killMob(m),dState:()=>dState,rb:()=>refreshBoard(),qTick:()=>qTick(),qText:q=>qText(q),qProg:q=>qProg(q),hs:()=>({HOUSE:HOUSE&&{nm:HOUSE.sp.nm,kind:HOUSE.sp.kind},HSTOP,curInt:curInt&&curInt.label,joy:joy&&{x:joy.x,y:joy.y,sp:joy.sp,ox:joy.ox,oy:joy.oy}}),enterHouse:sp=>enterHouse(sp),leaveHouse:()=>leaveHouse(),tapAttack:()=>tapAttack(),lots:()=>{const c={};(window.LOTS||[]).forEach(l=>c[l.tag]=(c[l.tag]||0)+1);return{c,box:BOX.length,walk:WALK.length}},st:()=>({face:+P.face.toFixed(2),mda:+(P.mda||0).toFixed(2),lean:+(P.lean||0).toFixed(3),yaw:+camYaw.toFixed(2),v:+Math.hypot(P.vx,P.vz).toFixed(2),clip:pctl&&pctl.cur&&pctl.cur.getClip().name,dodge:+P.dodge.toFixed(2),oneT:pctl&&+pctl.oneT.toFixed(2)}),spawn:(t,x,z)=>spawn(t,x,z),build:()=>buildPlayer(),grimPanel:()=>grimPanel(),castSpell:id=>castSpell(id),selSlot:i=>selSlot(i),GR,mob:()=>MOBS,mk(L,anim='Idle',t=.5){const out=[];L.forEach(([k,sh,x,z,ry],i)=>{const c=makeChar(k,sh,1.6);c.root.position.set(x,height(x,z),z);c.root.rotation.y=ry||0;scene.add(c.root);loopTo(c,anim,0);c.mixer.update(t);out.push(c)});return out.length},lineup(){const ks=['knight','mage','barbarian','rogue_hooded'];for(let i=0;i<8;i++){const k=ks[i%4],v={h:i,s:i%3,c:(i+1)%5};const c=makeChar(k,[],1.6,PROP.head,v);const x=-200-7+i*2,z=60-4.5;c.root.position.set(x,height(x,z),z);c.root.rotation.y=0;scene.add(c.root);loopTo(c,'Idle',0,1);c.mixer.update(.1)}},camDbg(){const t=P.pos.clone();t.y+=3.05;const r=new THREE.Vector3(Math.cos(camYaw),0,-Math.sin(camYaw));t.addScaledVector(r,.95);const cp=Math.cos(camPitch);const c=new THREE.Vector3(t.x+Math.sin(camYaw)*cp*camDist,t.y+Math.sin(camPitch)*camDist,t.z+Math.cos(camYaw)*cp*camDist);colCells();const out=[];const L=Math.hypot(c.x-t.x,c.z-t.z),N=Math.ceil(L/.35);for(let i=2;i<=N;i++){const f=i/N,x=t.x+(c.x-t.x)*f,z=t.z+(c.z-t.z)*f,y=t.y+(c.y-t.y)*f;if(y<ground(x,z)+.4)out.push(['g',i,y,ground(x,z)]);const a=COLG.get(Math.floor(x/CGS)*100003+Math.floor(z/CGS));if(a)for(const q of a){if(q.r<.4)continue;if(Math.hypot(x-q.x,z-q.z)<q.r+(q.r<1.2?1.5:.3))out.push(['c',i,q])}for(const b of BOX){if(x>b.x1-.25&&x<b.x2+.25&&z>b.z1-.25&&z<b.z2+.25)out.push(['b',i,b])}}return JSON.stringify({t,c,hd:camHitD(t,c),out:out.slice(0,6)})},craftHub,profPanel,libPanel,gather,NODES,INT,crfHit,closePanel,statusPanel,get CRF(){return CRF},get Q(){return Q},get QL(){return QL},get PR(){return PR},coarse,startDuel,DUELS,duelPanel,mapPanel,get DUEL(){return DUEL},ANIMALS,WALK,get info(){renderer.info.reset();renderer.render(scene,camera);return Object.assign({},renderer.info.render)},scene,P,get S(){return S},shopPanel,kingPanel,buildPlayer,setYaw:v=>camYaw=v,setCam:(d,pt)=>{camDist=d;camPitch=pt},NPCS,enterDungeon,MOBS:()=>MOBS,releaseRight,releaseLeft,tapAttack,startMed,trainPanel,trainHit,get MTR(){return MTR},spellLib,mgDraw,aim:d=>aim(d),get PROJ(){return PROJ},get clock(){return clock},get paused(){return paused},growUp:()=>growUp(),postoPanel:()=>postoPanel(),get pm(){return pm},MED,medPress:()=>medPress(),medNeed:()=>medNeed()};
+window.__dbg={enterRealm:i=>enterRealm(i),spawnRift:(x,z)=>spawnRift(x,z),realmH:(x,z)=>realmH(x,z),alchPanel:p=>alchPanel(p),marketPanel:p=>marketPanel(p),sleepPanel:(a,b)=>sleepPanel(a,b),mkc:(...a)=>makeChar(...a),xaGain:(h,p)=>xaGain(h,p),birth:o=>birth(o),newState:(a,b,c)=>newState(a,b,c),klass:s=>klass(s),ORIG:()=>ORIGINS,v38t:()=>{const t=performance.now();return t},SIGNS:()=>SIGNS,sneak:i=>sneakPanel(i),gate:i=>gatePanel(i),MV:()=>MV,dung:i=>enterDungeon(i),DG:()=>DG,ground:(x,z)=>ground(x,z),pctl:()=>pctl,cam:(...a)=>{window.__camO=a},camera:()=>camera,pf:()=>{const o={u:PF.u/PF.n,r:PF.r/PF.n,f:PF.f/PF.n,n:PF.n,calls:renderer.info.render.calls,tris:renderer.info.render.triangles,geo:renderer.info.memory.geometries,tex:renderer.info.memory.textures,prog:renderer.info.programs.length,Q,PR};PF.u=PF.r=PF.f=PF.n=0;return o},setQ:q=>setQuality(q,true),scene:()=>scene,renderer:()=>renderer,CLOTH:()=>CLOTH,bodyFx:d=>bodyFx(d),enterDungeon:i=>enterDungeon(i),leaveDungeon:()=>leaveDungeon(),DG:()=>DG,killMob:m=>killMob(m),dState:()=>dState,rb:()=>refreshBoard(),qTick:()=>qTick(),qText:q=>qText(q),qProg:q=>qProg(q),hs:()=>({HOUSE:HOUSE&&{nm:HOUSE.sp.nm,kind:HOUSE.sp.kind},HSTOP,curInt:curInt&&curInt.label,joy:joy&&{x:joy.x,y:joy.y,sp:joy.sp,ox:joy.ox,oy:joy.oy}}),enterHouse:sp=>enterHouse(sp),leaveHouse:()=>leaveHouse(),tapAttack:()=>tapAttack(),lots:()=>{const c={};(window.LOTS||[]).forEach(l=>c[l.tag]=(c[l.tag]||0)+1);return{c,box:BOX.length,walk:WALK.length}},st:()=>({face:+P.face.toFixed(2),mda:+(P.mda||0).toFixed(2),lean:+(P.lean||0).toFixed(3),yaw:+camYaw.toFixed(2),v:+Math.hypot(P.vx,P.vz).toFixed(2),clip:pctl&&pctl.cur&&pctl.cur.getClip().name,dodge:+P.dodge.toFixed(2),oneT:pctl&&+pctl.oneT.toFixed(2)}),spawn:(t,x,z)=>spawn(t,x,z),build:()=>buildPlayer(),grimPanel:()=>grimPanel(),castSpell:id=>castSpell(id),selSlot:i=>selSlot(i),GR,mob:()=>MOBS,mk(L,anim='Idle',t=.5){const out=[];L.forEach(([k,sh,x,z,ry],i)=>{const c=makeChar(k,sh,1.6);c.root.position.set(x,height(x,z),z);c.root.rotation.y=ry||0;scene.add(c.root);loopTo(c,anim,0);c.mixer.update(t);out.push(c)});return out.length},lineup(){const ks=['knight','mage','barbarian','rogue_hooded'];for(let i=0;i<8;i++){const k=ks[i%4],v={h:i,s:i%3,c:(i+1)%5};const c=makeChar(k,[],1.6,PROP.head,v);const x=-200-7+i*2,z=60-4.5;c.root.position.set(x,height(x,z),z);c.root.rotation.y=0;scene.add(c.root);loopTo(c,'Idle',0,1);c.mixer.update(.1)}},camDbg(){const t=P.pos.clone();t.y+=3.05;const r=new THREE.Vector3(Math.cos(camYaw),0,-Math.sin(camYaw));t.addScaledVector(r,.95);const cp=Math.cos(camPitch);const c=new THREE.Vector3(t.x+Math.sin(camYaw)*cp*camDist,t.y+Math.sin(camPitch)*camDist,t.z+Math.cos(camYaw)*cp*camDist);colCells();const out=[];const L=Math.hypot(c.x-t.x,c.z-t.z),N=Math.ceil(L/.35);for(let i=2;i<=N;i++){const f=i/N,x=t.x+(c.x-t.x)*f,z=t.z+(c.z-t.z)*f,y=t.y+(c.y-t.y)*f;if(y<ground(x,z)+.4)out.push(['g',i,y,ground(x,z)]);const a=COLG.get(Math.floor(x/CGS)*100003+Math.floor(z/CGS));if(a)for(const q of a){if(q.r<.4)continue;if(Math.hypot(x-q.x,z-q.z)<q.r+(q.r<1.2?1.5:.3))out.push(['c',i,q])}for(const b of BOX){if(x>b.x1-.25&&x<b.x2+.25&&z>b.z1-.25&&z<b.z2+.25)out.push(['b',i,b])}}return JSON.stringify({t,c,hd:camHitD(t,c),out:out.slice(0,6)})},craftHub,profPanel,libPanel,gather,NODES,INT,crfHit,closePanel,statusPanel,get CRF(){return CRF},get Q(){return Q},get QL(){return QL},get PR(){return PR},coarse,startDuel,DUELS,duelPanel,mapPanel,get DUEL(){return DUEL},ANIMALS,WALK,get info(){renderer.info.reset();renderer.render(scene,camera);return Object.assign({},renderer.info.render)},scene,P,get S(){return S},shopPanel,kingPanel,buildPlayer,setYaw:v=>camYaw=v,setCam:(d,pt)=>{camDist=d;camPitch=pt},NPCS,enterDungeon,MOBS:()=>MOBS,releaseRight,releaseLeft,tapAttack,startMed,trainPanel,trainHit,get MTR(){return MTR},spellLib,mgDraw,aim:d=>aim(d),get PROJ(){return PROJ},get clock(){return clock},get paused(){return paused},growUp:()=>growUp(),postoPanel:()=>postoPanel(),get pm(){return pm},MED,medPress:()=>medPress(),medNeed:()=>medNeed()};
 
 /* ================= NASCIMENTO (tela inicial) ================= */
 const cr=$('#create');
