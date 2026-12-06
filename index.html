@@ -389,7 +389,7 @@ body.mob.land #wmLeg{width:160px;font-size:10.5px;padding:8px 10px}body.mob.land
 <script>
 // Modelos 3D CC0 (KayKit, Kay Lousberg): personagens animados, esqueletos e construções medievais
 const A={ok:false,clips:{},chars:{},world:null,weap:null,q:{clips:{}},fauna:{}};
-const BUILD='v42';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
+const BUILD='v43';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
 function showErr(e,extra){try{let d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#5a0f14;color:#fff;font:12px/1.4 monospace;padding:8px 10px;border-radius:8px;white-space:pre-wrap;max-height:40vh;overflow:auto';document.body.appendChild(d)}
  d.textContent='Erro: '+(e&&e.message||e)+'\n'+((e&&e.stack)||'').split('\n').slice(0,4).join('\n')+(extra?'\n'+extra:'')}catch(_){}}
 addEventListener('error',ev=>showErr(ev.error||ev.message));
@@ -1848,7 +1848,7 @@ function dgTextures(i){if(DTEX[i])return DTEX[i];const T=DTH[i]||DTH[0],rnd=(a,b
 function boxAcc(){return{p:[],n:[],u:[]}}
 function accBox(A,x1,y1,z1,x2,y2,z2,s=4){const F=[[[x2,y1,z1],[x2,y1,z2],[x2,y2,z2],[x2,y2,z1],[1,0,0],'z'],[[x1,y1,z2],[x1,y1,z1],[x1,y2,z1],[x1,y2,z2],[-1,0,0],'z'],
   [[x1,y2,z1],[x2,y2,z1],[x2,y2,z2],[x1,y2,z2],[0,1,0],'t'],[[x1,y1,z2],[x2,y1,z2],[x2,y1,z1],[x1,y1,z1],[0,-1,0],'t'],[[x1,y1,z2],[x2,y1,z2],[x2,y2,z2],[x1,y2,z2],[0,0,1],'x'],[[x2,y1,z1],[x1,y1,z1],[x1,y2,z1],[x2,y2,z1],[0,0,-1],'x']];
- for(const [a,b,c,d,nm,ax] of F){const uv=v=>ax==='t'?[v[0]/s,v[2]/s]:ax==='x'?[v[0]/s,v[1]/s]:[v[2]/s,v[1]/s];for(const v of [a,b,c,a,c,d]){A.p.push(...v);A.n.push(...nm);A.u.push(...uv(v))}}}
+ for(const [a,b,c,d,nm,ax] of F){const uv=v=>ax==='t'?[v[0]/s,v[2]/s]:ax==='x'?[v[0]/s,v[1]/s]:[v[2]/s,v[1]/s];for(const v of (ax==='x'?[a,b,c,a,c,d]:[a,c,b,a,d,c])){A.p.push(...v);A.n.push(...nm);A.u.push(...uv(v))}}}
 function accMesh(A,mat){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(A.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(A.n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(A.u,2));const m=new THREE.Mesh(g,mat);m.receiveShadow=true;return m}
 function genDungeon(i){const d=DUNG[i],NM=[6,8,10][i]||7,NB=[3,5,7][i]||4;const g=new THREE.Group();scene.add(g);
  const DGx={g,rooms:[],cors:[],rects:[],traps:[],ints:[],box0:BOX.length,col0:COL.length,key:false,cur:-1,gate:null,i};DG=DGx;
@@ -1954,10 +1954,12 @@ function trapTex(){if(TRTEX)return TRTEX;return TRTEX=cnv(256,(x,n)=>{x.fillStyl
  for(let k=0;k<4;k++){x.fillStyle=`rgba(90,10,10,${R(.25,.45)})`;x.beginPath();x.ellipse(R(30,n-30),R(30,n-30),R(8,22),R(5,14),R(0,3),0,7);x.fill()}
  for(const [a,b] of [[18,18],[n-18,18],[18,n-18],[n-18,n-18]]){x.fillStyle='#8a8278';x.beginPath();x.arc(a,b,5,0,7);x.fill()}
  x.fillStyle='#d8b04a';x.font='bold 20px serif';x.textAlign='center';x.fillText('⚠',n/2,26)})}
-function trap(x,z){const g=DG.g;const fr=new THREE.Mesh(new THREE.BoxGeometry(3.6,.14,3.6),mat(0x6a645c));fr.position.set(x,.07,z);fr.receiveShadow=true;g.add(fr);
- const pm2=new THREE.MeshLambertMaterial({map:trapTex(),emissive:0x000000});const pl=new THREE.Mesh(new THREE.PlaneGeometry(3.2,3.2),pm2);pl.rotation.x=-Math.PI/2;pl.position.set(x,.145,z);pl.receiveShadow=true;g.add(pl);
+function trap(x,z){const g=DG.g;// v43: embutida no chão (sem degrau), com aro de ferro rente e fuligem em volta
+ {const so=new THREE.Mesh(new THREE.PlaneGeometry(5,5),new THREE.MeshBasicMaterial({color:0x000000,map:DOT,transparent:true,opacity:.6,depthWrite:false}));so.rotation.x=-Math.PI/2;so.position.set(x,.006,z);g.add(so)}
+ for(const [a,b,w,d] of [[0,-1.67,3.48,.14],[0,1.67,3.48,.14],[-1.67,0,.14,3.2],[1.67,0,.14,3.2]]){const r=new THREE.Mesh(new THREE.BoxGeometry(w,.035,d),mat(0x2e2a28));r.position.set(x+a,.0175,z+b);r.receiveShadow=true;g.add(r)}
+ const pm2=new THREE.MeshLambertMaterial({map:trapTex(),emissive:0x000000});const pl=new THREE.Mesh(new THREE.PlaneGeometry(3.2,3.2),pm2);pl.rotation.x=-Math.PI/2;pl.position.set(x,.014,z);pl.receiveShadow=true;g.add(pl);
  if(!SPGEO){const L=[];const q=3.2/5;for(let a=0;a<5;a++)for(let b=0;b<5;b++){const px=-1.6+q*(a+.5),pz=-1.6+q*(b+.5);L.push(['k','#c8ccd2',.13,1.05,.13,px,.52,pz],['c','#4a4644',.17,.12,.17,px,.04,pz])}SPGEO=bgeo(L);SPMAT=new THREE.MeshPhongMaterial({vertexColors:true,shininess:70,specular:0x8a8a8a})}
- const sp=new THREE.Mesh(SPGEO,SPMAT);sp.position.set(x,-.95,z);sp.castShadow=true;g.add(sp);DG.traps.push({x,z,sp,pm:pm2,ph:R(0,3),hit:0})}
+ const sp=new THREE.Mesh(SPGEO,SPMAT);sp.position.set(x,-1.25,z);sp.castShadow=true;g.add(sp);DG.traps.push({x,z,sp,pm:pm2,ph:R(0,3),hit:0})}
 let CHM=null;
 function chestMats(){if(CHM)return CHM;const wt=cnv(128,(x,n)=>{x.fillStyle='#7a4a22';x.fillRect(0,0,n,n);for(let k=0;k<4;k++){const y=k*n/4;x.fillStyle=`hsl(26,${45+R(-5,5)}%,${28+R(-4,5)}%)`;x.fillRect(0,y+1,n,n/4-2);for(let j=0;j<10;j++){x.strokeStyle='rgba(0,0,0,.18)';x.beginPath();x.moveTo(0,y+R(3,n/4-3));x.bezierCurveTo(n/3,y+R(2,n/4-2),n*2/3,y+R(2,n/4-2),n,y+R(3,n/4-3));x.stroke()}}x.fillStyle='rgba(0,0,0,.5)';for(let k=0;k<5;k++)x.fillRect(0,k*n/4-1,n,2)});
  return CHM={wood:new THREE.MeshLambertMaterial({map:wt,side:THREE.DoubleSide}),iron:new THREE.MeshPhongMaterial({color:0x3a3a40,shininess:50,specular:0x666666}),gold:new THREE.MeshPhongMaterial({color:0xd8b04a,emissive:0x3a2a08,shininess:80,specular:0xffe9a0}),coin:new THREE.MeshBasicMaterial({color:0xffcf4a})}}
@@ -2000,7 +2002,7 @@ function dgFx(dt){if(!DG)return;if(DG.flm)DG.flm.size=1.45+Math.sin(clock*13)*.0
 function dgTick(dt){if(!DG)return;dgFx(dt);const px=P.pos.x,pz=P.pos.z;
  for(const r of DG.rooms)if(px>r.x1&&px<r.x2&&pz>r.z1&&pz<r.z2){if(DG.cur!==r.id){DG.cur=r.id;if(!r.vis){r.vis=true;roomBanner(r);if(RMSG[r.t])msg(RMSG[r.t])}}break}
  for(const c of DG.cors)if(!c.vis&&(DG.rooms[c.a].vis||DG.rooms[c.b].vis))c.vis=true;
- const dm=DUNG[DG.i].mult;for(const t of DG.traps){const ph=(clock+t.ph)%3,up=ph<.9;if(t.pm){const w=ph>2.35?(ph-2.35)/.65:0;t.pm.emissive.setRGB(.55*w*(.6+.4*Math.sin(clock*30)),.05*w,0)}t.sp.position.y+=((up?0:-.95)-t.sp.position.y)*Math.min(1,dt*(up?18:5));
+ const dm=DUNG[DG.i].mult;for(const t of DG.traps){const ph=(clock+t.ph)%3,up=ph<.9;if(t.pm){const w=ph>2.35?(ph-2.35)/.65:0;t.pm.emissive.setRGB(.55*w*(.6+.4*Math.sin(clock*30)),.05*w,0)}t.sp.position.y+=((up?-.08:-1.25)-t.sp.position.y)*Math.min(1,dt*(up?18:5));
   if(up&&t.sp.position.y>-.4&&Math.abs(px-t.x)<1.7&&Math.abs(pz-t.z)<1.7&&P.pos.y<.6&&clock-t.hit>.8){t.hit=clock;hurtPlayer(6*dm)}}}
 function enterDungeon(i,sneak){const d=DUNG[i];closePanel();paused=true;fadeMsg(sneak?'Você se esgueira para dentro...':d.n,()=>{inDung=i;dState={boss:false,sneak:!!sneak};setEnv('dun');{const T=DTH[i]||DTH[0];scene.background.setHex(T.fog);scene.fog.color.setHex(T.fog);hemi.intensity=.62}const st=genDungeon(i);P.pos.set(st.cx,0,st.z2-5);P.vy=0;P.air=false;camYaw=0;P.face=Math.PI;
 zoneTitle('dungeon');$('#ztitle').innerHTML=`${esc(d.n)}<small>Ache a Chave de Ossos, abra o portão e derrote o chefe</small>`;paused=false})}
