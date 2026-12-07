@@ -389,7 +389,7 @@ body.mob.land #wmLeg{width:160px;font-size:10.5px;padding:8px 10px}body.mob.land
 <script>
 // Modelos 3D CC0 (KayKit, Kay Lousberg): personagens animados, esqueletos e construções medievais
 const A={ok:false,clips:{},chars:{},world:null,weap:null,q:{clips:{}},fauna:{}};
-const BUILD='v66';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
+const BUILD='v67';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
 function showErr(e,extra){try{let d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#5a0f14;color:#fff;font:12px/1.4 monospace;padding:8px 10px;border-radius:8px;white-space:pre-wrap;max-height:40vh;overflow:auto';document.body.appendChild(d)}
  d.textContent='Erro: '+(e&&e.message||e)+'\n'+((e&&e.stack)||'').split('\n').slice(0,4).join('\n')+(extra?'\n'+extra:'')}catch(_){}}
 addEventListener('error',ev=>showErr(ev.error||ev.message));
@@ -1136,7 +1136,9 @@ if(A.ok){prop('well',6,195,6,0,{col:false});COL.push({x:6,z:195,r:2})}else{const
  seg(-S2,cz-S2,-8,cz-S2);seg(8,cz-S2,S2,cz-S2);seg(-S2,cz-S2,-S2,cz-15);seg(-S2,cz+3,-S2,cz+S2);seg(S2,cz-S2,S2,cz+S2);seg(-S2,cz+S2,-7,cz+S2);seg(7,cz+S2,S2,cz+S2);
  for(const [tx,tz] of[[-S2,cz-S2],[S2,cz-S2],[-S2,cz+S2],[S2,cz+S2],[-9,cz+S2],[9,cz+S2],[-9,cz-S2],[9,cz-S2],[-S2,cz-17],[-S2,cz+5],[S2,cz]]){const y=height(tx,tz);if(A.ok){prop(Math.abs(tx)<20?'towerB':'towerA',tx,tz,Math.abs(tx)<20?5.5:6.5,Math.abs(tx)<20?(tz<cz?Math.PI:0):Math.atan2(tx,tz-cz),{col:false,dy:-.3});COL.push({x:tx,z:tz,r:3.2});continue}part('cyl',0xa89f8e,5,12,5,tx,y+5,tz,scene);const c=new THREE.Mesh(G.cone,mat(0x8e2a2a));c.scale.set(6.2,4,6.2);c.position.set(tx,y+13,tz);scene.add(c);COL.push({x:tx,z:tz,r:2.6})}
  const gl=label('Cidade de Valdória');gl.position.set(0,height(0,-50)+(A.ok?17:11),-50);scene.add(gl);
- const fy=height(0,-135);fountain(0,-135,5.2,fy,true);COL.push({x:0,z:-135,r:5.6})}
+ const fy=height(0,-135);fountain(0,-135,8.5,fy,false);part('cyl',0xb8b0a0,3.6,3.2,3.6,0,fy+2,-135,scene);COL.push({x:0,z:-135,r:9});
+ if(A.ok){try{const st=makeChar('knight',['1H_Sword','Rectangle_Shield','Knight_Helmet'],4.4);const sm=new THREE.MeshPhongMaterial({color:0xb2aa9a,shininess:4,specular:0x0a0a0a,skinning:true});
+  st.o.traverse(q=>{if(q.isMesh){q.material=sm;q.castShadow=true}});act(st,st.q?'Sword_Idle':'Cheer').play();st.mixer.update(.9);st.root.position.set(0,fy+3.55,-135);st.root.rotation.y=0;scene.add(st.root)}catch(e){console.warn('estátua',e)}}}
 house(0,-190,18,12,7,0xddcfb2,0x8e2a2a,0,'Posto Mercenário',['Entrar no Posto Mercenário',()=>postoPanel()],'#ff9a9a',['castle',7]);
 if(!A.ok){const y=height(0,-190);part('box',0xb3242c,3,5,.2,-5,y+4.3,-183.8,scene);part('box',0xb3242c,3,5,.2,5,y+4.3,-183.8,scene);part('box',0xd9b25f,.4,3,.25,-5,y+4.5,-183.7,scene);part('box',0xd9b25f,.4,3,.25,5,y+4.5,-183.7,scene)}
 house(-42,-150,9,10,5,0xe6dcf0,0x5b3a8e,Math.PI/2,'Alquimista',['Comprar poções no Alquimista',()=>alchPanel()],'#d8b8ff',['church',8]);
@@ -1984,7 +1986,7 @@ const RL=[
  {n:'Planície Celeste',sub:'Ilhas flutuantes sob um céu de estrelas',boss:'Arauto Estelar',mobs:['esqueleto','urso','lobo'],fog:0x4a3a7a,skyT:0x0a0a2a,skyH:0x9a7ae0,moon:0xe8d8ff,hemi:1,sun:.8,amp:.8,c:[0x4a4a8a,0x7a7ac0,0xc8c0f0],kind:'sky',dust:0xd8c8ff,bcol:0x4a3a8a}];
 function realmH(x,z){const R0=REALM||RL[0],lx=x-RX,lz=z-RZ,r=Math.hypot(lx,lz);
  let h=(3.2*Math.sin(lx*.045)*Math.cos(lz*.038)+2*Math.sin(lx*.11+lz*.07)+1.2*Math.sin(lz*.16-lx*.05))*R0.amp;
- const fs=Math.min(1,Math.hypot(lx,lz-90)/18),fb=Math.min(1,Math.hypot(lx,lz+80)/22);h*=Math.min(fs,fb);
+ const sm=t=>t*t*(3-2*t),fs=sm(clamp((Math.hypot(lx,lz-90)-9)/16,0,1)),fb=sm(clamp((Math.hypot(lx,lz+80)-19)/16,0,1));h*=Math.min(fs,fb);
  if(r>92)h+=(r-92)*(r-92)*.07;return h}
 function realmDecor(i,g,RLi){const T=RLi.kind,Z=new THREE.Object3D(),C=new THREE.Color();
  const inst=(geo,mat,list,shadow)=>{const im=new THREE.InstancedMesh(geo,mat,list.length);list.forEach((o,k)=>{Z.position.set(o.x,o.y,o.z);Z.rotation.set(o.rx||0,o.ry||0,o.rz||0);Z.scale.set(o.sx,o.sy,o.sz);Z.updateMatrix();im.setMatrixAt(k,Z.matrix);if(o.c!=null)im.setColorAt(k,C.setHex(o.c))});if(im.instanceColor)im.instanceColor.needsUpdate=true;im.castShadow=!!shadow;im.receiveShadow=true;g.add(im);return im};
@@ -2011,6 +2013,44 @@ function realmDecor(i,g,RLi){const T=RLi.kind,Z=new THREE.Object3D(),C=new THREE
   for(let k=0;k<12;k++){const a=k/12*6.283+R(-.2,.2),d=R(40,150),x=RX+Math.sin(a)*d,z=RZ+Math.cos(a)*d,y=R(26,60),w=R(7,16);is.push({x,y:y-w*.55,z,sx:w,sy:w*1.1,sz:w,rx:Math.PI,c:0x6a5a8a});it.push({x,y,z,sx:w,sy:1.4,sz:w,c:0x8a8ad8})}
   inst(new THREE.ConeGeometry(1,1,7),new THREE.MeshLambertMaterial({color:0xffffff,flatShading:true}),is,false);
   inst(new THREE.CylinderGeometry(1,1,1,7),new THREE.MeshLambertMaterial({color:0xffffff,flatShading:true}),it,false)}}
+const RLTEX={};
+function realmTex(kind){if(RLTEX[kind])return RLTEX[kind];const rnd=(a,b)=>a+Math.random()*(b-a);const cracks=(x,n,col,w,cnt)=>{x.strokeStyle=col;x.lineWidth=w;x.lineCap='round';for(let k=0;k<cnt;k++){let px=rnd(0,n),py=rnd(0,n),a=rnd(0,6.3);x.beginPath();x.moveTo(px,py);for(let j=0;j<9;j++){a+=rnd(-.9,.9);px+=Math.cos(a)*rnd(8,22);py+=Math.sin(a)*rnd(8,22);x.lineTo(px,py)}x.stroke()}};
+ const speck=(x,n,cnt,a0,a1)=>{for(let k=0;k<cnt;k++){x.fillStyle=`rgba(${Math.random()<.55?'0,0,0':'255,255,255'},${rnd(a0,a1)})`;x.fillRect(rnd(0,n),rnd(0,n),rnd(1,4),rnd(1,4))}};
+ const stones=(x,n,cnt,c0,c1)=>{for(let k=0;k<cnt;k++){const v=Math.round(rnd(c0,c1));x.fillStyle=`rgb(${v},${v},${v})`;x.beginPath();x.ellipse(rnd(0,n),rnd(0,n),rnd(4,16),rnd(3,11),rnd(0,3),0,7);x.fill()}};
+ let em=null,ec=0;const map=cnv(512,(x,n)=>{x.fillStyle='#d8d4d0';x.fillRect(0,0,n,n);
+  for(let k=0;k<70;k++){const g=x.createRadialGradient(0,0,0,0,0,60);g.addColorStop(0,`rgba(${Math.random()<.5?'0,0,0':'255,255,255'},${rnd(.06,.16)})`);g.addColorStop(1,'rgba(0,0,0,0)');x.save();x.translate(rnd(0,n),rnd(0,n));x.fillStyle=g;x.fillRect(-60,-60,120,120);x.restore()}
+  if(kind==='ash'){stones(x,n,90,120,190);cracks(x,n,'rgba(20,10,8,.75)',3,26);cracks(x,n,'rgba(30,20,16,.45)',1.5,40);speck(x,n,5000,.04,.12)}
+  else if(kind==='shroom'){for(let k=0;k<2600;k++){const v=Math.round(rnd(170,255));x.strokeStyle=`rgba(${v-30},${v},${v-40},.5)`;x.lineWidth=rnd(1,2);const px=rnd(0,n),py=rnd(0,n);x.beginPath();x.moveTo(px,py);x.lineTo(px+rnd(-3,3),py-rnd(4,10));x.stroke()}stones(x,n,25,140,200);speck(x,n,2500,.03,.08)}
+  else{const q=n/8;for(let a=0;a<8;a++)for(let b=0;b<8;b++){const v=Math.round(rnd(185,235));x.fillStyle=`rgb(${v},${v},${v+8})`;x.fillRect(a*q+2,b*q+2,q-4,q-4)}cracks(x,n,'rgba(40,30,70,.35)',1.2,20);speck(x,n,3000,.03,.09)}});
+ if(kind==='ash'){em=cnv(512,(x,n)=>{x.fillStyle='#000';x.fillRect(0,0,n,n);x.shadowColor='#ff6a20';x.shadowBlur=10;cracks(x,n,'rgba(255,110,40,.9)',2.2,5);x.shadowBlur=0;cracks(x,n,'rgba(255,190,110,.85)',.8,5)});ec=0xd8480e}
+ if(kind==='shroom'){em=cnv(512,(x,n)=>{x.fillStyle='#000';x.fillRect(0,0,n,n);for(let k=0;k<160;k++){x.fillStyle=`rgba(90,255,200,${rnd(.4,.9)})`;x.beginPath();x.arc(rnd(0,n),rnd(0,n),rnd(1,2.6),0,7);x.fill()}});ec=0x2aa880}
+ if(kind==='sky'){em=cnv(512,(x,n)=>{x.fillStyle='#000';x.fillRect(0,0,n,n);for(let k=0;k<220;k++){x.fillStyle=`rgba(200,190,255,${rnd(.3,1)})`;x.fillRect(rnd(0,n),rnd(0,n),rnd(1,2.5),rnd(1,2.5))}x.strokeStyle='rgba(160,140,255,.5)';x.lineWidth=1;const q=n/8;for(let a=0;a<=8;a++){x.beginPath();x.moveTo(a*q,0);x.lineTo(a*q,n);x.stroke();x.beginPath();x.moveTo(0,a*q);x.lineTo(n,a*q);x.stroke()}});ec=0x5a4ac0}
+ map.repeat.set(22,22);map.anisotropy=8;if(em){em.repeat.set(9,9);em.anisotropy=8}return RLTEX[kind]={map,em,ec}}
+function realmExtra(i,g,RLi,DGx){const T=RLi.kind,Z=new THREE.Object3D(),C=new THREE.Color();
+ const inst=(geo,mat,list,shadow)=>{const im=new THREE.InstancedMesh(geo,mat,list.length);list.forEach((o,k)=>{Z.position.set(o.x,o.y,o.z);Z.rotation.set(o.rx||0,o.ry||0,o.rz||0);Z.scale.set(o.sx,o.sy,o.sz);Z.updateMatrix();im.setMatrixAt(k,Z.matrix);if(o.c!=null)im.setColorAt(k,C.setHex(o.c))});if(im.instanceColor)im.instanceColor.needsUpdate=true;im.castShadow=!!shadow;im.receiveShadow=true;g.add(im);return im};
+ const ok=(x,z,r)=>{const lx=x-RX,lz=z-RZ;return Math.hypot(lx,lz)<RRAD-4&&Math.hypot(lx,lz-90)>16&&Math.hypot(lx,lz+80)>26&&!COL.some(c=>Math.abs(c.x-x)<c.r+r&&Math.abs(c.z-z)<c.r+r)};
+ const spots=(n,r)=>{const o=[];let t=0;while(o.length<n&&t++<n*40){const a=R(0,6.283),d=Math.sqrt(Math.random())*(RRAD-6),x=RX+Math.sin(a)*d,z=RZ+Math.cos(a)*d;if(ok(x,z,r))o.push([x,z])}return o};
+ // horizonte: cordilheira distante
+ const mt=[],tops=[],dark=new THREE.Color(RLi.c[0]).multiplyScalar(T==='sky'?.9:.55).getHex();
+ for(let k=0;k<34;k++){const a=k/34*6.283+R(-.08,.08),d=R(185,265),h=T==='sky'?R(30,70):R(55,150),w=R(45,85),x=RX+Math.sin(a)*d,z=RZ+Math.cos(a)*d;mt.push({x,y:h/2-8,z,sx:w,sy:h,sz:w*R(.7,1),ry:R(0,6),c:dark});if(T==='ash'&&k%4===0)tops.push({x,y:h-8-h*.06,z,sx:w*.14,sy:h*.12,sz:w*.14,c:0xff5a1a})}
+ inst(new THREE.ConeGeometry(1,1,7),new THREE.MeshLambertMaterial({color:0xffffff,flatShading:true}),mt,false);
+ if(tops.length)inst(new THREE.CylinderGeometry(1,1.6,1,7),new THREE.MeshBasicMaterial({color:0xffffff}),tops,false);
+ // ruínas: colunas quebradas e arcos
+ const col=[],cap=[],ruinC=T==='ash'?0x3a302c:T==='shroom'?0x6a7a6a:0x9a94c8;
+ spots(9,4).forEach(([x,z])=>{const n=RI(2,4),ry=R(0,6);for(let k=0;k<n;k++){const ox=Math.sin(ry+k*1.7)*R(2,4.5),oz=Math.cos(ry+k*1.7)*R(2,4.5),h=R(1.2,6.5),y=realmH(x+ox,z+oz);col.push({x:x+ox,y:y+h/2-.2,z:z+oz,sx:.75,sy:h,sz:.75,rz:R(-.08,.08),c:ruinC});if(h>4.5)cap.push({x:x+ox,y:y+h-.1,z:z+oz,sx:1.3,sy:.35,sz:1.3,ry:R(0,1),c:ruinC});COL.push({x:x+ox,z:z+oz,r:.8})}
+  const fx=x+R(-1,1),fz=z+R(-1,1);col.push({x:fx,y:realmH(fx,fz)+.35,z:fz,sx:.7,sy:2.8,sz:.7,rz:1.5708,ry:R(0,6),c:ruinC})});
+ inst(new THREE.CylinderGeometry(.5,.55,1,8),new THREE.MeshLambertMaterial({color:0xffffff}),col,true);if(cap.length)inst(new THREE.BoxGeometry(1,1,1),new THREE.MeshLambertMaterial({color:0xffffff}),cap,true);
+ // ossadas gigantes (costelas) e crânios
+ const rib=[],sk=[];spots(T==='sky'?3:6,5).forEach(([x,z])=>{const ry=R(0,6),y=realmH(x,z);for(let k=0;k<6;k++){const f=k-2.5,px=x+Math.sin(ry)*f*.9,pz=z+Math.cos(ry)*f*.9;rib.push({x:px,y:y+1.4,z:pz,sx:.18,sy:3.4-Math.abs(f)*.35,sz:.18,ry,rz:0,rx:0,c:0xd8ccb0});}sk.push({x:x+Math.sin(ry)*3.6,y:y+.5,z:z+Math.cos(ry)*3.6,sx:1,sy:.8,sz:1.2,ry,c:0xe0d4b8})});
+ if(rib.length){const tg=new THREE.TorusGeometry(1.4,.12,5,10,Math.PI);inst(tg,new THREE.MeshLambertMaterial({color:0xffffff}),rib.map(r=>({...r,sx:1,sy:r.sy/3,sz:1,rx:0,rz:0,ry:r.ry+1.5708})),true);inst(new THREE.SphereGeometry(1,8,6),new THREE.MeshLambertMaterial({color:0xffffff}),sk,true)}
+ // rios de lava / riachos de luz
+ if(T!=='sky'){DGx.lava=[];for(let r=0;r<3;r++){const P=[],a0=R(0,6.283),pts=[];let x=RX+Math.sin(a0)*(RRAD-5),z=RZ+Math.cos(a0)*(RRAD-5),dir=a0+Math.PI+R(-.5,.5);for(let k=0;k<26;k++){pts.push([x,z]);dir+=R(-.35,.35);x+=Math.sin(dir)*4.5;z+=Math.cos(dir)*4.5;if(Math.hypot(x-RX,z-RZ)>RRAD-3)break}
+   const W=T==='ash'?1.6:1.1,pos=[],idx=[];pts.forEach(([px,pz],k)=>{const q=pts[Math.min(k+1,pts.length-1)],p0=pts[Math.max(k-1,0)],dx=q[0]-p0[0],dz=q[1]-p0[1],L=Math.hypot(dx,dz)||1,nx=-dz/L,nz=dx/L,w=W*(.7+.3*Math.sin(k*.9));
+    for(const sgn of[-1,1]){const vx=px+nx*w*sgn,vz=pz+nz*w*sgn;pos.push(vx,realmH(vx,vz)+.09,vz)}if(k)idx.push((k-1)*2,(k-1)*2+1,k*2,(k-1)*2+1,k*2+1,k*2)});
+   const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));lg.setIndex(idx);const lm=new THREE.Mesh(lg,new THREE.MeshBasicMaterial({color:T==='ash'?0xff6a1e:0x4affc8,side:THREE.DoubleSide}));g.add(lm);if(T==='ash')DGx.lava.push(lm)}}
+ // brasas / esporos / estrelas subindo
+ const n=T==='ash'?260:180,ep=[],v=[],top=[];for(let k=0;k<n;k++){const x=RX+R(-1,1)*RRAD*.9,z=RZ+R(-1,1)*RRAD*.9,y=realmH(x,z)+R(0,14);ep.push(x,y,z);v.push(T==='ash'?R(1.2,3.2):R(.3,1));top.push(realmH(x,z)+R(10,22))}
+ const eg=new THREE.BufferGeometry();eg.setAttribute('position',new THREE.Float32BufferAttribute(ep,3));const pts=new THREE.Points(eg,new THREE.PointsMaterial({map:dgTextures(i).glow,size:T==='ash'?.5:.4,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,color:T==='ash'?0xff8a3a:T==='shroom'?0x7affd0:0xd8c8ff}));pts.frustumCulled=false;g.add(pts);DGx.emb={pts,n,v,top}}
 function genRealm(i){const RLi=RL[i],g=new THREE.Group(),TX=dgTextures(i);scene.add(g);
  const DGx={g,rooms:[],cors:[],rects:[{x1:RX-RRAD,x2:RX+RRAD,z1:RZ-RRAD,z2:RZ+RRAD,room:{vis:true,t:'realm'}}],traps:[],ints:[],box0:BOX.length,col0:COL.length,key:true,cur:-1,gate:null,i,realm:true};DG=DGx;
  // terreno
@@ -2018,13 +2058,13 @@ function genRealm(i){const RLi=RL[i],g=new THREE.Group(),TX=dgTextures(i);scene.
  for(let k=0;k<pos.count;k++){const x=pos.getX(k)+RX,z=pos.getZ(k)+RZ,h=realmH(x,z);pos.setY(k,h);const n=.5+.5*Math.sin(x*.21+z*.17)*Math.cos(z*.13-x*.07),f=clamp((h+3)/9,0,1);
   t.copy(ca).lerp(cb,clamp(n*.8+f*.3,0,1));if(h>8)t.lerp(cc,clamp((h-8)/18,0,1));col.push(t.r,t.g,t.b)}
  geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.computeVertexNormals();
- const ter=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({vertexColors:true}));ter.position.set(RX,0,RZ);ter.receiveShadow=true;g.add(ter);
+ const RT=realmTex(RLi.kind),ter=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({vertexColors:true,map:RT.map,emissiveMap:RT.em||null,emissive:RT.em?RT.ec:0x000000}));ter.position.set(RX,0,RZ);ter.receiveShadow=true;g.add(ter);
  // céu
  const sg=new THREE.SphereGeometry(520,24,14),sc=[],top=new THREE.Color(RLi.skyT),hor=new THREE.Color(RLi.skyH);for(let k=0;k<sg.attributes.position.count;k++){const y=sg.attributes.position.getY(k)/520;t.copy(hor).lerp(top,clamp(y*1.6,0,1));sc.push(t.r,t.g,t.b)}
  sg.setAttribute('color',new THREE.Float32BufferAttribute(sc,3));const sky2=new THREE.Mesh(sg,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false,depthWrite:false}));sky2.position.set(RX,0,RZ);sky2.renderOrder=-5;g.add(sky2);DGx.sky=sky2;
  const moon=new THREE.Mesh(new THREE.CircleGeometry(34,40),new THREE.MeshBasicMaterial({color:RLi.moon,fog:false,transparent:true,opacity:.92}));moon.position.set(RX+170,190,RZ-380);moon.lookAt(RX,0,RZ);g.add(moon);
  const mh=new THREE.Mesh(new THREE.CircleGeometry(70,40),new THREE.MeshBasicMaterial({map:TX.glow,color:RLi.moon,fog:false,transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending}));mh.position.copy(moon.position).add(new THREE.Vector3(0,0,1));mh.lookAt(RX,0,RZ);g.add(mh);
- realmDecor(i,g,RLi);
+ realmDecor(i,g,RLi);try{realmExtra(i,g,RLi,DGx)}catch(e){console.error('realmExtra',e)}
  // partículas
  const dp=[];for(let k=0;k<320;k++){const a=R(0,6.283),d=Math.sqrt(Math.random())*RRAD,x=RX+Math.sin(a)*d,z=RZ+Math.cos(a)*d;dp.push(x,realmH(x,z)+R(.5,12),z)}
  const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.Float32BufferAttribute(dp,3));const pts=new THREE.Points(dg,new THREE.PointsMaterial({map:TX.glow,size:.35,transparent:true,opacity:.7,depthWrite:false,blending:THREE.AdditiveBlending,color:RLi.dust}));pts.frustumCulled=false;g.add(pts);DGx.rdust=pts;
@@ -2042,7 +2082,7 @@ function enterRealm(i){closePanel();paused=true;fadeMsg('Atravessando a fenda...
  const st=genRealm(i);P.pos.set(st.x,realmH(st.x,st.z),st.z);P.vy=0;P.air=false;camYaw=0;P.face=Math.PI;S.realms=S.realms||{};const first=!S.realms[i];S.realms[i]=S.realms[i]||1;
  zoneTitle('dungeon');$('#ztitle').innerHTML=`${esc(R0.n)}<small>${esc(R0.sub)}</small>`;setTimeout(dhudDraw,50);if(first)setTimeout(()=>msg(`Você chegou a outro mundo: ${R0.n}! Os monstros daqui são mais fortes e espertos. O chefe espera no círculo vermelho ao norte.`),900);paused=false})}
 function realmTick(dt){const lx=P.pos.x-RX,lz=P.pos.z-RZ,r=Math.hypot(lx,lz);if(r>RRAD){P.pos.x=RX+lx/r*RRAD;P.pos.z=RZ+lz/r*RRAD}
- if(DG.rdust){DG.rdust.position.y=Math.sin(clock*.4)*.6;DG.rdust.rotation.y+=dt*.01}if(DG.rring)DG.rring.rotation.z+=dt*.3;if(DG.sky)DG.sky.position.set(P.pos.x,0,P.pos.z)}
+ if(DG.rdust){DG.rdust.position.y=Math.sin(clock*.4)*.6;DG.rdust.rotation.y+=dt*.01}if(DG.emb){const E=DG.emb,a=E.pts.geometry.attributes.position,A=a.array;for(let k=0;k<E.n;k++){A[k*3+1]+=E.v[k]*dt;A[k*3]+=Math.sin(clock*.7+k)*dt*.25;if(A[k*3+1]>E.top[k]){const x=RX+(Math.random()*2-1)*RRAD*.9,z=RZ+(Math.random()*2-1)*RRAD*.9;A[k*3]=x;A[k*3+2]=z;A[k*3+1]=realmH(x,z)+.2}}a.needsUpdate=true}if(DG.lava)DG.lava.forEach(m=>{m.material.color.setRGB(1,.42+Math.sin(clock*2.2)*.06,.12)});if(DG.rring)DG.rring.rotation.z+=dt*.3;if(DG.sky)DG.sky.position.set(P.pos.x,0,P.pos.z)}
 function realmWin(m){const i=inDung,R0=REALM,gold=Math.round(R(180,320)*DUNG[i].mult);S.gold+=gold;S.inv['Essência Dimensional']=(S.inv['Essência Dimensional']||0)+1+Math.floor(DUNG[i].rank/3);S.realms=S.realms||{};S.realms[i]=2;
  msg(`${R0.boss} derrotado! +${gold} ouro e Essência Dimensional. Volte pelo portal azul ao sul ou continue explorando.`);magicCircle(new THREE.Vector3(m.x,realmH(m.x,m.z)+.1,m.z),10,TEX.gold,3,false);emit(BP,m.x,realmH(m.x,m.z)+1,m.z,90,0xffd04a,6,1.5,4);
  const it={x:m.x,z:m.z,r:4,label:'Voltar para o reino',fn:()=>leaveDungeon(),dung:true};DG.ints.push(it);INT.push(it);
@@ -2076,13 +2116,16 @@ function genDungeon(i){const d=DUNG[i],NM=[6,8,10][i]||7,NB=[3,5,7][i]||4;const 
  rooms.forEach(r=>{const big=r.t==='boss';r.w=big?30:r.t==='start'?18:Math.round(R(16,26));r.d=big?30:r.t==='start'?16:Math.round(R(16,26));r.x1=r.cx-r.w/2;r.x2=r.cx+r.w/2;r.z1=r.cz-r.d/2;r.z2=r.cz+r.d/2});
  const wallC=new THREE.Color(d.col).lerp(new THREE.Color(0x2a2530),.85).getHex(),flC=new THREE.Color(d.col).lerp(new THREE.Color(0x3a3440),.9).getHex(),WH8=8;
  const B=(geo,c,sx,sy,sz,x,y,z,o)=>part(geo,c,sx,sy,sz,x,y,z,g,o);const TX=dgTextures(i),TH=DTH[i]||DTH[0];
- const WA=boxAcc(),FA=boxAcc(),TA=boxAcc(),DE=[],GL=[],FL=[],LP=[];DGx.fl=FL;
+ const WA=boxAcc(),FA=boxAcc(),TA=boxAcc(),CA=boxAcc(),DE=[],DCL=[],GL=[],FL=[],LP=[];DGx.fl=FL;
  const wall=(x1,z1,x2,z2)=>{if(x2-x1<.1&&z2-z1<.1)return;const w=Math.max(1,x2-x1),dd=Math.max(1,z2-z1),cx=(x1+x2)/2,cz=(z1+z2)/2,X1=cx-w/2,X2=cx+w/2,Z1=cz-dd/2,Z2=cz+dd/2;
   accBox(WA,X1,-.5,Z1,X2,WH8-.5,Z2,4);accBox(TA,X1-.18,-.5,Z1-.18,X2+.18,.55,Z2+.18,2);accBox(TA,X1-.25,WH8-1.1,Z1-.25,X2+.25,WH8-.5,Z2+.25,2);addBox(X1,Z1,X2,Z2)};
  const pillar=(x,z,s=1.3)=>{accBox(TA,x-s/2,-.5,z-s/2,x+s/2,WH8-.5,z+s/2,2);accBox(TA,x-s/2-.25,-.5,z-s/2-.25,x+s/2+.25,.8,z+s/2+.25,2);accBox(TA,x-s/2-.25,WH8-1.6,z-s/2-.25,x+s/2+.25,WH8-.9,z+s/2+.25,2)};
  const torch=(x,z,nx,nz)=>{DE.push(['b','#3a2a1a',.22,.95,.22,x,3.5,z],['b','#5a4a3a',.42,.14,.42,x,4.02,z],['c','#2a2018',.2,.32,.14,x,4.2,z]);FL.push(x,4.6,z);LP.push([x+nx*1.6,z+nz*1.6,6,0],[x+nx*.12,z+nz*.12,3.2,1,nx,nz])};
  const GAP=3.2;
- for(const r of rooms){accBox(FA,r.x1,-1,r.z1,r.x2,0,r.z2,4);DGx.rects.push({x1:r.x1,z1:r.z1,x2:r.x2,z2:r.z2,room:r});
+ for(const r of rooms){accBox(FA,r.x1,-1,r.z1,r.x2,0,r.z2,4);accBox(CA,r.x1-1.2,WH8-.5,r.z1-1.2,r.x2+1.2,WH8+.4,r.z2+1.2,4);
+  {const Y=WH8-.5;for(let z=r.z1+2.6;z<r.z2-1.5;z+=4.2)DCL.push(['b','#3a2618',r.w+.4,.5,.55,r.cx,Y-.25,z]);DCL.push(['b','#2e1e14',.45,.38,r.d,r.cx-r.w*.25,Y-.62,r.cz],['b','#2e1e14',.45,.38,r.d,r.cx+r.w*.25,Y-.62,r.cz]);
+   accBox(TA,r.x1-.2,Y-.7,r.cz-.35,r.x2+.2,Y,r.cz+.35,2);accBox(TA,r.cx-.35,Y-.7,r.z1-.2,r.cx+.35,Y,r.z2+.2,2);
+   if(r.w>=12&&r.t!=='boss'){const ch=Y-2.6;DCL.push(['b','#1a1414',.06,2,.06,r.cx,Y-1.6,r.cz],['c','#3a2818',1.5,.16,1.5,r.cx,ch,r.cz],['c','#2a1c12',.35,.4,.35,r.cx,ch-.25,r.cz]);for(let k=0;k<6;k++){const a=k/6*6.283,cx=r.cx+Math.cos(a)*1.35,cz=r.cz+Math.sin(a)*1.35;DCL.push(['c','#e8dcc0',.1,.32,.1,cx,ch+.24,cz]);FL.push(cx,ch+.62,cz)}}}DGx.rects.push({x1:r.x1,z1:r.z1,x2:r.x2,z2:r.z2,room:r});
   const has=(dx,dy)=>r.nb.some(id=>rooms[id].x===r.x+dx&&rooms[id].y===r.y+dy);
   // norte (-z) e sul (+z)
   for(const [dy,z] of [[1,r.z1],[-1,r.z2]]){const o=dy===1?-.5:.5;if(has(0,dy)){wall(r.x1-1,z+o-.5,r.cx-GAP,z+o+.5);wall(r.cx+GAP,z+o-.5,r.x2+1,z+o+.5)}else wall(r.x1-1,z+o-.5,r.x2+1,z+o+.5)}
@@ -2103,7 +2146,7 @@ function genDungeon(i){const d=DUNG[i],NM=[6,8,10][i]||7,NB=[3,5,7][i]||4;const 
  for(const c of DGx.cors){const a=rooms[c.a],b=rooms[c.b];let x1,z1,x2,z2;
   if(a.x!==b.x){const [L,Rr]=a.x<b.x?[a,b]:[b,a];x1=L.x2;x2=Rr.x1;z1=L.cz-GAP;z2=L.cz+GAP;wall(x1,z1-1,x2,z1);wall(x1,z2,x2,z2+1)}
   else{const [N,So]=a.y>b.y?[a,b]:[b,a];z1=N.z2;z2=So.z1;x1=N.cx-GAP;x2=N.cx+GAP;wall(x1-1,z1,x1,z2);wall(x2,z1,x2+1,z2)}
-  accBox(FA,x1,-1,z1,x2,0,z2,4);if(a.x!==b.x){for(const xx of[x1,x2]){pillar(xx,z1-.2,1.1);pillar(xx,z2+.2,1.1);accBox(TA,xx-.7,5.6,z1-.6,xx+.7,7.5,z2+.6,2)}}else{for(const zz of[z1,z2]){pillar(x1-.2,zz,1.1);pillar(x2+.2,zz,1.1);accBox(TA,x1-.6,5.6,zz-.7,x2+.6,7.5,zz+.7,2)}}
+  accBox(FA,x1,-1,z1,x2,0,z2,4);accBox(CA,x1-1,WH8-.5,z1-1,x2+1,WH8+.4,z2+1,4);if(a.x!==b.x){for(const xx of[x1,x2]){pillar(xx,z1-.2,1.1);pillar(xx,z2+.2,1.1);accBox(TA,xx-.7,5.6,z1-.6,xx+.7,7.5,z2+.6,2)}}else{for(const zz of[z1,z2]){pillar(x1-.2,zz,1.1);pillar(x2+.2,zz,1.1);accBox(TA,x1-.6,5.6,zz-.7,x2+.6,7.5,zz+.7,2)}}
   c.x1=x1;c.z1=z1;c.x2=x2;c.z2=z2;DGx.rects.push({x1,z1,x2,z2,cor:c});
   if((a===boss||b===boss)){const gz=(z1+z2)/2,gx=(x1+x2)/2,hor=a.x!==b.x,gm=new THREE.Group();gm.position.set(gx,0,gz);if(hor)gm.rotation.y=Math.PI/2;g.add(gm);
    for(let k=-2.6;k<=2.6;k+=.65)part('box',0x6a6060,.18,6,.18,k,3,0,gm,{emissive:0x101010});part('box',0x5a5050,6.6,.3,.3,0,5.8,0,gm);part('box',0x5a5050,6.6,.3,.3,0,1,0,gm);
@@ -2130,6 +2173,8 @@ function genDungeon(i){const d=DUNG[i],NM=[6,8,10][i]||7,NB=[3,5,7][i]||4;const 
   if(r.t==='start'){}}
  {const wm=new THREE.MeshLambertMaterial({map:TX.wall,color:[0xf0fff0,0xe0d0ff,0xffc0b0][i]||0xffffff}),tm=new THREE.MeshLambertMaterial({map:TX.wall,color:[0x9aa69a,0x9a8ab8,0xa87a70][i]||0x9a9a9a}),fm=new THREE.MeshLambertMaterial({map:TX.floor});
   const W=accMesh(WA,wm),Fm=accMesh(FA,fm),Tm=accMesh(TA,tm);W.castShadow=true;g.add(W,Fm,Tm);
+  {const cm=new THREE.MeshLambertMaterial({map:TX.floor,color:[0x8a948a,0x8a7aa0,0x94706a][i]||0x8a8a8a,emissive:0x0a080c}),Cm=accMesh(CA,cm);Cm.castShadow=false;Cm.receiveShadow=false;g.add(Cm);DGx.ceil=WH8-.5;
+   if(DCL.length){const m=new THREE.Mesh(bgeo(DCL),BMAT);m.castShadow=false;m.receiveShadow=true;g.add(m)}}
   if(DE.length){const m=new THREE.Mesh(bgeo(DE),BMAT);m.castShadow=true;m.receiveShadow=true;g.add(m)}
   if(GL.length){const m=new THREE.Mesh(bgeo(GL),new THREE.MeshBasicMaterial({vertexColors:true}));g.add(m)}
   // estandartes
@@ -2863,7 +2908,7 @@ let camTY=null,camLift=0;function updCam(dt){const t=P.pos.clone();t.y+=1.25+1.8
  const cp=Math.cos(camPitch);const c=new THREE.Vector3(t.x+Math.sin(camYaw)*cp*camDist,t.y+Math.sin(camPitch)*camDist,t.z+Math.cos(camYaw)*cp*camDist);
  {const hd=camHitD(t,c);camDistNow+=(hd-camDistNow)*(hd<camDistNow?1-Math.pow(.0001,dt):1-Math.pow(.25,dt));const k=camDistNow/camDist;c.x=t.x+(c.x-t.x)*k;c.y=t.y+(c.y-t.y)*k;c.z=t.z+(c.z-t.z)*k}
  if(!HOUSE&&inDung<0){let lift=0;for(let i=1;i<=10;i++){const f=i/10,x=t.x+(c.x-t.x)*f,z=t.z+(c.z-t.z)*f,need=ground(x,z)+1.1-(t.y+(c.y-t.y)*f);if(need>0)lift=Math.max(lift,need/f)}lift=Math.min(lift,10);camLift+=(lift-camLift)*(1-Math.exp(-dt*(lift>camLift?12:2.5)));c.y+=camLift}
- const gy=ground(c.x,c.z)+1.5;if(c.y<gy)c.y=gy;if(HOUSE){const r=HOUSE.r;c.x=clamp(c.x,r.ox-r.W/2+.5,r.ox+r.W/2-.5);c.z=clamp(c.z,r.oz-r.D/2+.5,r.oz+r.D/2-.5);c.y=Math.min(c.y,r.H-.3)}
+ const gy=ground(c.x,c.z)+1.5;if(c.y<gy)c.y=gy;if(inDung>=0&&!REALM&&DG&&DG.ceil)c.y=Math.min(c.y,DG.ceil-1.5);if(HOUSE){const r=HOUSE.r;c.x=clamp(c.x,r.ox-r.W/2+.5,r.ox+r.W/2-.5);c.z=clamp(c.z,r.oz-r.D/2+.5,r.oz+r.D/2-.5);c.y=Math.min(c.y,r.H-.3)}
  camera.position.lerp(c,1-Math.pow(.00002,dt));if(shake>0){camera.position.x+=R(-1,1)*shake*.35*CFG.shake/100;camera.position.y+=R(-1,1)*shake*.35*CFG.shake/100;shake=Math.max(0,shake-dt*1.6)}camera.lookAt(t);
  sun.position.copy(P.pos).addScaledVector(SUNDIR,120);sun.target.position.copy(P.pos);sky.position.copy(camera.position)}
 /* ================= MUNDO VIVO: vila, pastos, academia, duelos ================= */
