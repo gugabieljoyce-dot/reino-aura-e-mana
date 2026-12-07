@@ -389,7 +389,7 @@ body.mob.land #wmLeg{width:160px;font-size:10.5px;padding:8px 10px}body.mob.land
 <script>
 // Modelos 3D CC0 (KayKit, Kay Lousberg): personagens animados, esqueletos e construções medievais
 const A={ok:false,clips:{},chars:{},world:null,weap:null,q:{clips:{}},fauna:{}};
-const BUILD='v61';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
+const BUILD='v62';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
 function showErr(e,extra){try{let d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#5a0f14;color:#fff;font:12px/1.4 monospace;padding:8px 10px;border-radius:8px;white-space:pre-wrap;max-height:40vh;overflow:auto';document.body.appendChild(d)}
  d.textContent='Erro: '+(e&&e.message||e)+'\n'+((e&&e.stack)||'').split('\n').slice(0,4).join('\n')+(extra?'\n'+extra:'')}catch(_){}}
 addEventListener('error',ev=>showErr(ev.error||ev.message));
@@ -2322,7 +2322,7 @@ function refreshBoard(){const r=S.rank;S.board=[];
 const QLIVE={},BEAC={};
 function qSpot(w){const ok=(x,z)=>{if(Math.abs(x)>WH-30||Math.abs(z)>WH-30||inLake(x,z,-4)||inBox(x,z,3)||ZONES.some(q=>Math.hypot(x-q.x,z-q.z)<q.r+25))return false;
   const F=inForest(x,z);return w==='F'?F&&x>-430:w==='D'?(F&&x<-430)||z<-900:w==='M'?z<-900||(F&&x<-300):w==='R'?Math.hypot(x-900,z+200)<185:!F&&z>-900&&roadD(x,z)>14};
- for(let k=0;k<80;k++){const a=R(0,6.28),r=R(90,330),x=P.pos.x+Math.cos(a)*r,z=P.pos.z+Math.sin(a)*r;if(ok(x,z))return[x,z]}
+ for(let k=0;k<80;k++){const a=R(0,6.28),r=R(70,200),x=P.pos.x+Math.cos(a)*r,z=P.pos.z+Math.sin(a)*r;if(ok(x,z))return[x,z]}
  let best=null,bd=1e9;for(let k=0;k<1500;k++){const x=R(-WH,WH)*.9,z=R(-WH,WH)*.9,d=Math.hypot(x-P.pos.x,z-P.pos.z);if(d>=90&&d<bd&&ok(x,z)){bd=d;best=[x,z]}}if(best)return best;
  const a=R(0,6.28);return[P.pos.x+Math.cos(a)*140,P.pos.z+Math.sin(a)*140]}
 const DIRN=['norte','nordeste','leste','sudeste','sul','sudoeste','oeste','noroeste'];
@@ -2335,6 +2335,19 @@ function qTick(){if(!S||inDung>=0||HOUSE)return;const act=new Set();
    g.position.set(q.x,height(q.x,q.z)+45,q.z);scene.add(g);BEAC[q.id]=g}}
  for(const id in BEAC)if(!act.has(id)){scene.remove(BEAC[id]);BEAC[id].geometry.dispose();delete BEAC[id]}
  for(const m of MOBS)if(m.qid&&!m.dead&&!act.has(m.qid)&&!m.aggro){scene.remove(m.mesh);scene.remove(m.bar);m.dead=true;m.gone=true}}
+function ftDest(q){if(q.t==='hunt'&&q.x!=null&&q.have<q.n)return{x:q.x,z:q.z,off:26,n:q.nm};if(q.t==='dungeon'&&!q.have&&DUNG[q.d])return{x:DUNG[q.d].pos[0],z:DUNG[q.d].pos[1],off:9,n:DUNG[q.d].n};
+ if(qDone(q)){const s=SIGNS.find(z=>z.lab==='Posto Mercenário');if(s)return{x:s.x+Math.sin(s.rot)*(s.fr+5),z:s.z+Math.cos(s.rot)*(s.fr+5),off:0,n:'Posto Mercenário (entregar)'}}return null}
+function ftCost(d){return Math.max(1,Math.round(d/130))}
+function ftBlock(){if(inDung>=0)return'Não dá para viajar de dentro de uma dungeon.';if(HOUSE)return'Saia da construção primeiro.';if(DUEL)return'Termine o duelo primeiro.';if(MOBS.some(m=>!m.dead&&m.aggro&&Math.hypot(m.x-P.pos.x,m.z-P.pos.z)<40))return'Há inimigos atrás de você! Fuja ou lute antes de viajar.';return''}
+function ftGo(t){const blk=ftBlock();if(blk){msg(blk);return}const d=Math.hypot(t.x-P.pos.x,t.z-P.pos.z),c=ftCost(d);if(S.gold<c){msg('Ouro insuficiente para a viagem.');return}S.gold-=c;closePanel();paused=true;
+ fadeMsg('Viajando para '+t.n+'...',()=>{let dx=P.pos.x-t.x,dz=P.pos.z-t.z;const L=Math.hypot(dx,dz)||1;dx/=L;dz/=L;const o={x:t.x+dx*t.off,z:t.z+dz*t.off};for(let k=0;k<3;k++)pushOut(o,1.3);
+  P.pos.set(o.x,0,o.z);P.pos.y=height(o.x,o.z);if(typeof P.vx==='number'){P.vx=0;P.vz=0}paused=false;updGrass(P.pos.x,P.pos.z);updTrees(P.pos.x,P.pos.z);msg('Você chegou: '+t.n+'.')})}
+function ftPanel(){if(!S.missions.length){msg('Você não tem pedidos aceitos.');return}const blk=ftBlock();const L=[];
+ const rows=S.missions.map((q,i)=>{const t=ftDest(q);let r=`<div class="row"><div class="t"><b>${esc(qText(q))}</b><small>${qDone(q)?'pronto para entregar no Posto':esc(qProg(q))}</small></div>`;
+  if(t){const d=Math.hypot(t.x-P.pos.x,t.z-P.pos.z);if(d<90)r+=`<small style="color:#9fe07a">já está perto</small>`;else{const c=ftCost(d);L[i]=t;r+=`<button data-act="go" data-v="${i}" ${S.gold<c||blk?'disabled':''}>🐴 ${c} ouro</button>`}}else r+=`<small>sem local fixo</small>`;return r+'</div>'}).join('');
+ let wr='';if(WP){const d=Math.hypot(WP.x-P.pos.x,WP.z-P.pos.z);if(d>=90){const c=ftCost(d);L.wp={x:WP.x,z:WP.z,off:6,n:WP.n||'seu marcador'};wr=`<h3>Marcador do mapa</h3><div class="row"><div class="t"><b>📍 ${esc(WP.n||'Seu marcador')}</b><small>${Math.round(d)} passos</small></div><button data-act="go" data-v="wp" ${S.gold<c||blk?'disabled':''}>🐴 ${c} ouro</button></div>`}}
+ openPanel('Viagem rápida',`<p>Um cocheiro leva você perto do destino. O preço depende da distância.</p>${blk?`<p style="color:#ff9a8a">${esc(blk)}</p>`:''}<h3>Seus pedidos</h3><div class="list">${rows}</div>${wr}`,{go(v){const t=L[v];if(t)ftGo(t)}})}
+{const qe=$('#quests');if(qe){qe.style.pointerEvents='auto';qe.style.cursor='pointer';qe.addEventListener('pointerdown',ev=>{if(!started||!S||!S.missions||!S.missions.length||inDung>=0)return;ev.preventDefault();ev.stopPropagation();if(!paused)ftPanel()})}}
 function postoPanel(){if(!S.merc&&ageOf()<14){openPanel('Posto Mercenário',`<p>O atendente olha por cima do balcão. “Você é muito novo para isso, pequeno. Carteira de mercenário só a partir dos <b>14 anos</b>.”</p><p>Você tem <b>${Math.floor(ageOf())} anos</b>. Cada noite dormida passa meio ano. Até lá: treine nos bonecos, aprenda magias, ajude os moradores e faça duelos de treino com o Mestre Bram.</p>`);return}
  if(!S.merc){openPanel('Posto Mercenário',`<p>“Quer pegar pedidos e entrar em dungeons? Precisa da carteira de mercenário. Todo mundo começa no rank F.”</p>
  ${S.guild?`<p>Você já é afiliado à guilda <b>${esc(S.guild)}</b> e pode entrar em dungeons, mas pedidos do Posto exigem registro.</p>`:''}${ladder()}
@@ -2589,7 +2602,7 @@ function hud(){{const cn=hasMana()?circleN():-1,hm=hasMana();if(cn!==lastCN||hm!
   const ti=$('#ticks');ti.setAttribute('opacity',T.length>1?1:0);if(T.length>1){const ang=x=>-Math.PI/2+x/max*Math.PI*2;[[2,T[1].t],[3,T[2].t]].forEach(([n,tt])=>{const e=$('#tk'+n);e.setAttribute('cx',45+Math.cos(ang(tt))*22);e.setAttribute('cy',45+Math.sin(ang(tt))*22)})}
   const i=tierAt(kind,t),ok=i>=0&&usable(kind,i);if(i<0){lb.textContent='';}else{const x=T[i];lb.textContent=ok?x.n:`${x.n} (${x.req&&!x.req()?'exige '+x.rq:'sem energia'})`;lb.style.color=ok?(kind==='mana'?'#ff8a6a':'#ffe27a'):'#998'}}
  else{ring.style.strokeDashoffset=138.2;$('#chgBg').setAttribute('opacity',0);$('#ticks').setAttribute('opacity',0);lb.textContent=''}
- hudT-=1;if(hudT<=0){hudT=20;$('#quests').innerHTML=S.missions.length?`<b>Pedidos</b>`+S.missions.map(q=>`<div>${esc(qText(q))}<br><span style="color:${qDone(q)?'#9fe07a':'#cbb995'}">${qDone(q)?'pronto para entregar':esc(qProg(q))}</span></div>`).join(''):(!S.merc&&ageOf()<14?`<b>Objetivo</b><div>Cresça e fique forte: aos 14 anos o Posto Mercenário aceita você (agora: ${Math.floor(ageOf())} anos)</div>`:!S.merc?'<b>Objetivo</b><div>Registre-se no Posto Mercenário, na Cidade de Valdória (norte)</div>':!S.capSeen?'<b>Objetivo</b><div>Visite a Capital Real, ao norte de Valdória: lojas e o Palácio do Rei</div>':'')}
+ hudT-=1;if(hudT<=0){hudT=20;$('#quests').innerHTML=S.missions.length?`<b>Pedidos <span style="font-family:sans-serif;font-size:9.5px;color:#9fd0ff">· toque p/ viajar 🐴</span></b>`+S.missions.map(q=>`<div>${esc(qText(q))}<br><span style="color:${qDone(q)?'#9fe07a':'#cbb995'}">${qDone(q)?'pronto para entregar':esc(qProg(q))}</span></div>`).join(''):(!S.merc&&ageOf()<14?`<b>Objetivo</b><div>Cresça e fique forte: aos 14 anos o Posto Mercenário aceita você (agora: ${Math.floor(ageOf())} anos)</div>`:!S.merc?'<b>Objetivo</b><div>Registre-se no Posto Mercenário, na Cidade de Valdória (norte)</div>':!S.capSeen?'<b>Objetivo</b><div>Visite a Capital Real, ao norte de Valdória: lojas e o Palácio do Rei</div>':'')}
  const mu=$('#med');if(P.med){const s=medScale();const c=$('#medIn');c.setAttribute('r',80*s);c.setAttribute('stroke',s>.88?'#fff':S.core&&!hasMana()?'#ffcf3f':'#5ab8ff');{const lf=medLeft(),k=Math.min(1,MED.ins/medNeed());$('#medF').innerHTML='Foco '+'●'.repeat(MED.focus)+'○'.repeat(5-MED.focus)+(lf>0?`<div class="ins"><i style="width:${(k*100).toFixed(1)}%"></i></div><small>Iluminação ${Math.floor(k*100)}% ${MED.focus<3?'· chegue a foco 3 para encher':''} · restam ${lf} hoje</small>`:'<small>Mente cansada: hoje a meditação só recupera. Durma.</small>')}}
  $('#lockh').style.display=!coarse&&!locked()&&!noLock&&!paused?'block':'none'}
 const mini=$('#mini').getContext('2d');let MZ=+(localStorage.getItem('ram_mz')||1),WP=(()=>{try{return JSON.parse(localStorage.getItem('ram_wp'))}catch(e){return null}})();
