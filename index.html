@@ -400,7 +400,7 @@ body.mob.land #wmLeg{width:160px;font-size:10.5px;padding:8px 10px}body.mob.land
 <script>
 // Modelos 3D CC0 (KayKit, Kay Lousberg): personagens animados, esqueletos e construções medievais
 const A={ok:false,clips:{},chars:{},world:null,weap:null,q:{clips:{}},fauna:{}};
-const BUILD='v92';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
+const BUILD='v93';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
 function showErr(e,extra){try{let d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#5a0f14;color:#fff;font:12px/1.4 monospace;padding:8px 10px;border-radius:8px;white-space:pre-wrap;max-height:40vh;overflow:auto';document.body.appendChild(d)}
  d.textContent='Erro: '+(e&&e.message||e)+'\n'+((e&&e.stack)||'').split('\n').slice(0,4).join('\n')+(extra?'\n'+extra:'')}catch(_){}}
 addEventListener('error',ev=>showErr(ev.error||ev.message));
@@ -5187,6 +5187,87 @@ function acFront(AX,AZ,H){const L=mkMB(),Gw=mkMB(),g=new THREE.Group();scene.add
    for(let i=0;i<6;i++)K('sph',[0xd8344a,0xf0c040,0xf2f0ea,0x8a4ad8][(i+Math.round(z))%4],.5,.4,.5,xh-s*1.2,yh+.35,z-3.5+i*1.4);B(0x4a3020,.9,.3,9,xh-s*1.2,yh+.15,z);
    const lx=AX+s*8.5,ly=hy(lx,z+6.5);B(0x2a2622,.6,.6,.6,lx,ly+.3,z+6.5);B(0x2a2622,.25,5,.25,lx,ly+2.8,z+6.5);B(0x2a2622,.8,.18,.8,lx,ly+5.3,z+6.5);G('sph',0xffe2a0,.7,.9,.7,lx,ly+5.85,z+6.5);K('cone',0x2a2622,1,.6,1,lx,ly+6.5,z+6.5);COL.push({x:lx,z:z+6.5,r:.4})}}
  L.meshes(false,g);Gw.meshes(true,g);g.traverse(q=>{if(q.isMesh){q.castShadow=false;q.receiveShadow=true}})}
+
+/* ---------- v93: Caminho do Despertar: forjar um núcleo de aura / abrir os canais de mana ---------- */
+const DSP={a:{n:'Forja do Núcleo',kill:15,ilu:3,cost:250,fat:40,col:0xffc93a,css:'#ffcf3f'},m:{n:'Abertura dos Canais',kill:25,ilu:3,dung:1,cost:300,fat:40,col:0x5ab8ff,css:'#6ab8ff'}};
+const dspCan=k=>k==='a'?!S.core:!hasMana();
+function dspReq(k){const d=(S.dsp||{})[k];if(!d)return null;const D=DSP[k],kl=S.kills-d.k0,il=(S.medN||0)-d.i0,dg=S.cleared-d.d0;
+ const r=k==='a'?[['Corpo temperado',`derrote ${D.kill} inimigos`,Math.min(kl,D.kill)+'/'+D.kill,kl>=D.kill],['Mente silenciosa',`alcance ${D.ilu} Iluminações meditando`,Math.min(il,D.ilu)+'/'+D.ilu,il>=D.ilu],['Oferenda',`${D.cost} moedas e fôlego (fadiga até ${100-D.fat})`,'',S.gold>=D.cost&&S.fatigue+D.fat<=100]]
+  :[['Mente silenciosa',`alcance ${D.ilu} Iluminações meditando`,Math.min(il,D.ilu)+'/'+D.ilu,il>=D.ilu],['Banho de mana',`limpe ${D.dung} dungeon (ou derrote ${D.kill} inimigos)`,dg>=D.dung?'dungeon ✓':Math.min(kl,D.kill)+'/'+D.kill,dg>=D.dung||kl>=D.kill],['Oferenda',`${D.cost} moedas e fôlego (fadiga até ${100-D.fat})`,'',S.gold>=D.cost&&S.fatigue+D.fat<=100]];
+ return r}
+function dspBlock(k){const D=DSP[k],d=(S.dsp||{})[k];const t=k==='a'?'Forjar um Núcleo de Aura':'Abrir os Canais de Mana';
+ const lore=k==='a'?'Quem nasce sem núcleo pode forjar um. O corpo precisa estar temperado pela luta, a mente silenciosa, e no ritual você comprime a própria força vital num ponto abaixo do coração. O núcleo forjado nasce <b>Fraco</b>, mas cresce como qualquer outro.':'Quem nasce sem afinidade pode abrir os canais à força. A mente precisa aprender a sentir o ar, o corpo precisa se banhar em mana densa, e no ritual você rasga os canais fechados. O talento nasce baixo, mas a mana cresce com estudo e meditação.';
+ if(!d)return`<h3 style="color:${D.css}">✦ ${t}</h3><p class="dim">${lore}</p><div class="btns"><button data-act="dsp_${k}">Começar o caminho</button></div>`;
+ const r=dspReq(k),ok=r.every(x=>x[3]);
+ return`<h3 style="color:${D.css}">✦ ${t}</h3><p class="dim">${lore}</p>${r.map(x=>`<div class="kv"><span>${x[3]?'✅':'⬜'} <b>${x[0]}</b> · ${x[1]}</span><b>${x[2]}</b></div>`).join('')}
+ ${d.f?`<p class="dim">Tentativas falhas: ${d.f}. O ritual cobra a oferenda só quando dá certo.</p>`:''}<div class="btns"><button data-act="rit_${k}" ${ok?'':'disabled'}>🔥 Iniciar o Ritual (${D.n})</button></div>${ok?'<p class="dim">No ritual, toque (ou Espaço) quando o círculo encostar no anel. 7 acertos forjam; 3 erros quebram o ritual. A cada acerto o pulso acelera. Não se mexa.</p>':''}`}
+function dspPanel(m){const A=dspCan('a'),M=dspCan('m');
+ if(!A&&!M){openPanel('Caminho do Despertar',`<p>Você já tem núcleo de aura e mana. Não há mais canais a abrir.</p>${S.fgA?'<p>✦ Seu núcleo foi forjado no ritual.</p>':''}${S.fgM?'<p>✦ Seus canais de mana foram abertos no ritual.</p>':''}`,{});return}
+ openPanel('Caminho do Despertar',`${m?`<p style="color:#ffe9a8">${m}</p>`:''}<p>Nem todo mundo nasce com dom. Os antigos deixaram rituais para quem quer tomar o seu à força. É perigoso: um ritual quebrado fere o corpo.</p>${A?dspBlock('a'):''}${M?dspBlock('m'):''}`,
+  {dsp_a(){dspBegin('a')},dsp_m(){dspBegin('m')},rit_a(){closePanel();ritStart('a')},rit_m(){closePanel();ritStart('m')}})}
+function dspBegin(k){S.dsp=S.dsp||{};S.dsp[k]={k0:S.kills,i0:S.medN||0,d0:S.cleared,f:0};save();sfx('cast');dspPanel(k==='a'?'Você jurou forjar o próprio núcleo. Lute, medite, junte a oferenda.':'Você jurou abrir os canais de mana. Medite, banhe-se em mana densa, junte a oferenda.')}
+/* --- efeito: energia convergindo para o peito --- */
+let RIT=null;const RFX={};
+function rfxInit(){if(RFX.pts)return;const N=260,g=new THREE.BufferGeometry(),p=new Float32Array(N*3);g.setAttribute('position',new THREE.BufferAttribute(p,3));
+ const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.25,'rgba(255,255,255,.7)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);
+ const tx=new THREE.CanvasTexture(cv);RFX.tx=tx;RFX.pm=new THREE.PointsMaterial({size:.32,map:tx,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,color:0xffd04a});
+ RFX.pts=new THREE.Points(g,RFX.pm);RFX.pts.frustumCulled=false;RFX.pts.visible=false;scene.add(RFX.pts);RFX.d=new Float32Array(N*4);RFX.N=N;
+ RFX.gm=new THREE.SpriteMaterial({map:tx,color:0xffd04a,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});RFX.gl=new THREE.Sprite(RFX.gm);RFX.gl.visible=false;scene.add(RFX.gl)}
+function rfxSeed(i,far){const d=RFX.d,a=Math.random()*Math.PI*2,e=Math.random()*1.4-.4,r=(far?4:2.5)+Math.random()*4;d[i*4]=Math.cos(a)*Math.cos(e)*r;d[i*4+1]=Math.sin(e)*r+1.2;d[i*4+2]=Math.sin(a)*Math.cos(e)*r;d[i*4+3]=.6+Math.random()*.8}
+function rfxStart(col){rfxInit();RFX.pm.color.setHex(col);RFX.gm.color.setHex(col);for(let i=0;i<RFX.N;i++)rfxSeed(i,1);RFX.pts.visible=RFX.gl.visible=true;RFX.k=0;RFX.out=0;if(!RFX.raf)RFX.raf=requestAnimationFrame(rfxLoop);RFX.t=performance.now()}
+function rfxLoop(now){const dt=Math.min(.05,(now-RFX.t)/1000);RFX.t=now;const pa=RFX.pts.geometry.attributes.position,p=pa.array,d=RFX.d,c=P.pos,k=RFX.k,sp=1.2+k*3.2;
+ if(RFX.out>0){RFX.out-=dt;const f=Math.max(0,RFX.out/1.2);RFX.pm.opacity=f;RFX.gm.opacity=f*.9;RFX.gl.scale.setScalar(1.2+(1-f)*5);for(let i=0;i<RFX.N;i++){const j=i*4;d[j]*=1+dt*2.4;d[j+1]=(d[j+1]-1.2)*(1+dt*2.4)+1.2;d[j+2]*=1+dt*2.4}}
+ else{RFX.pm.opacity=.35+k*.65;for(let i=0;i<RFX.N;i++){const j=i*4;const x=d[j],y=d[j+1]-1.2,z=d[j+2],r=Math.hypot(x,y,z);if(r<.25){rfxSeed(i,0);continue}const s=Math.max(0,1-dt*sp*d[j+3]/Math.max(.6,r*.35));
+   const sw=dt*(1.5+k*2)/Math.max(.5,r);d[j]=(x*Math.cos(sw)-z*Math.sin(sw))*s;d[j+2]=(x*Math.sin(sw)+z*Math.cos(sw))*s;d[j+1]=y*s+1.2}
+  const pl=1+Math.sin(now*.012)*.12;RFX.gl.scale.setScalar((.8+k*2.6)*pl);RFX.gm.opacity=.45+k*.5}
+ for(let i=0;i<RFX.N;i++){p[i*3]=c.x+d[i*4];p[i*3+1]=c.y+d[i*4+1];p[i*3+2]=c.z+d[i*4+2]}pa.needsUpdate=true;RFX.gl.position.set(c.x,c.y+1.15,c.z);
+ if(RFX.out<=0&&!RIT){RFX.pts.visible=RFX.gl.visible=false;RFX.raf=0;return}RFX.raf=requestAnimationFrame(rfxLoop)}
+/* --- sons do ritual --- */
+function ritSnd(n){const c=SND.ctx;if(!c||c.state!=='running'||!CFG.sfx||!CFG.vol)return;const t=c.currentTime;
+ if(n==='hit'){const f=RIT&&RIT.k==='m'?660:330,h=RIT?RIT.hits:0;tone(f*Math.pow(1.122,h),t,.5,'sine',.14,0,f*Math.pow(1.122,h)*1.01);tone(f*.5,t,.4,'triangle',.08,0,f*.5);noise(t,.12,.1,3200,'highpass')}
+ else if(n==='miss'){tone(140,t,.35,'sawtooth',.12,0,70);noise(t,.25,.3,500,'lowpass',120)}
+ else if(n==='hum'){tone(RIT&&RIT.k==='m'?220:110,t,2.2,'sine',.1,0,RIT&&RIT.k==='m'?230:116)}
+ else if(n==='win'){const b=RIT&&RIT.k==='m'?392:196;noise(t,1.1,.7,900,'lowpass',50);tone(70,t,1,'sine',.4,0,32);[1,1.26,1.5,2].forEach((m,i)=>tone(b*m,t+.08+i*.09,1.8,i%2?'triangle':'sine',.11,0,b*m));tone(b*4,t+.45,1.4,'sine',.05,0,b*4.02)}
+ else if(n==='fail'){noise(t,.9,.7,1400,'lowpass',80);tone(160,t,.8,'sawtooth',.18,0,40);tone(113,t+.05,.8,'square',.08,0,30)}}
+/* --- ritual (usa a pose e o anel da meditação) --- */
+function ritStart(k){if(P.air){msg('Pise no chão para o ritual.');return}if(P.ride){msg('Desça do cavalo para o ritual.');return}if(typeof DUEL!=='undefined'&&DUEL){msg('Não no meio de um duelo.');return}
+ const r=dspReq(k);if(!r||!r.every(x=>x[3])){dspPanel('As provas ainda não estão completas.');return}
+ startMed();RIT={k,hits:0,miss:0,need:7,maxM:3,t:0,cy:Math.floor(MED.ph),pr:false,done:0,hum:0};S.fatigue=Math.min(100,S.fatigue+DSP[k].fat);
+ document.body.classList.add('rit');let e=$('#ritF');if(!e){e=document.createElement('div');e.id='ritF';$('#med').appendChild(e)}rfxStart(DSP[k].col);ritSnd('hum');
+ magicCircle(P.pos.clone().setY(P.pos.y+.12),6,k==='a'?TEX.gold:SPTEX.luz,3,false);
+ msg(k==='a'?'🔥 Ritual da Forja: comprima a força vital. Toque quando o círculo encostar no anel.':'🔥 Ritual da Abertura: puxe a mana do ar para dentro. Toque quando o círculo encostar no anel.');ritHud()}
+function ritHud(){const e=$('#ritF');if(!e||!RIT)return;const D=DSP[RIT.k];e.innerHTML=`<b style="color:${D.css}">${D.n}</b><div class="ins"><i style="width:${(RIT.hits/RIT.need*100).toFixed(0)}%;background:${D.css}"></i></div><small>${'◆'.repeat(RIT.hits)}${'◇'.repeat(RIT.need-RIT.hits)} · falhas ${'✖'.repeat(RIT.miss)}${'·'.repeat(RIT.maxM-RIT.miss)}</small>`}
+function ritPress(){if(!RIT||RIT.done)return;const s=medScale();if(RIT.pr){ritMiss();return}RIT.pr=true;
+ if(s>.86+RIT.hits*.006){RIT.hits++;RFX.k=RIT.hits/RIT.need;ritSnd('hit');emit(SP,P.pos.x,P.pos.y+1.2,P.pos.z,24+RIT.hits*6,DSP[RIT.k].col,2+RIT.hits*.4,.8,1);shake=Math.max(shake,.05+RIT.hits*.02);
+  if(RIT.hits%2===1)magicCircle(P.pos.clone().setY(P.pos.y+.12),4+RIT.hits,RIT.k==='a'?TEX.gold:SPTEX.luz,1.4,false);ritHud();if(RIT.hits>=RIT.need)ritWin()}
+ else ritMiss()}
+function ritMiss(){if(!RIT||RIT.done)return;RIT.miss++;ritSnd('miss');RFX.k=Math.max(0,RFX.k-.08);emit(SP,P.pos.x,P.pos.y+1.2,P.pos.z,30,0xff4a3a,3,.6,1);ritHud();if(RIT.miss>=RIT.maxM)ritFail('O ritual quebrou.')}
+function ritTick(dt){if(!RIT||RIT.done)return;RIT.t+=dt;MED.focus=Math.min(5,Math.floor(RIT.hits*.75));const cy=Math.floor(MED.ph);if(cy!==RIT.cy){if(!RIT.pr&&RIT.t>2)ritMiss();RIT.pr=false;RIT.cy=cy}
+ RIT.hum+=dt;if(RIT.hum>2){RIT.hum=0;ritSnd('hum')}}
+function ritEnd(){RIT.done=1;RFX.out=1.2;document.body.classList.remove('rit');const k=RIT.k;setTimeout(()=>{RIT=null},10);if(P.med){RIT.done=2;stopMed()}return k}
+function ritFail(why){if(!RIT||RIT.done)return;const k=RIT.k,d=(S.dsp||{})[k];if(d)d.f=(d.f||0)+1;ritEnd();ritSnd('fail');flash();shake=Math.max(shake,.4);
+ const dm=Math.round(S.hpMax*.18);S.hp=Math.max(1,S.hp-dm);emit(SP,P.pos.x,P.pos.y+1.2,P.pos.z,120,0xff3a2a,6,1,2);try{dmgText(P.pos.clone().setY(P.pos.y+2.4),'-'+dm,'#ff6a6a')}catch(e){}
+ msg(`💥 ${why} A energia volta contra você (−${dm} de vida). As provas continuam valendo: descanse e tente de novo.`);save()}
+function ritWin(){const k=RIT.k,perfect=RIT.miss===0,D=DSP[k];ritEnd();ritSnd('win');flash();shake=Math.max(shake,.6);
+ const p=P.pos.clone().setY(P.pos.y+.12);magicCircle(p,12,k==='a'?TEX.gold:SPTEX.luz,3.5,false);emit(SP,P.pos.x,P.pos.y+1.2,P.pos.z,220,D.col,9,1.6,4);emit(SP,P.pos.x,P.pos.y+.4,P.pos.z,120,0xffffff,5,1.1,1);
+ S.gold-=D.cost;let t;
+ if(k==='a'){S.core=1;S.conc=Math.max(S.conc||1,1)+(perfect?.15:0);S.auraMax=S.aura=Math.round(10*CORE_MULT[1]+4);S.fgA=1;if(hasMana())S.xaD=1;
+  S.notes.push(`Núcleo de aura forjado no ritual (dia ${S.day})`);t=`✦ <b style="color:#ffcf3f">Seu núcleo de aura foi forjado!</b> Uma brasa dourada pulsa abaixo do coração. Núcleo: <b>${CORES[1]}</b> · aura ${S.auraMax}${perfect?' · ritual perfeito: concentração +0.15':''}. Medite e treine para fazê-lo crescer.`}
+ else{const tl=Math.max(S.talent||0,10+(perfect?6:Math.floor(Math.random()*4)));S.talent=tl;S.manaMax=S.mana=Math.round(8+tl/5);S.fgM=1;if(S.core)S.xmD=1;try{gInit()}catch(e){}
+  S.notes.push(`Canais de mana abertos no ritual (dia ${S.day})`);t=`✦ <b style="color:#6ab8ff">Seus canais de mana se abriram!</b> O ar ficou azul por um instante. Talento <b>${tl}</b> · mana ${S.manaMax}${perfect?' · ritual perfeito: talento maior':''}. Agora você tem o grimório (G).`}
+ if(S.dsp)delete S.dsp[k];try{buildPlayer()}catch(e){}try{updCls()}catch(e){}save();msg(t.replace(/<[^>]+>/g,''));setTimeout(()=>{if(!paused)dspPanel(t)},1400)}
+/* --- ganchos --- */
+{const _mp=medPress;medPress=function(){if(RIT&&!RIT.done){ritPress();return}return _mp.apply(this,arguments)}}
+{const _mt=medTick;medTick=function(dt,dens){if(RIT&&!RIT.done){ritTick(dt);return}const n0=S.medN||0;const r=_mt.apply(this,arguments);
+  if((S.medN||0)>n0&&S.dsp){for(const k of['a','m'])if(S.dsp[k]&&dspCan(k)){const D=DSP[k],il=(S.medN||0)-S.dsp[k].i0;if(il<=D.ilu)msg(`✦ ${D.n}: Mente silenciosa ${Math.min(il,D.ilu)}/${D.ilu}.`)}}return r}}
+{const _sm=stopMed;stopMed=function(){if(RIT&&!RIT.done){ritFail('Você se mexeu e o ritual foi interrompido.');return}return _sm.apply(this,arguments)}}
+{const _xl=xLine;xLine=function(){let h='';if(S.fgA)h+='<p>✦ Núcleo de aura forjado no ritual.</p>';if(S.fgM)h+='<p>✦ Canais de mana abertos no ritual.</p>';
+  const a=dspCan('a'),m=dspCan('m');if(a||m){const st=['a','m'].filter(k=>(S.dsp||{})[k]&&dspCan(k)).map(k=>{const r=dspReq(k);return`${DSP[k].n}: ${r.filter(x=>x[3]).length}/3 provas`}).join(' · ');
+   h+=`<h3>Caminho do Despertar</h3><p class="dim">${a&&m?'Você nasceu sem núcleo e sem mana, mas pode forjar um núcleo de aura e abrir os canais de mana.':a?'Você pode forjar um núcleo de aura no ritual.':'Você pode abrir os canais de mana no ritual.'}${st?' '+st+'.':''}</p><div class="btns"><button data-act="dspP">✦ Caminho do Despertar</button></div>`}
+  let b=_xl.apply(this,arguments)||'';if((S.fgM&&/Mana aprendida/.test(b))||(S.fgA&&/Aura despertada/.test(b)))b='';return b+h}}
+{const _sp=statusPanel;statusPanel=function(){const r=_sp.apply(this,arguments);if(onAct)onAct.dspP=()=>dspPanel();return r}}
+{const st=document.createElement('style');st.textContent='body.rit #medF{display:none}#ritF{position:absolute;top:184px;width:100%;text-align:center;font-weight:800;font-size:13px;text-shadow:0 1px 3px #000}#ritF .ins{height:6px;border-radius:4px;background:rgba(0,0,0,.4);overflow:hidden;margin:4px auto;width:70%}#ritF .ins i{display:block;height:100%}body.mob.land #ritF{top:auto;bottom:156px;left:50%;width:300px;transform:translateX(-50%)}';document.head.appendChild(st)}
+window.__dsp={dspPanel,dspBegin,ritStart,ritPress,dspReq,get RIT(){return RIT},ms:()=>medScale(),sp:()=>statusPanel(),klass:()=>klass(S)};
 
 /* ---------- painel da Academia ---------- */
 function academyPanel(){openPanel('Diretora Seraphine · Academia Real',`<p>“Bem-vindo à Academia Real de Aurélia. Aqui a força é medida em <b>batalhas de ranking</b> na Arena, e o treino diário é feito com parceiros, nunca sozinho.”</p>
