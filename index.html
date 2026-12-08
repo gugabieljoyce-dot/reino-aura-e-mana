@@ -400,7 +400,7 @@ body.mob.land #wmLeg{width:160px;font-size:10.5px;padding:8px 10px}body.mob.land
 <script>
 // Modelos 3D CC0 (KayKit, Kay Lousberg): personagens animados, esqueletos e construções medievais
 const A={ok:false,clips:{},chars:{},world:null,weap:null,q:{clips:{}},fauna:{}};
-const BUILD='v91';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
+const BUILD='v92';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
 function showErr(e,extra){try{let d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#5a0f14;color:#fff;font:12px/1.4 monospace;padding:8px 10px;border-radius:8px;white-space:pre-wrap;max-height:40vh;overflow:auto';document.body.appendChild(d)}
  d.textContent='Erro: '+(e&&e.message||e)+'\n'+((e&&e.stack)||'').split('\n').slice(0,4).join('\n')+(extra?'\n'+extra:'')}catch(_){}}
 addEventListener('error',ev=>showErr(ev.error||ev.message));
@@ -1244,11 +1244,11 @@ const gOff=new Float32Array(GN*2).map(()=>R(0,GS)),gCur=new Float32Array(GN*2).f
 const _o=new THREE.Object3D(),GHIDE={deserto:1,tundra:1,fortaleza:1,geada:1,mar:1},FHIDE={deserto:1,tundra:1,fortaleza:1,geada:1,mar:1,pantano:1,lodo:1,estepe:1,oasis:1};
 const fOff=new Float32Array(4e4).map(()=>R(0,GS)),fCur=new Float32Array(4e4).fill(1e9);
 function updFlowers(px,pz){const fl=FLW.mesh;if(!fl)return;let ch=false;for(let i=0;i<FLW.n;i++){const ox=fOff[i*2],oz=fOff[i*2+1],wx=ox+GS*Math.round((px-ox)/GS),wz=oz+GS*Math.round((pz-oz)/GS);
- if(wx===fCur[i*2]&&wz===fCur[i*2+1])continue;fCur[i*2]=wx;fCur[i*2+1]=wz;ch=true;const zo=zoneOf(wx,wz);const hide=zo==='cidade'||zo==='capital'||zo==='academia'&&Math.abs(wx-430)<60||inLake(wx,wz,-1.5)||roadD(wx,wz)<3.5||inBox(wx,wz,1)||inSand(wx,wz)||zo==='floresta'&&i%3||FHIDE[zo]===1||nz(wx*.35,wz*.35)<-.1;
+ if(wx===fCur[i*2]&&wz===fCur[i*2+1])continue;fCur[i*2]=wx;fCur[i*2+1]=wz;ch=true;const zo=zoneOf(wx,wz);const hide=zo==='cidade'||zo==='capital'||zo==='academia'&&Math.abs(wx-430)<60||inLake(wx,wz,-1.5)||roadD(wx,wz)<3.5||inBox(wx,wz,1)||(window.GNOG||[]).some(b=>wx>b[0]&&wx<b[2]&&wz>b[1]&&wz<b[3])||inSand(wx,wz)||zo==='floresta'&&i%3||FHIDE[zo]===1||nz(wx*.35,wz*.35)<-.1;
  _o.position.set(wx,height(wx,wz)+R(.2,.5),wz);_o.rotation.set(R(-.2,.2),R(0,6.3),R(-.2,.2));const s=hide?0:R(.55,.85);_o.scale.set(s,s,s);_o.updateMatrix();fl.setMatrixAt(i,_o.matrix)}if(ch)fl.instanceMatrix.needsUpdate=true}
 function updGrass(px,pz){updFlowers(px,pz);let ch=false;for(let i=0;i<GN;i++){const ox=gOff[i*2],oz=gOff[i*2+1],wx=ox+GS*Math.round((px-ox)/GS),wz=oz+GS*Math.round((pz-oz)/GS);
  if(wx===gCur[i*2]&&wz===gCur[i*2+1])continue;gCur[i*2]=wx;gCur[i*2+1]=wz;ch=true;const zo=zoneOf(wx,wz);
- const hide=zo==='cidade'||zo==='capital'||GHIDE[zo]===1||(zo==='oasis'&&Math.hypot(wx+6400,wz-300)>95)||inLake(wx,wz,-1.5)||inSand(wx,wz)||roadD(wx,wz)<2.8||inBox(wx,wz,1)||!inW(wx,wz,-50)||coastD(wx,wz)<115||(zo==='montanhas'&&height(wx,wz)>32)||(zo==='vila'&&Math.hypot(wx-6,wz-195)<3);
+ const hide=zo==='cidade'||zo==='capital'||GHIDE[zo]===1||(zo==='oasis'&&Math.hypot(wx+6400,wz-300)>95)||inLake(wx,wz,-1.5)||inSand(wx,wz)||roadD(wx,wz)<2.8||inBox(wx,wz,1)||(window.GNOG||[]).some(b=>wx>b[0]&&wx<b[2]&&wz>b[1]&&wz<b[3])||!inW(wx,wz,-50)||coastD(wx,wz)<115||(zo==='montanhas'&&height(wx,wz)>32)||(zo==='vila'&&Math.hypot(wx-6,wz-195)<3);
  _o.position.set(wx,height(wx,wz)-.05,wz);_o.rotation.set(0,gRot[i],0);const s=hide?0:gSc[i]*(zo==='floresta'||zo==='ancestral'?.8:1);_o.scale.set(s,s,s);_o.updateMatrix();grass.setMatrixAt(i,_o.matrix)}
  if(ch)grass.instanceMatrix.needsUpdate=true}
 
@@ -5147,6 +5147,47 @@ const RCM={c:0,t:0,ts:0};{const r0=renderer.render.bind(renderer);renderer.rende
 const _SS={m:new THREE.Matrix4(),mi:new THREE.Matrix4(),v:new THREE.Vector3(),o:new THREE.Vector3(),u:new THREE.Vector3(0,1,0),d:null};
 function sunSnap(p){const c=sun.shadow.camera,ms=sun.shadow.mapSize.x||1024,tx=(c.right-c.left)/ms;if(!(tx>0))return p;if(_SS.d!==SUNDIR.x+SUNDIR.y*7+SUNDIR.z*13){_SS.d=SUNDIR.x+SUNDIR.y*7+SUNDIR.z*13;_SS.m.lookAt(SUNDIR,_SS.o,_SS.u);_SS.mi.copy(_SS.m).invert()}
  const v=_SS.v.copy(p).applyMatrix4(_SS.mi);v.x=Math.round(v.x/tx)*tx;v.y=Math.round(v.y/tx)*tx;return v.applyMatrix4(_SS.m)}
+/* ---------- v92: fachada da Academia com textura (pedra, telhado, madeira) e decoração ---------- */
+const AC_SKIN={};
+function acSkinMat(src){if(AC_SKIN[src.uuid])return AC_SKIN[src.uuid];const m=src.clone();m.customProgramCacheKey=()=>'acSkin92'+src.type;
+ m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vSP;varying vec3 vSN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvSP=(modelMatrix*vec4(transformed,1.0)).xyz;vSN=normalize(mat3(modelMatrix)*objectNormal);');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
+varying vec3 vSP;varying vec3 vSN;
+float s21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float sn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(s21(i),s21(i+vec2(1,0)),f.x),mix(s21(i+vec2(0,1)),s21(i+vec2(1,1)),f.x),f.y);}
+float sf(vec2 p){return sn(p)*.55+sn(p*2.11)*.28+sn(p*4.63)*.17;}
+vec3 skin(vec3 c,vec3 P,vec3 N){float lum=dot(c,vec3(.3,.59,.11));float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),sat=mx-mn;
+ vec2 u=abs(N.y)>.6?P.xz:(abs(N.x)>abs(N.z)?P.zy:P.xy);float grime=1.-.16*smoothstep(.45,.85,sf(u*.06+vec2(0.,P.y*.02)))-.1*smoothstep(.6,.9,sf(u*.4));
+ if(c.b>c.r+.08&&c.b>c.g){float row=floor(P.y/.9);float off=mod(row,2.)*.8;float t=fract((u.x+off)/1.6);float fy=fract(P.y/.9);float sc=smoothstep(.0,.12,fy)*(.78+.22*sin(t*3.1416));return c*(.82+.2*s21(vec2(floor((u.x+off)/1.6),row)))*(.7+.3*sc)*grime;}
+ if(sat<.16&&lum>.22){
+  if(abs(N.y)>.6){vec2 ti=floor(u/1.4),tg=fract(u/1.4);float gr=smoothstep(.0,.04,tg.x)*smoothstep(1.,.96,tg.x)*smoothstep(.0,.04,tg.y)*smoothstep(1.,.96,tg.y);return c*(.85+.15*s21(ti))*(.7+.3*gr)*grime;}
+  float row=floor(u.y/.7);float off=mod(row,2.)*.75+s21(vec2(row,3.))*.3;vec2 bl=vec2(fract((u.x+off)/1.5),fract(u.y/.7));
+  float mort=smoothstep(.0,.035,bl.x)*smoothstep(1.,.965,bl.x)*smoothstep(.0,.07,bl.y)*smoothstep(1.,.93,bl.y);float bid=s21(vec2(floor((u.x+off)/1.5),row));
+  float bev=1.-.14*(1.-smoothstep(.0,.18,bl.y))+.06*smoothstep(.7,1.,bl.y);float pit=1.-.12*smoothstep(.62,.78,sn(u*5.));
+  return c*(.8+.2*bid+.1*sf(u*1.3))*(.66+.34*mort)*bev*pit*grime;}
+ if(c.r>c.g&&c.g>c.b&&sat>.12&&lum<.7){float px=fract(u.x/.45);float pl=smoothstep(.0,.08,px)*smoothstep(1.,.92,px);float g=sf(vec2(u.x*6.,u.y*.5));return c*(.78+.3*g)*(.75+.25*pl)*grime;}
+ return c*(.9+.12*sf(u*1.5))*grime;}`).replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb=skin(diffuseColor.rgb,vSP,normalize(vSN));')};
+ return AC_SKIN[src.uuid]=m}
+function acSkin(n0){const L=scene.children.slice(n0);for(const g of L){if(!g.userData||!g.userData.st)continue;g.traverse(q=>{if(q.isMesh&&!q.isSkinnedMesh&&q.material&&!Array.isArray(q.material)&&q.material.map)q.material=acSkinMat(q.material)})}}
+/* decoração da frente do castelo e da avenida */
+function acFront(AX,AZ,H){const L=mkMB(),Gw=mkMB(),g=new THREE.Group();scene.add(g);const C=ACC,hy=(x,z)=>height(x,z);
+ const B=(c,sx,sy,sz,x,y,z,ry)=>L.add('box',c,sx,sy,sz,x,y,z,ry),K=(k,c,sx,sy,sz,x,y,z,ry,rx)=>L.add(k,c,sx,sy,sz,x,y,z,ry,rx),G=(k,c,sx,sy,sz,x,y,z,ry,rx)=>Gw.add(k,c,sx,sy,sz,x,y,z,ry,rx);
+ const DZ=AZ-43,y0=hy(AX,DZ+6);(window.GNOG=window.GNOG||[]).push([AX-16,DZ,AX+16,DZ+30],[AX-29,DZ+21,AX-23,DZ+27],[AX+23,DZ+21,AX+29,DZ+27]);
+ // escadaria e praça de pedra diante do portão
+ for(let i=0;i<5;i++)B(0xb8b2a6,26-i*1.6,.18,2.2,AX,y0+.09+i*.16,DZ+11-i*2);B(0xa8a294,30,.3,16,AX,y0+.02,DZ+21);B(0x8a8478,31,.34,.6,AX,y0+.05,DZ+29.3);
+ for(const s of[-1,1]){const x=AX+s*12.5;B(0x9a9488,2.2,3.4,2.2,x,y0+1.7,DZ+10);B(C.GOLD,2.4,.25,2.4,x,y0+3.5,DZ+10);K('cyl',0x2a2622,1.8,.9,1.8,x,y0+4.1,DZ+10);K('cyl',0x3a3430,1.2,.6,1.2,x,y0+3.75,DZ+10);
+  G('cone',0xff8a2a,1.3,2.6,1.3,x,y0+5.6,DZ+10);G('cone',0xffd05a,.8,1.8,.8,x,y0+5.3,DZ+10);COL.push({x,z:DZ+10,r:1.4});
+  // estandartes
+  const fx=AX+s*19;K('cyl',0x3a2a1a,.35,16,.35,fx,y0+8,DZ+16);K('sph',C.GOLD,.7,.7,.7,fx,y0+16.3,DZ+16);B(0x1f3f7a,.15,9,3.6,fx+s*.1,y0+10.5,DZ+16+1.9);B(C.GOLD,.17,.3,3.7,fx+s*.1,y0+14.9,DZ+17.9);B(C.GOLD,.18,1.4,1.4,fx+s*.1,y0+11.2,DZ+17.9);K('cone',0x1f3f7a,.15,1.4,3.6,fx+s*.1,y0+5.4,DZ+17.9,0,Math.PI);COL.push({x:fx,z:DZ+16,r:.6});
+  // obelisco
+  const ox=AX+s*26;B(0x9a9488,3,1.2,3,ox,y0+.6,DZ+24);K('cone',0xb4ae9e,2.2,11,2.2,ox,y0+6.7,DZ+24,Math.PI/4);B(C.GOLD,1.6,.8,.12,ox,y0+5,DZ+25.2);COL.push({x:ox,z:DZ+24,r:1.8})}
+ // avenida: sebes, canteiros e postes
+ window.GNOG.push([AX-9.6,DZ+29,AX+9.6,AZ+H-12]);for(let z=DZ+30;z<AZ+H-12;z+=6){const yz=hy(AX,z+3);B(0xa8a294,19,.14,6.02,AX,yz+.04,z+3);B(0x8a8478,.5,.2,6.02,AX-9.5,yz+.06,z+3);B(0x8a8478,.5,.2,6.02,AX+9.5,yz+.06,z+3)}
+ for(let z=DZ+34;z<AZ+H-14;z+=13){for(const s of[-1,1]){const xh=AX+s*11,yh=hy(xh,z);B(0x2d5a28,1.6,1.4,9,xh,yh+.7,z);B(0x3a6a30,1.5,.2,8.9,xh,yh+1.45,z);
+   for(let i=0;i<6;i++)K('sph',[0xd8344a,0xf0c040,0xf2f0ea,0x8a4ad8][(i+Math.round(z))%4],.5,.4,.5,xh-s*1.2,yh+.35,z-3.5+i*1.4);B(0x4a3020,.9,.3,9,xh-s*1.2,yh+.15,z);
+   const lx=AX+s*8.5,ly=hy(lx,z+6.5);B(0x2a2622,.6,.6,.6,lx,ly+.3,z+6.5);B(0x2a2622,.25,5,.25,lx,ly+2.8,z+6.5);B(0x2a2622,.8,.18,.8,lx,ly+5.3,z+6.5);G('sph',0xffe2a0,.7,.9,.7,lx,ly+5.85,z+6.5);K('cone',0x2a2622,1,.6,1,lx,ly+6.5,z+6.5);COL.push({x:lx,z:z+6.5,r:.4})}}
+ L.meshes(false,g);Gw.meshes(true,g);g.traverse(q=>{if(q.isMesh){q.castShadow=false;q.receiveShadow=true}})}
+
 /* ---------- painel da Academia ---------- */
 function academyPanel(){openPanel('Diretora Seraphine · Academia Real',`<p>“Bem-vindo à Academia Real de Aurélia. Aqui a força é medida em <b>batalhas de ranking</b> na Arena, e o treino diário é feito com parceiros, nunca sozinho.”</p>
  <h3>Como medimos a força</h3><p><b>Aura</b> (nasce com você e se herda): sobe de <b>Aprendiz</b> para <b>Expert</b>, <b>Mestre</b> e <b>Grão-Mestre</b>. Cada nível tem quatro estágios: Iniciante, Intermediário, Avançado e Pico. Treino e duelos aumentam a capacidade; a meditação concentra.</p>
@@ -5526,7 +5567,7 @@ if(A.ok){
  {const mx=58,mz=96;mageRange(mx,mz,Math.PI,'Círculo dos Magos','Maga Liora');
   house(mx+22,mz+4,12,12,8,0xe8dcc4,0x4a3a8a,-Math.PI/2,'Biblioteca Arcana',['Biblioteca Arcana: magias e ofícios',()=>libAt('vila')],'#d8c4ff',['church',7,1])}
  /* ===== Academia Real de Aurélia ===== */
- {const AX=430,AZ=-470,H=140;const seg=(x1,z1,x2,z2)=>{const L=Math.hypot(x2-x1,z2-z1),n=Math.ceil(L/12),rot=Math.abs(z2-z1)>1?Math.PI/2:0;for(let i=0;i<n;i++){const t=(i+.5)/n;prop('wall',x1+(x2-x1)*t,z1+(z2-z1)*t,[L/n/2,17,9],rot,{col:false,dy:-.3})}
+ const AC_N0=scene.children.length;{const AX=430,AZ=-470,H=140;const seg=(x1,z1,x2,z2)=>{const L=Math.hypot(x2-x1,z2-z1),n=Math.ceil(L/12),rot=Math.abs(z2-z1)>1?Math.PI/2:0;for(let i=0;i<n;i++){const t=(i+.5)/n;prop('wall',x1+(x2-x1)*t,z1+(z2-z1)*t,[L/n/2,17,9],rot,{col:false,dy:-.3})}
    const xx=Math.abs(x2-x1)?0:1.5,zz=Math.abs(z2-z1)?0:1.5;addBox(Math.min(x1,x2)-xx,Math.min(z1,z2)-zz,Math.max(x1,x2)+xx,Math.max(z1,z2)+zz)};
   const NZ=AZ-250;seg(AX-H,NZ,AX+H,NZ);seg(AX-H,NZ,AX-H,AZ+H);seg(AX+H,NZ,AX+H,AZ+H);seg(AX-H,AZ+H,AX-17,AZ+H);seg(AX+17,AZ+H,AX+H,AZ+H);
   for(const [x,z] of[[AX-H,NZ],[AX+H,NZ],[AX-H,AZ-H],[AX+H,AZ-H],[AX-H,AZ+H],[AX+H,AZ+H],[AX-23,AZ+H],[AX+23,AZ+H]]){prop('towerB',x,z,18,0,{col:false,dy:-.4});COL.push({x,z,r:7})}
@@ -5555,7 +5596,7 @@ if(A.ok){
   npc('knight',['Knight_Helmet'],437,-345,-Math.PI/2,'Idle');{const l=label('Fiscal da pista','#cfe0ff',.6);l.position.set(437,height(437,-345)+5.4,-345);scene.add(l)}
   npc('knight',['1H_Sword','Rectangle_Shield','Knight_Helmet'],370,-412,Math.PI,'Idle');{const l=label('Examinador Corvus','#ffd98a',.65);l.position.set(370,height(370,-412)+5.4,-412);scene.add(l)}
   INT.push({x:370,z:-412,r:3.2,label:'Examinador Corvus · prova prática',fn:()=>acCorvus()});
-  station('Academia Real',AX+30,AZ+H+16)}
+  station('Academia Real',AX+30,AZ+H+16);try{acFront(AX,AZ,H)}catch(e){console.warn('acFront',e)}}try{acSkin(AC_N0)}catch(e){console.warn('acSkin',e)}
  /* ===== Vila Pastoria ===== */
  {const PX=-760,PZ=560;const PH=[[-40,-30,0,'home_A',9],[0,-44,0,'homeR_A',9.5],[40,-28,0,'home_B',9],[-50,14,Math.PI/2,'homeR_B',9],[52,16,-Math.PI/2,'home_A',9],[-20,44,Math.PI,'home_B',8.5],[24,46,Math.PI,'homeR_A',9]];
   PH.forEach(([x,z,r,k,s],i)=>{const L=i===1;house(PX+x,PZ+z,8,8,4,0xe8dcc4,L?0x4a3a8a:0x8e3a2a,r,L?'Biblioteca de Pastoria':0,L?['Biblioteca: estudar magias e ofícios',()=>libAt('pastoria')]:0,L?'#d8c4ff':0,[k,s])});house(PX,PZ+8,10,10,6,0xf1e6cf,0x9b3b2a,Math.PI,'Taverna do Trevo',['Dormir na taverna (4 bronze)',()=>sleepPanel(false)],null,['tavern',8]);
