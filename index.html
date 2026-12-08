@@ -319,6 +319,9 @@ body.mob.land #wmLeg{width:160px;font-size:10.5px;padding:8px 10px}body.mob.land
 .snk-tag{display:inline-block;margin-bottom:4px;padding:1px 8px;border-radius:999px;background:#2a2a3a;border:1px solid #8a8aff;color:#c9c9ff;font-size:10px;font-weight:800}
 #vig{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(120% 95% at 50% 45%,rgba(0,0,0,0) 58%,rgba(20,12,30,.32) 100%)}
 .ic{width:1.2em;height:1.2em;vertical-align:-.24em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none;color:#e8c47a;overflow:visible}button .ic{color:inherit}#wmLeg i .ic{width:16px;height:16px}#log .ic{filter:drop-shadow(0 1px 1px #000)}#actB #hsB svg.ic{width:24px;height:24px;color:#ffe6b0}
+.qzh{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut)}.qzh b{color:var(--ink)}.qzbar{height:8px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden;margin:6px 0 10px}.qzbar i{display:block;height:100%;width:100%;background:#d9b25f;transition:width .1s linear}
+.qzq{font-size:17px;color:var(--ink)!important;line-height:1.38;margin:10px 0 12px!important}.qzo{display:grid;gap:8px}.qzo button{text-align:left;font-weight:700;line-height:1.3}.qzo button:disabled{opacity:1;cursor:default}.qzo button.qok{background:linear-gradient(#a6ec9a,#3f9a3a)!important;color:#08200a!important;border-color:#2a6a24}.qzo button.qno{background:linear-gradient(#f5a08e,#b0402f)!important;color:#2a0805!important;border-color:#7a2a1a}
+.lesson p{line-height:1.5;color:var(--ink)!important;opacity:.92}#acHud{display:none;position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:30;padding:7px 16px;border-radius:20px;background:rgba(12,18,32,.82);border:1px solid #7cc8ff;color:#dff0ff;font:800 14px system-ui,sans-serif;pointer-events:none;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -397,7 +400,7 @@ body.mob.land #wmLeg{width:160px;font-size:10.5px;padding:8px 10px}body.mob.land
 <script>
 // Modelos 3D CC0 (KayKit, Kay Lousberg): personagens animados, esqueletos e construções medievais
 const A={ok:false,clips:{},chars:{},world:null,weap:null,q:{clips:{}},fauna:{}};
-const BUILD='v75';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
+const BUILD='v76';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
 function showErr(e,extra){try{let d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#5a0f14;color:#fff;font:12px/1.4 monospace;padding:8px 10px;border-radius:8px;white-space:pre-wrap;max-height:40vh;overflow:auto';document.body.appendChild(d)}
  d.textContent='Erro: '+(e&&e.message||e)+'\n'+((e&&e.stack)||'').split('\n').slice(0,4).join('\n')+(extra?'\n'+extra:'')}catch(_){}}
 addEventListener('error',ev=>showErr(ev.error||ev.message));
@@ -468,7 +471,7 @@ const CORE_MULT=[0,.5,1,1.6,2.5];
 const STAGES=[0,25,35,50,70,95,130,180,250,350];
 const DENS={academia:.8,pastoria:1.1,ruinas:1.3,lago:1,montanhas:1.4,capital:.7,vila:1,cidade:.8,floresta:1.3,portoes:1.5,planicie:1.1,dungeon:2,tundra:1.5,fortaleza:.8,geada:1,deserto:1.4,oasis:1,estepe:1.1,pantano:1.6,lodo:1,ancestral:1.7,bruma:1,colinas:1.1,porto:1,mar:1.2};
 const ZNAME={academia:'Academia Real de Aurélia',pastoria:'Vila Pastoria',ruinas:'Ruínas de Velmor',lago:'Grande Lago Espelhado',montanhas:'Montanhas do Norte',capital:'Capital Real de Aurélia',vila:'Vila Brisaclara',cidade:'Cidade de Valdória',floresta:'Floresta Sombria',portoes:'Portões das Dungeons',planicie:'Planície',dungeon:'Dungeon',tundra:'Tundra de Gelvar',fortaleza:'Fortaleza do Norte',geada:'Vila Geada',deserto:'Deserto de Sahrun',oasis:'Oásis de Kaddar',estepe:'Estepe Dourada',pantano:'Pântano de Morvath',lodo:'Vila Lodo',ancestral:'Mata Ancestral',bruma:'Vila Bruma',colinas:'Colinas do Sul',porto:'Porto Ondina',mar:'Mar de Ondina'};
-const ZSUB={academia:'Duelos de ranking · treino com parceiros',pastoria:'Fazendas, pastos e gente simples',ruinas:'Mortos-vivos rondam as pedras antigas',lago:'Pescadores e águas calmas',montanhas:'Picos gelados · feras perigosas',capital:'Palácio do Rei · Distrito das Lojas',vila:'Onde tudo começa',cidade:'Posto Mercenário · Alquimista · Mercado',floresta:'Mana densa · feras e animais raros',portoes:'Só com carteira de mercenário',planicie:'',dungeon:'',tundra:'Neve eterna · lobos das neves e ursos glaciais',fortaleza:'Bastião dos Cavaleiros Imperiais',geada:'Caçadores e lenhadores do gelo',deserto:'Dunas sem fim · guerreiros das areias',oasis:'Mercadores nômades e água fresca',estepe:'Capim dourado e vento forte',pantano:'Névoa, lodo e afogados',lodo:'Gente desconfiada à beira do lodo',ancestral:'Árvores milenares · feras sombrias',bruma:'Lenhadores e caçadores da mata',colinas:'Campos abertos rumo ao mar',porto:'Barcos, peixe e marinheiros',mar:'Águas fundas e frias'};
+const ZSUB={academia:'Exame de admissão · aulas, provas e a Torre de Magia',pastoria:'Fazendas, pastos e gente simples',ruinas:'Mortos-vivos rondam as pedras antigas',lago:'Pescadores e águas calmas',montanhas:'Picos gelados · feras perigosas',capital:'Palácio do Rei · Distrito das Lojas',vila:'Onde tudo começa',cidade:'Posto Mercenário · Alquimista · Mercado',floresta:'Mana densa · feras e animais raros',portoes:'Só com carteira de mercenário',planicie:'',dungeon:'',tundra:'Neve eterna · lobos das neves e ursos glaciais',fortaleza:'Bastião dos Cavaleiros Imperiais',geada:'Caçadores e lenhadores do gelo',deserto:'Dunas sem fim · guerreiros das areias',oasis:'Mercadores nômades e água fresca',estepe:'Capim dourado e vento forte',pantano:'Névoa, lodo e afogados',lodo:'Gente desconfiada à beira do lodo',ancestral:'Árvores milenares · feras sombrias',bruma:'Lenhadores e caçadores da mata',colinas:'Campos abertos rumo ao mar',porto:'Barcos, peixe e marinheiros',mar:'Águas fundas e frias'};
 function parent(roles,ac,ar,mr){const a=Math.random()<ac?RI(ar[0],ar[1]):0;return{role:pick(roles),aura:a,mana:RI(mr[0],mr[1])}}
 const ORIGINS={
  plebeu:{w:54,n:'Plebeu',d:'Pais camponeses. Quase sempre comum, mas o destino às vezes surpreende.',gold:15,mesada:0,guild:null,base:.2,hidden:.035,
@@ -993,7 +996,7 @@ function hBase(x,z){let f=1;for(const q of ZONES){const dx=x-q.x,dz=z-q.z;if(Mat
 function height(x,z){if(x>1500)return 0;let hh=hBase(x,z);
  for(const L of LAKES){const dx=x-L.x,dz=z-L.z;if(Math.abs(dx)>L.r||Math.abs(dz)>L.r)continue;const ld=Math.hypot(dx,dz);if(ld<L.r){let k=clamp((L.r-ld)/(L.r*.39),0,1);k=k*k*(3-2*k);hh=hh*(1-k)+(L.y-4.5)*k}}return hh}
 LAKES.forEach(L=>{let m=1e9;for(let i=0;i<64;i++){const a=i/64*Math.PI*2,x=L.x+Math.cos(a)*L.r,z=L.z+Math.sin(a)*L.r;m=Math.min(m,L.n?hBase(x,z):hRaw(x,z))}L.y=m-.6});const LKY=LK.y;
-const ground=(x,z)=>inDung>=0?(REALM?realmH(x,z):0):height(x,z);
+const ground=(x,z)=>inDung>=0?(REALM?realmH(x,z):0):(HOUSE&&HOUSE.r.fl)?flG(HOUSE.r,x,z,P.pos.y):height(x,z);
 function waterLvl(x,z){if(inDung>=0)return null;for(const L of LAKES)if(Math.abs(x-L.x)<L.r&&Math.abs(z-L.z)<L.r&&Math.hypot(x-L.x,z-L.z)<L.r+.5)return L.y;return null}
 function segD(px,pz,ax,az,bx,bz){const vx=bx-ax,vz=bz-az,l=vx*vx+vz*vz||1;let t=((px-ax)*vx+(pz-az)*vz)/l;t=t<0?0:t>1?1:t;return Math.hypot(px-ax-vx*t,pz-az-vz*t)}
 function inZone(Z,x,z,pad){if(!Z)return false;for(const p of Z.pools)if(Math.abs(x-p.x)<p.r&&Math.hypot(x-p.x,z-p.z)<p.r-pad)return true;for(const q of Z.segs)if(Math.abs(x-q[0])<12&&Math.abs(z-q[1])<12&&segD(x,z,q[0],q[1],q[2],q[3])<q[4]-pad)return true;return false}
@@ -1060,7 +1063,7 @@ const _cs=new Set();
 function pushOut(o,r){colCells();_cs.clear();const x0=Math.floor((o.x-r-8)/CGS),x1=Math.floor((o.x+r+8)/CGS),z0=Math.floor((o.z-r-8)/CGS),z1=Math.floor((o.z+r+8)/CGS);for(let i=x0;i<=x1;i++)for(let j=z0;j<=z1;j++){const a=COLG.get(i*100003+j);if(a)for(const c of a)_cs.add(c)}
  for(const c of _cs){if(o.pl&&c.lake)continue;const dx=o.x-c.x,dz=o.z-c.z,d=Math.hypot(dx,dz),m=r+c.r;if(d<m&&d>1e-4){o.x=c.x+dx/d*m;o.z=c.z+dz/d*m}}
  for(const b of BOX){const cx=clamp(o.x,b.x1,b.x2),cz=clamp(o.z,b.z1,b.z2),dx=o.x-cx,dz=o.z-cz,d=Math.hypot(dx,dz);
-  if(d<r){if(d>1e-4){o.x=cx+dx/d*r;o.z=cz+dz/d*r}else{const e=[o.x-b.x1,b.x2-o.x,o.z-b.z1,b.z2-o.z],i=e.indexOf(Math.min(...e));if(i===0)o.x=b.x1-r;else if(i===1)o.x=b.x2+r;else if(i===2)o.z=b.z1-r;else o.z=b.z2+r}}}}
+  if(d<r){if(d>1e-4){o.x=cx+dx/d*r;o.z=cz+dz/d*r}else{const e=[o.x-b.x1,b.x2-o.x,o.z-b.z1,b.z2-o.z],i=e.indexOf(Math.min(...e));if(i===0)o.x=b.x1-r;else if(i===1)o.x=b.x2+r;else if(i===2)o.z=b.z1-r;else o.z=b.z2+r}}}if(o.pl&&HOUSE&&HOUSE.r.box)flPush(o,r,HOUSE.r)}
 const inBox=(x,z,p)=>BOX.some(b=>x>b.x1-p&&x<b.x2+p&&z>b.z1-p&&z<b.z2+p);
 /* ---------- lago com água animada ---------- */
 const waterU=THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{uT:{value:0},uSun:{value:SUNDIR.clone()},uSunI:{value:1},uL:{value:1}}]);
@@ -1971,7 +1974,7 @@ function clearDungeon(){if(DG){scene.remove(DG.g);const pi=portals.indexOf(DG.ex
 let HOUSE=null,ROOMN=0;const ROOMS={};
 function ikind(lab,fl){const s=(lab||'')+' '+fl;if(/Casa da família/.test(s))return'casa';if(/Estalagem|aberna/.test(s))return'taverna';if(/Posto/.test(s))return'posto';if(/Palácio|Rei/.test(s))return'palacio';if(/Salão|Diretora/.test(s))return'salao';if(/Biblioteca/.test(s))return'biblio';
  if(/Alquimista|poções/.test(s))return'alq';if(/Ferreiro|armas/.test(s))return'ferreiro';if(/Armadur/.test(s))return'armadura';if(/Arcana|cajados/.test(s))return'arcana';if(/Joalheria|joias/.test(s))return'joias';if(/Mercado/.test(s))return'mercado';return'loja'}
-function doorInt(x,z,rot,lab,fn,w,d){const nm=lab||fn[0].replace(/^Entrar (no|na|em) /,''),k=ikind(lab,fn[0]),big=k==='palacio'||k==='salao';
+function doorInt(x,z,rot,lab,fn,w,d){if(fn&&fn.ent)return{x,z,r:4.5,label:fn[0],fn:()=>fn.ent({x,z,rot})};const nm=lab||fn[0].replace(/^Entrar (no|na|em) /,''),k=ikind(lab,fn[0]),big=k==='palacio'||k==='salao';
  const sp={key:nm+'@'+Math.round(x)+','+Math.round(z),nm,fn,kind:k,x,z,rot,W:big?30:clamp(Math.round(w*1.5),15,24),D:big?28:clamp(Math.round(d*1.4),13,22)};
  return{x,z,r:4.5,label:'Entrar: '+nm,fn:()=>enterHouse(sp)}}
 const ITH={casa:[0x8a6240,0xe9dcc0,0xa8452c],taverna:[0x6e4a2c,0xcfb48a,0x7a2a1a],posto:[0x5e4630,0xc8b89a,0x8e2a2a],palacio:[0xd8d0c0,0xe8e0d0,0xa8202a],salao:[0xc8c0b0,0xdcd8cc,0x2f4d8a],biblio:[0x6a4a30,0xd8c8a8,0x3a2a6a],
@@ -2103,8 +2106,8 @@ function buildRoom(sp){const n=ROOMN++,ox=2100+(n%6)*70,oz=-760+Math.floor(n/6)*
  addBox(ox-W/2-1.2,oz-D/2-1.2,ox+W/2+1.2,oz-D/2);addBox(ox-W/2-1.2,oz+D/2,ox+W/2+1.2,oz+D/2+1.2);addBox(ox-W/2-1.2,oz-D/2-1.2,ox-W/2,oz+D/2+1.2);addBox(ox+W/2,oz-D/2-1.2,ox+W/2+1.2,oz+D/2+1.2);
  return{g,ox,oz,W,D,H}}
 function enterHouse(sp){if(HOUSE||inDung>=0||DUEL)return;closePanel();cancelCharge();if(P.med)stopMed();paused=true;
- fadeMsg(sp.nm,()=>{const r=ROOMS[sp.key]||(ROOMS[sp.key]=buildRoom(sp));HOUSE={sp,r};setEnv('in');P.pos.set(r.ox,0,r.oz+r.D/2-3.2);P.vy=0;P.air=false;camYaw=0;P.face=Math.PI;
-  const e=$('#ztitle');e.innerHTML=`${esc(sp.nm)}<small>Fale no balcão · saia pela porta</small>`;e.style.opacity=1;clearTimeout(zt);zt=setTimeout(()=>e.style.opacity=0,2200);paused=false})}
+ fadeMsg(sp.nm,()=>{const r=ROOMS[sp.key]||(ROOMS[sp.key]=sp.build?sp.build(sp):buildRoom(sp));HOUSE={sp,r};setEnv('in');if(r.env)r.env();const s0=r.spawn||[r.ox,0,r.oz+r.D/2-3.2];P.pos.set(s0[0],s0[1],s0[2]);P.vy=0;P.air=false;camYaw=0;P.face=Math.PI;
+  const e=$('#ztitle');e.innerHTML=`${esc(sp.nm)}<small>${esc(sp.sub||'Fale no balcão · saia pela porta')}</small>`;e.style.opacity=1;clearTimeout(zt);zt=setTimeout(()=>e.style.opacity=0,2200);paused=false})}
 function leaveHouse(){if(!HOUSE)return;paused=true;const sp=HOUSE.sp;fadeMsg('Saindo...',()=>{HOUSE=null;setEnv('out');const x=sp.x+Math.sin(sp.rot)*1.5,z=sp.z+Math.cos(sp.rot)*1.5;P.pos.set(x,height(x,z),z);P.vy=0;P.face=sp.rot;camYaw=sp.rot+Math.PI;save();paused=false})}
 /* ================= DUNGEON GERADA: salas, corredores, chave, armadilhas ================= */
 const DC=36;
@@ -2436,8 +2439,8 @@ function leaveDungeon(){paused=true;const i=inDung;fadeMsg(REALM?'Voltando ao re
 /* ================= PAINÉIS ================= */
 const pnl=$('#panel'),pc=$('#pcard');let onAct={};
 function openPanel(title,html,acts){sfx('open');pc.className='card';paused=true;unlock();cancelCharge();if(P.med)stopMed();pc.innerHTML=`<button class="ghost x" data-act="close">Fechar</button><h2>${emo(esc(title))}</h2>${emo(html)}`;onAct=acts||{};pnl.style.display='grid';const b=pc.querySelector('button:not(.x):not(:disabled)');(b||pc.querySelector('.x')).focus()}
-function closePanel(){pnl.style.display='none';paused=false;TR=null;CRF=null;save()}
-pnl.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b){const a=b.dataset.act;if(a==='close')return closePanel();onAct[a]&&onAct[a](b.dataset.v)}else if(e.target===pnl)closePanel()});
+function closePanel(){if(QZ)qzAbort();pnl.style.display='none';paused=false;TR=null;CRF=null;save()}
+pnl.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b){const a=b.dataset.act;if(a==='close')return closePanel();onAct[a]&&onAct[a](b.dataset.v)}else if(e.target===pnl&&!QZ)closePanel()});
 /* ================= CONFIGURAÇÕES + SOM ================= */
 function cfgApply(){const c=CFG;try{localStorage.setItem('ra_cfg',JSON.stringify(c))}catch(e){}
  renderer.setPixelRatio(PR*c.res/100);renderer.setSize(innerWidth,innerHeight);if(composer){composer.setPixelRatio(PR*c.res/100);composer.setSize(innerWidth,innerHeight)}
@@ -2608,9 +2611,9 @@ function unequip(sl){const old=GI(S.gear[sl]);if(old&&old.hp){S.hpMax-=old.hp;S.
 const CAPM=1.5,VSHOP=['w1','s1','a1','j1','e1','e4'];
 function gearRows(ids,mult){return ids.map(id=>{const g=GI(id),pr=Math.round(g.p*mult),own=S.owned.includes(id),eq=isEq(id);let why='';
   if(!canUse(g))why=g.for==='mana'?'Exige afinidade com mana':g.for==='core'?'Exige núcleo de aura':'Só para quem luta sem magia';
-  else if(!own&&g.r&&(!licensed()||S.rank<g.r))why=`Exige carteira rank ${RANKS[g.r]}`;else if(!own&&S.gold<pr)why='Moedas insuficientes';
+  else if(!own&&S.gold<pr)why='Moedas insuficientes';
   return`<div class="row"><div class="t"><b>${rkBadge(itemRank(g))}${g.cap?'<span style="color:#ffcf3f">★ </span>':''}${g.n}</b><small>${SLOTN[g.slot]} · ${g.d}${why?' · '+why:''}</small></div><span class="price">${own?(eq?'equipado':'na bolsa'):$m(pr)}</span>${eq?`<button class="ghost" data-act="un" data-v="${id}">Tirar</button>`:own?`<button data-act="eq" data-v="${id}" ${canUse(g)?'':'disabled'}>Equipar</button>`:`<button data-act="buy" data-v="${id}" ${why?'disabled':''}>Comprar</button>`}</div>`}).join('')}
-function gearBuy(id,mult){const g=GI(id),pr=g&&Math.round(g.p*mult);if(!g||S.owned.includes(id)||S.gold<pr||!canUse(g)||(g.r&&(!licensed()||S.rank<g.r)))return false;S.gold-=pr;S.owned.push(id);equip(id);msg(`Você comprou ${g.n} e já equipou.`);emit(SP,P.pos.x,P.pos.y+1.5,P.pos.z,40,0xffd04a,3,1,2);return true}
+function gearBuy(id,mult){const g=GI(id),pr=g&&Math.round(g.p*mult);if(!g||S.owned.includes(id)||S.gold<pr||!canUse(g))return false;S.gold-=pr;S.owned.push(id);equip(id);msg(`Você comprou ${g.n} e já equipou.`);emit(SP,P.pos.x,P.pos.y+1.5,P.pos.z,40,0xffd04a,3,1,2);return true}
 function shopPanel(k){const sh=SHOPS[k];
  openPanel(sh.n,`<p>${sh.t}</p>${k==='ferreiro'?'<div class="btns"><button data-act="forge">⚒ Estudar forja e usar a bigorna</button></div>':''}<div class="grid2"><div class="kv"><span>Bolsa</span><b>${$m(S.gold)}</b></div><div class="kv"><span>Carteira</span><b>${licensed()?'rank '+RANKS[S.rank]:'sem licença'}</b></div></div>
  <p class="dim">Na Capital tudo é <b>versão Real</b>: custa 50% a mais, mas os efeitos são <b>40% mais fortes</b>. Os itens com ★ são raros e só existem aqui.</p>${k==='joias'?'<p class="dim">Dá para usar ao mesmo tempo: <b>2 anéis</b> (de tipos diferentes), <b>1 amuleto</b> e <b>botas</b>. Dois anéis do mesmo tipo não somam: o novo troca o antigo.</p>':''}${rkBar()}${gearRows(rkFilt(sh.items.map(royalId)),1)||'<p class="dim">Nenhum item deste rank aqui.</p>'}`,
@@ -2622,7 +2625,7 @@ function kingPanel(){const r=licensed()?S.rank:-1,hero=klass(S)==='Herói da Pro
  ${can?`<div class="row"><div class="t"><b>Receber o título de Cavaleiro do Reino</b><small>Uma bolsa de ouro da coroa e seu nome nos registros do reino.</small></div><span class="price">+<span class="mo"><i class="co o"></i>1<i class="co p"></i>5</span></span><button data-act="k">Ajoelhar</button></div>`:''}
  ${S.royal?'<p><b style="color:#ffcf3f">Título: Cavaleiro do Reino</b></p>':''}<p><small>As lojas da Capital ficam na avenida principal, entre o portão e o palácio.</small></p>`,
  {k(){if(!can)return;S.royal=true;S.gold+=1500;sfx('lvl');msg('Você agora é Cavaleiro do Reino! +1 moeda de ouro e 5 de prata.');emit(BP,P.pos.x,P.pos.y+1,P.pos.z,80,0xffd04a,6,1.4,3);kingPanel()}})}
-function sleepPanel(home,cost=5){openPanel(home?'Casa da família':cost>5?'Grande Estalagem':'Estalagem',`<p>Dormir recupera vida, mana, aura e fadiga, e avança um dia. ${ORIGINS[S.origin].mesada?`Sua família envia <b>${$mt(ORIGINS[S.origin].mesada)}</b> de mesada por dia.`:''}</p>
+function sleepPanel(home,cost=5){openPanel(cost===0?'Dormitório da Academia':home?'Casa da família':cost>5?'Grande Estalagem':'Estalagem',`<p>Dormir recupera vida, mana, aura e fadiga, e avança um dia. ${ORIGINS[S.origin].mesada?`Sua família envia <b>${$mt(ORIGINS[S.origin].mesada)}</b> de mesada por dia.`:''}</p>
  <div class="row"><div class="t"><b>Dormir até amanhã</b><small>Dia ${S.day} → ${S.day+1}. A tolerância às poções diminui um pouco.</small></div><span class="price">${home?'grátis':$m(cost)}</span><button data-act="s" ${!home&&S.gold<cost?'disabled':''}>Dormir</button></div>${!home&&cost>5?'<p class="dim">Na Capital tudo é mais caro.</p>':''}`,
  {s(){if(!home){if(S.gold<cost)return;S.gold-=cost}closePanel();paused=true;fadeMsg(`Dia ${S.day+1}`,()=>{doSleep(home);paused=false})}})}
 function doSleep(home,dead){S.day++;S.hr=7;growUp();S.fatigue=0;S.hp=dead?Math.round(S.hpMax*.5):S.hpMax;S.mana=S.manaMax;S.aura=S.auraMax;S.tolM=Math.min(1,S.tolM+.05);S.tolA=Math.min(1,S.tolA+.05);
@@ -2837,7 +2840,7 @@ function setWP(w){WP=w;try{localStorage.setItem('ram_wp',JSON.stringify(w))}catc
  $('#mini').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!started||paused)return;openWMap()})}
 const MMC={tundra:'#dfe7ef',fortaleza:'#cfd6de',geada:'#dfe7ef',deserto:'#d9bb7a',oasis:'#c9b070',estepe:'#a8a058',pantano:'#465a2c',lodo:'#4e6232',ancestral:'#2c5422',bruma:'#3c6a2c',montanhas:'#8d917c',colinas:'#6aa840',porto:'#6aa840',mar:'#6aa840'};
 function drawMini(){const c=mini,W=132,cx=W/2,sc=.55*MZ;c.setTransform(2,0,0,2,0,0);c.save();c.clearRect(0,0,W,W);c.beginPath();c.arc(cx,cx,cx,0,7);c.clip();
- if(HOUSE){const r=HOUSE.r,s2=sc*4;c.fillStyle='#140c08';c.fillRect(0,0,W,W);c.translate(cx,cx);c.rotate(camYaw);c.fillStyle='#6a4a30';c.fillRect((r.ox-r.W/2-P.pos.x)*s2,(r.oz-r.D/2-P.pos.z)*s2,r.W*s2,r.D*s2);c.fillStyle='#ffd27a';c.fillRect((r.ox-1.3-P.pos.x)*s2,(r.oz+r.D/2-.6-P.pos.z)*s2,2.6*s2,1.2*s2);c.restore();arrow();return}
+ if(HOUSE){const r=HOUSE.r,s2=sc*4;c.fillStyle='#140c08';c.fillRect(0,0,W,W);c.translate(cx,cx);c.rotate(camYaw);if(r.mm)r.mm(c,s2);else{c.fillStyle='#6a4a30';c.fillRect((r.ox-r.W/2-P.pos.x)*s2,(r.oz-r.D/2-P.pos.z)*s2,r.W*s2,r.D*s2);c.fillStyle='#ffd27a';c.fillRect((r.ox-1.3-P.pos.x)*s2,(r.oz+r.D/2-.6-P.pos.z)*s2,2.6*s2,1.2*s2)}c.restore();arrow();return}
  if(inDung>=0){c.fillStyle='#120c16';c.fillRect(0,0,W,W);c.translate(cx,cx);c.rotate(camYaw);const tx=x=>(x-P.pos.x)*sc*1.6,tz=z=>(z-P.pos.z)*sc*1.6;if(DG)for(const q of DG.rects){const r=q.room,v=r?r.vis:q.cor.vis;if(!v)continue;c.fillStyle=r?({boss:'#6a2a2a',key:'#6a5a2a',treasure:'#5a4a2a',shrine:'#2a4a6a',trap:'#4a2a3a',start:'#2a4a3a'}[r.t]||'#3a3440'):'#2e2934';c.fillRect(tx(q.x1),tz(q.z1),(q.x2-q.x1)*sc*1.6,(q.z2-q.z1)*sc*1.6)}
   if(DG){c.save();c.textAlign='center';c.textBaseline='middle';c.font='10px sans-serif';for(const r of DG.rooms){if(!r.vis)continue;const ic={key:DG.key?'':'key',treasure:'coins',shrine:'drop',boss:'skull'}[r.t];if(!ic)continue;const X=tx(r.cx),Z=tz(r.cz);c.save();c.translate(X,Z);c.rotate(-camYaw);icDraw(c,ic,0,0,12,'#ffe6b0');c.restore()}c.restore()}
   if(DG&&DG.gate&&!DG.gate.open){c.fillStyle='#ffd04a';c.fillRect(tx(DG.gate.bx.x1)-1,tz(DG.gate.bx.z1)-1,(DG.gate.bx.x2-DG.gate.bx.x1)*sc*1.6+2,(DG.gate.bx.z2-DG.gate.bx.z1)*sc*1.6+2)}
@@ -2956,11 +2959,11 @@ function update(dt){clock+=dt;if(S){S.hr=((S.hr??8)+dt/60)%24;ENVT-=dt;if(ENVT<=
   if(Math.random()<.7){const a=R(0,6.3);emit(SP,P.pos.x+Math.cos(a)*s*.5,P.pos.y+.2,P.pos.z+Math.sin(a)*s*.5,1,0xff4a2a,.4,.5,1.2)}}
  else{chFeet.visible=chSky.visible=chGround.visible=false}
  if(pb.orb)pb.orb.material.color.setHex(manaCh?0xffd0a0:0xff5a3a);
- if(pctl)animateM(dt,charging);else animate(dt,sp,charging);for(const c of NPCS){const dd=Math.abs(c.root.position.x-P.pos.x)+Math.abs(c.root.position.z-P.pos.z);if(dd<130){c.mixer.update(dt);if(dd<14)headLook(c,c.root,dt)}}updWalkers(dt,P.pos);updAnimals(dt);updCraft(dt);updSpar(dt);duelTick();
+ if(pctl)animateM(dt,charging);else animate(dt,sp,charging);for(const c of NPCS){const dd=Math.abs(c.root.position.x-P.pos.x)+Math.abs(c.root.position.z-P.pos.z);if(dd<130&&(c.acY==null||(c.root.visible&&dd<45))){c.mixer.update(dt);if(dd<14)headLook(c,c.root,dt)}}updWalkers(dt,P.pos);updAnimals(dt);updCraft(dt);updSpar(dt);duelTick();acTick(dt);
  for(const m of MOBS)if(m.dung===(inDung>=0)||m.dead)updMob(m,dt);if(MTR)mtUpd(dt);MOBS=MOBS.filter(m=>!m.gone);
  updProj(dt);if(inDung>=0)dgTick(dt);spawnT-=dt;if(spawnT<=0&&inDung<0&&!HOUSE){spawnT=3;spawner();qTick()}
  if(zn!==zoneNow){zoneNow=zn;if(zn==='capital'&&!S.capSeen){S.capSeen=true;hudT=0}if(zn!=='planicie'&&zn!=='dungeon')zoneTitle(zn)}
- curInt=null;let bd=1e9;if(DUEL){curInt={label:'Desistir do duelo',fn:()=>duelEnd(false)};bd=-1}else for(const it of INT){if(!!it.dung!==(inDung>=0))continue;const d=Math.hypot(it.x-P.pos.x,it.z-P.pos.z);if(d<it.r&&d<bd){bd=d;curInt=it}}
+ curInt=null;let bd=1e9;if(DUEL){curInt={label:'Desistir do duelo',fn:()=>duelEnd(false)};bd=-1}else for(const it of INT){if(!!it.dung!==(inDung>=0))continue;if(it.y!=null&&Math.abs(P.pos.y-it.y)>2.4)continue;const d=Math.hypot(it.x-P.pos.x,it.z-P.pos.z);if(d<it.r&&d<bd){bd=d;curInt=it}}
  const pr=$('#prompt');if(curInt){pr.style.display='block';pr.innerHTML=(coarse?'':'<kbd>E</kbd>')+esc(curInt.label)}else pr.style.display='none';
  saveT+=dt;if(saveT>20){saveT=0;save()}}
 function animate(dt,sp,charging){const b=pb;P.walk+=dt*sp*1.35;const run=sp>0?1:0,sw=Math.sin(P.walk)*(sp>8?.95:.7)*run;
@@ -3104,7 +3107,7 @@ let camTY=null,camLift=0;function updCam(dt){const t=P.pos.clone();t.y+=1.25+1.8
  const cp=Math.cos(camPitch);const c=new THREE.Vector3(t.x+Math.sin(camYaw)*cp*camDist,t.y+Math.sin(camPitch)*camDist,t.z+Math.cos(camYaw)*cp*camDist);
  {const hd=camHitD(t,c);camDistNow+=(hd-camDistNow)*(hd<camDistNow?1-Math.pow(.0001,dt):1-Math.pow(.25,dt));const k=camDistNow/camDist;c.x=t.x+(c.x-t.x)*k;c.y=t.y+(c.y-t.y)*k;c.z=t.z+(c.z-t.z)*k}
  if(!HOUSE&&inDung<0){let lift=0;for(let i=1;i<=10;i++){const f=i/10,x=t.x+(c.x-t.x)*f,z=t.z+(c.z-t.z)*f,need=ground(x,z)+1.1-(t.y+(c.y-t.y)*f);if(need>0)lift=Math.max(lift,need/f)}lift=Math.min(lift,10);camLift+=(lift-camLift)*(1-Math.exp(-dt*(lift>camLift?12:2.5)));c.y+=camLift}
- const gy=ground(c.x,c.z)+1.5;if(c.y<gy)c.y=gy;{const wl=waterLvl(c.x,c.z);if(wl!==null&&c.y<wl+.8)c.y=wl+.8}if(inDung>=0&&!REALM&&DG&&DG.ceil)c.y=Math.min(c.y,DG.ceil-1.5);if(HOUSE){const r=HOUSE.r;c.x=clamp(c.x,r.ox-r.W/2+.5,r.ox+r.W/2-.5);c.z=clamp(c.z,r.oz-r.D/2+.5,r.oz+r.D/2-.5);c.y=Math.min(c.y,r.H-.3)}
+ const gy=ground(c.x,c.z)+1.5;if(c.y<gy)c.y=gy;{const wl=waterLvl(c.x,c.z);if(wl!==null&&c.y<wl+.8)c.y=wl+.8}if(inDung>=0&&!REALM&&DG&&DG.ceil)c.y=Math.min(c.y,DG.ceil-1.5);if(HOUSE){const r=HOUSE.r;c.x=clamp(c.x,r.ox-r.W/2+.5,r.ox+r.W/2-.5);c.z=clamp(c.z,r.oz-r.D/2+.5,r.oz+r.D/2-.5);c.y=Math.min(c.y,r.H-.3);if(r.camF)r.camF(c,t)}
  camera.position.lerp(c,1-Math.pow(.00002,dt));if(shake>0){camera.position.x+=R(-1,1)*shake*.35*CFG.shake/100;camera.position.y+=R(-1,1)*shake*.35*CFG.shake/100;shake=Math.max(0,shake-dt*1.6)}camera.lookAt(t);
  sun.position.copy(P.pos).addScaledVector(SUNDIR,120);sun.target.position.copy(P.pos);sky.position.copy(camera.position)}
 /* ================= MUNDO VIVO: vila, pastos, academia, duelos ================= */
@@ -3367,7 +3370,7 @@ const DUELS={
   {n:'Elara',t:'instrutora-chefe · Mestre',r:8,key:'knight',show:['2H_Sword'],hp:340,dmg:21,spd:6.4,blk:.5,aura:.9,ac:0x9fe0ff,gold:75},
   {n:'Diretor Kaius',t:'Mestre da Espada · Grão-Mestre',r:10,key:'knight',show:['1H_Sword','Knight_Helmet'],hp:460,dmg:25,spd:6.8,blk:.55,aura:1,ac:0xfff3c0,gold:140}]};
 let DUEL=null;const inArena=(x,z,pad)=>!!DUEL&&Math.hypot(x-DUEL.center.x,z-DUEL.center.z)<DUEL.center.r+pad;
-function duelPanel(kind,center){if(kind==='academia'&&ageOf()<12)return openPanel('Academia Real',`<p>“A Arena e o sparring da Academia são para cadetes a partir de <b>12 anos</b>. Você tem ${Math.floor(ageOf())}. Treine na vila com o Mestre Bram e volte depois!”</p>`);const L=DUELS[kind],prog=kind==='vila'?(S.duelV||0):(S.duelA||0);
+function duelPanel(kind,center){if(kind==='academia'&&!acAluno()&&ageOf()>=12)return acNotAluno();if(kind==='academia'&&ageOf()<12)return openPanel('Academia Real',`<p>“A Arena e o sparring da Academia são para cadetes a partir de <b>12 anos</b>. Você tem ${Math.floor(ageOf())}. Treine na vila com o Mestre Bram e volte depois!”</p>`);const L=DUELS[kind],prog=kind==='vila'?(S.duelV||0):(S.duelA||0);
  const intro=kind==='vila'?'<p>“Espada sem treino é só ferro.” O Mestre Bram organiza duelos de treino. Ninguém morre aqui: quem cai, se rende.</p>':'<p>Batalhas de ranking da Academia. Vença o próximo da lista para subir. Perder também ensina, mas rende menos.</p>';
  openPanel(kind==='vila'?'Duelos de treino · Mestre Bram':'Arena da Academia · Ranking',intro+`<p>Seu estágio: <b>${esc(auraStage()||manaStage()||'sem aura nem mana treinadas')}</b>${kind==='academia'?` · Ranking: <b>${prog>=L.length?'1º lugar':'#'+(L.length-prog+1)}</b>`:''} · Fadiga ${S.fatigue}/100</p>
  <div class="list">${L.map((d,i)=>`<div class="row"><span><b>${esc(d.n)}</b> <span class="rk">${RANKS[d.r]}</span><small>${esc(d.t)}${d.aura>=.4?' · usa aura':''}${i<prog?' · vencido ✓':''}</small></span><button data-act="duel" data-v="${i}" ${i>prog||S.fatigue+12>100?'disabled':''}>${i<prog?'Revanche':i===prog?'Desafiar':'Trancado'}</button></div>`).join('')}</div>
@@ -3377,7 +3380,7 @@ function startDuel(d,center,kind,idx){closePanel();paused=true;S.fatigue+=12;fad
   const m=spawn('duel',center.x,center.z-center.r*.5);m.ring=center;m.aggro=true;m.cd=1.2;m.bar.visible=true;DUEL={m,center,d,kind,idx};
   if(d.aura>0)magicCircle(new THREE.Vector3(m.x,y+.1,m.z),3+d.aura*3,TEX.gold,1.4,false);paused=false;msg(`Duelo! ${d.n}, ${d.t}. Ataque com o clique, role com C (no celular, botão ROLAR), bloqueie segurando o clique direito (espadachim).`)})}
 function duelMob(def){const d=def.duel,c=makeChar(d.key,d.show,1.6);loopTo(c,'Idle_Combat',0);return c}
-function duelEnd(win){const D=DUEL;if(!D)return;DUEL=null;const m=D.m,d=D.d;m.duelDone=true;m.dead=true;m.dt=0;m.bar.visible=false;oneShot(m.ctl,win?'Sit_Floor_Down':'Cheer',{ts:1,hold:99,fade:.15});
+function duelEnd(win){const D=DUEL;if(!D)return;DUEL=null;if(D.kind==='exame')setTimeout(()=>acDuelRes(win),2700);const m=D.m,d=D.d;m.duelDone=true;m.dead=true;m.dt=0;m.bar.visible=false;oneShot(m.ctl,win?'Sit_Floor_Down':'Cheer',{ts:1,hold:99,fade:.15});
  let ag=0,mg=0;const k=(win?1:.45)*(1+d.r*.22);if(S.core){const ce=auraCeil();ag=.9*k*CORE_MULT[S.core]*20/(S.auraMax+10);if(S.auraMax+ag>ce)ag=Math.max(0,ce-S.auraMax);S.auraMax+=ag;S.conc+=(win?.008:.003)*(1+d.r*.1)}
  if(hasMana()){mg=.5*k*(1+S.talent/80);S.manaMax+=mg}const hp=(win?.5:.2)*(1+d.r*.15);S.hpMax+=hp;let gold=0,up='';
  if(win){gold=d.gold;S.gold+=gold;if(D.kind==='vila'&&D.idx===(S.duelV||0))S.duelV=(S.duelV||0)+1,up='Você venceu o próximo da lista!';if(D.kind==='academia'&&D.idx===(S.duelA||0)){S.duelA=(S.duelA||0)+1;up=`Você subiu no ranking da Academia! Agora: ${S.duelA>=DUELS.academia.length?'1º lugar':'#'+(DUELS.academia.length-S.duelA+1)}.`}}
@@ -3400,12 +3403,695 @@ function duelAI(m,dt){const d=m.def.duel;if(m.duelDone){m.dt+=dt;tickCtl(m.ctl,d
  m.flashT-=dt;m.mesh.visible=m.flashT>0?Math.floor(m.flashT*40)%2===0:true;
  m.bar.position.set(m.x,m.y+4.6,m.z);m.bar.quaternion.copy(camera.quaternion);m.fg.scale.x=Math.max(0,m.hp/m.max)}
 function duelTick(){if(!DUEL)return;const c=DUEL.center,ox=P.pos.x-c.x,oz=P.pos.z-c.z,od=Math.hypot(ox,oz);if(od>c.r-1){P.pos.x=c.x+ox/od*(c.r-1);P.pos.z=c.z+oz/od*(c.r-1)}}
+/* ===== v76: ACADEMIA REAL — matérias, aulas e provas ===== */
+const AC_GUIA=`<p><b>Guia do Candidato · Academia Real de Aurélia</b></p>
+<p><b>Aura e mana.</b> A <b>aura</b> nasce no sangue e fica guardada no <b>núcleo</b>, logo atrás do coração. Ninguém cria um núcleo: ou se nasce com ele, ou não. Há quatro tipos de núcleo: <b>Fraco, Comum, Raro e Lendário</b>. A aura sobe por quatro níveis, <b>Aprendiz, Expert, Mestre e Grão-Mestre</b>, e cada nível tem quatro estágios. A <b>meditação concentra</b> a aura; o treino e os duelos aumentam a capacidade.</p>
+<p>A <b>mana</b> vem de fora: do ar, da água corrente e dos cristais. É mais densa nas <b>florestas e na beira dos lagos</b>. Só quem tem talento a absorve. Os magos contam <b>nove Círculos</b>. Toda magia é <b>uma runa de elemento mais uma forma</b>. As runas: <b>Ignis</b> (fogo), <b>Glacies</b> (gelo), <b>Fulgur</b> (raio), <b>Terra</b>, <b>Ventus</b> (vento) e <b>Lux</b> (luz). Nos registros do reino, a mana é azul e a aura é dourada. Quem nasce com as duas é o <b>Herói da Profecia</b>.</p>
+<p><b>O reino.</b> Aurélia é governada pelo <b>Rei Aldric III</b>. O nome do reino homenageia <b>Aurel de Velmor</b>, o primeiro a despertar a aura, na <b>Noite Rubra</b>, quando a antiga cidade de <b>Velmor</b> caiu. A Academia é dirigida pela <b>Diretora Seraphine</b>.</p>
+<p><b>Mercenários e dungeons.</b> Todo mercenário começa no rank <b>F</b>; o mais alto é o <b>SSS</b>. A <b>Cripta dos Lacaios</b> é a dungeon de rank F. Depois de derrotar o chefe de uma dungeon, às vezes se abre uma <b>fenda para outro mundo</b>.</p>
+<p><b>Regras.</b> Poções de poder criam <b>tolerância</b>: cada uma seguida rende menos. Nos duelos da Academia <b>ninguém morre: quem cai se rende</b>.</p>
+<p><b>A prova.</b> Três fases, nesta ordem: <b>1)</b> prova escrita no Salão de Provas (1º andar): 12 perguntas, 20 segundos cada, precisa acertar <b>9</b>; <b>2)</b> prova física na pista do pátio, contra o relógio; <b>3)</b> prova prática: duelo contra o Examinador Corvus na Arena. Reprovou em qualquer fase? Nova inscrição só depois de <b>5 dias</b>.</p>`;
+const AC_ENTRADA=[
+ ['De onde vem a mana?','Do ar, da água corrente e dos cristais','Do sangue da família','Do núcleo atrás do coração','Da comida'],
+ ['Onde nasce a aura?','No sangue, guardada no núcleo','No ar das florestas','Nos cristais de mana','Nas runas'],
+ ['Quantos Círculos de magia existem?','Nove','Quatro','Seis','Doze'],
+ ['Quais são os níveis da aura, em ordem?','Aprendiz, Expert, Mestre, Grão-Mestre','Iniciante, Mestre, Expert, Lenda','Expert, Aprendiz, Grão-Mestre, Mestre','Aprendiz, Cavaleiro, Mestre, Rei'],
+ ['Quantos estágios tem cada nível de aura?','Quatro','Dois','Três','Nove'],
+ ['Como se chama quem nasce com aura e mana?','Herói da Profecia','Arquimago','Grão-Mestre','Cavaleiro do Reino'],
+ ['Quem governa Aurélia hoje?','O Rei Aldric III','A Rainha Elyra','A Diretora Seraphine','O Conselho das Casas'],
+ ['O nome do reino homenageia quem?','Aurel de Velmor','Lysandra','O Rei Aldric I','Um dragão antigo'],
+ ['Qual cidade antiga caiu na Noite Rubra?','Velmor','Valdória','Ondina','Kaddar'],
+ ['Qual é o rank mais alto da carteira de mercenário?','SSS','S','A+','SS'],
+ ['Em qual rank todo mercenário começa?','F','E','D','C-'],
+ ['Qual runa representa o fogo?','Ignis','Glacies','Fulgur','Lux'],
+ ['Qual runa representa o gelo?','Glacies','Ventus','Terra','Ignis'],
+ ['Qual runa representa a luz?','Lux','Fulgur','Ignis','Terra'],
+ ['Ventus é a runa de qual elemento?','Vento','Raio','Terra','Água'],
+ ['Fulgur é a runa de qual elemento?','Raio','Fogo','Luz','Vento'],
+ ['Do que é formada uma magia?','De uma runa de elemento e uma forma','De duas runas de elemento','De um núcleo e uma lâmina','De um cristal e uma palavra'],
+ ['O que a meditação faz com a aura?','Concentra a aura','Apaga a aura','Transforma a aura em mana','Nada'],
+ ['Onde a mana do ar é mais densa?','Nas florestas e na beira dos lagos','Nos desertos','Dentro das cidades','Nas minas de ferro'],
+ ['O que acontece com quem bebe muitas poções de poder seguidas?','Cada uma rende menos (tolerância)','Cada uma rende mais','Perde a aura','Ganha um Círculo'],
+ ['Qual é a regra dos duelos da Academia?','Ninguém morre: quem cai se rende','Vale tudo','Só magos podem duelar','Duelos são proibidos'],
+ ['Qual é a dungeon de rank F?','Cripta dos Lacaios','Fenda Carmesim','Ruínas Afundadas','Vale Esmeralda'],
+ ['Quais são os quatro tipos de núcleo de aura?','Fraco, Comum, Raro e Lendário','Bronze, Prata, Ouro e Platina','Pequeno, Médio, Grande e Titã','Branco, Azul, Vermelho e Negro'],
+ ['Quem dirige a Academia Real?','A Diretora Seraphine','O Instrutor Varo','O Rei Aldric III','A Arquimaga Nyssa'],
+ ['O que pode surgir depois de derrotar o chefe de uma dungeon?','Uma fenda para outro mundo','Um dragão','Um rank novo','Uma vila'],
+ ['Nos registros do reino, qual a cor da mana?','Azul','Verde','Vermelha','Dourada'],
+ ['O que aumenta a capacidade da aura?','Treino e duelos','Só dormir','Ler livros','Comprar armas']
+];
+const AC_MAT={
+ aura:{n:'Teoria da Aura',prof:'Prof. Aldren Voss',sala:'1º andar · ala oeste',look:['knight',['1H_Sword']],cor:'#ffcf3f',
+  bd:['Núcleo: Fraco · Comum · Raro · Lendário','Aprendiz → Expert → Mestre → Grão-Mestre','Capacidade (treino) × Concentração (meditação)'],
+  aulas:[
+  ['O que é a aura',`<p>A aura é a força vital do corpo transformada em energia de combate. Diferente da mana, ela não vem de fora: nasce no sangue e fica guardada num órgão invisível chamado <b>núcleo</b>, logo atrás do coração.</p>
+<p>Ninguém cria um núcleo. Ou você nasce com ele, ou não. Por isso dizemos que a aura se herda: filhos de pais com aura têm muito mais chance de nascer com um núcleo. Mas existe o talento oculto, e às vezes o filho de camponeses nasce com um núcleo mais forte que o de qualquer nobre.</p>
+<p>Os núcleos são de quatro tipos: <b>Fraco, Comum, Raro e Lendário</b>. O tipo não muda com treino; ele define quanto cada treino rende. Um núcleo Comum rende o normal, um Raro rende 60% a mais e um Lendário rende <b>cinco vezes mais que um Fraco</b>.</p>
+<p>A aura tem duas medidas: <b>capacidade</b> (quanta aura cabe no núcleo) e <b>concentração</b> (o quão densa ela é). <b>Treino e duelos aumentam a capacidade; a meditação aumenta a concentração.</b></p>`],
+  ['Níveis e estágios',`<p>A aura tem quatro níveis: <b>Aprendiz, Expert, Mestre e Grão-Mestre</b>. Cada nível tem quatro estágios: Iniciante, Intermediário, Avançado e Pico. São <b>dezesseis degraus</b> no total.</p>
+<p><b>Aprendiz:</b> a aura cobre o corpo como uma faísca dourada e reforça músculos e ossos.<br><b>Expert:</b> a aura passa para a arma. É a famosa <b>lâmina de aura</b>, que corta o que o aço comum não corta.<br><b>Mestre:</b> a aura sai do corpo, e o Mestre lança golpes à distância.<br><b>Grão-Mestre:</b> a aura vira um <b>domínio</b>, um campo ao redor do usuário onde ele sente cada movimento. Poucos chegaram lá; a Diretora Seraphine é uma deles.</p>
+<p>Cada estágio tem um teto. Quando a capacidade encosta nele, treinar rende pouco: é preciso concentrar a aura para romper para o próximo estágio.</p>`],
+  ['A origem da aura',`<p>Há mais de mil e duzentos anos, a grande cidade de Velmor vivia em paz. Numa noite, uma fenda se abriu sob a cidade e criaturas de outro mundo saíram dela. Os cronistas chamam essa noite de <b>Noite Rubra</b>.</p>
+<p>Entre os sobreviventes havia um <b>ferreiro chamado Aurel</b>. Ferido por uma das criaturas, ele não morreu: seu sangue começou a brilhar em dourado. Com uma espada comum envolta nessa luz, Aurel abriu caminho e salvou centenas. Foi o primeiro despertar de aura registrado.</p>
+<p>Ninguém sabe ao certo por quê. O sábio <b>Corvin</b>, desta Academia, defende a <b>Teoria da Resposta</b>: a aura seria a resposta do sangue humano à energia das fendas. Os sacerdotes da Chama Branca dizem que é uma dádiva divina.</p>
+<p>Aurel fundou a <b>Ordem do Sangue Dourado</b> e treinou os primeiros espadachins de aura. Os descendentes dele espalharam o sangue dourado, e é por isso que a aura passa de pais para filhos.</p>`],
+  ['Técnicas, limites e perigos',`<p>A <b>respiração dos três fôlegos</b> é a base de toda técnica: inspirar, prender e soltar junto com o golpe. Quem respira errado gasta o dobro.</p>
+<p><b>Escudo de aura:</b> o espadachim bloqueia concentrando aura nos braços e na lâmina, segurando a defesa.</p>
+<p><b>Exaustão do núcleo:</b> usar a aura além do limite esvazia o núcleo, e o corpo fica fraco até descansar. Quem abusa disso pode <b>rachar o núcleo</b>, que passa a render menos <b>para sempre</b>.</p>
+<p>O corpo também tem limite: treinar cansado rende pouco e machuca. Durma.</p>
+<p><b>Código da Ordem:</b> nunca use a aura contra quem não pode se defender. Na Academia, quebrar essa regra dá expulsão.</p>`]],
+  qs:[
+  ['Onde fica o núcleo de aura?','Logo atrás do coração','Na cabeça','Nas mãos','No estômago'],
+  ['É possível criar um núcleo de aura com treino?','Não, só se nasce com ele','Sim, com dez anos de treino','Sim, bebendo poções','Sim, meditando na tundra'],
+  ['Quantas vezes um núcleo Lendário rende mais que um Fraco?','Cinco vezes','Duas vezes','Dez vezes','Rende o mesmo'],
+  ['O que aumenta a concentração da aura?','A meditação','Comer bem','Duelar','Correr'],
+  ['O que aumenta a capacidade da aura?','Treino e duelos','Só dormir','Ler livros','Comprar armas'],
+  ['Em qual nível a aura passa para a arma?','Expert','Aprendiz','Mestre','Grão-Mestre'],
+  ['O que caracteriza um Grão-Mestre?','A aura vira um domínio ao redor do corpo','Ele lança fogo','A aura some','Ele passa a usar mana'],
+  ['Como se chama a noite em que a fenda se abriu sob Velmor?','Noite Rubra','Noite Branca','Noite das Cinzas','Grande Eclipse'],
+  ['Qual era a profissão de Aurel?','Ferreiro','Rei','Pastor','Mago'],
+  ['Qual teoria diz que a aura é a resposta do sangue à energia das fendas?','A Teoria da Resposta, de Corvin','O Paradoxo de Lysandra','A Dádiva da Chama Branca','A Lei de Aurel'],
+  ['O que pode acontecer se você abusar da exaustão do núcleo?','O núcleo racha e rende menos para sempre','Você sobe um nível','A aura vira mana','Nada'],
+  ['Qual é a base de toda técnica de aura?','A respiração dos três fôlegos','O grito de guerra','A postura do touro','Segurar a espada com as duas mãos'],
+  ['Quantos degraus (níveis vezes estágios) a aura tem?','Dezesseis','Doze','Nove','Vinte']]},
+ mana:{n:'Teoria da Mana',prof:'Prof.ª Maelis Corvane',sala:'1º andar · ala oeste',look:['mage',['Spellbook_open','Mage_Hat']],cor:'#6ab8ff',
+  bd:['Mana: ar · água corrente · cristais','1 Círculo a cada 25 de mana máxima','Talento: 10 Aprendiz · 25 Mago'],
+  aulas:[
+  ['O que é a mana',`<p>A mana é a energia que existe <b>no ar, na água corrente e dentro dos cristais</b>. Ela não pertence a ninguém; o mago só a toma emprestada.</p>
+<p>Ela é mais densa nas florestas e na beira dos lagos, onde cresce a flor-de-mana. Nos desertos e no meio das cidades é rala.</p>
+<p>Para absorver mana é preciso <b>talento</b>, também chamado de afinidade, medido de 0 a 100. <b>Abaixo de 10, o corpo não sente a mana.</b> De 10 a 24, a pessoa é Aprendiz de magia; <b>de 25 para cima, é Mago</b>.</p>
+<p>O talento vem do nascimento e quase não muda. O que cresce é a <b>mana máxima</b>, com meditação, treino e duelos.</p>`],
+  ['Os nove Círculos',`<p>Os magos medem a força em Círculos, do 1º ao 9º. <b>Cada 25 pontos de mana máxima abrem um novo Círculo</b>: com menos de 25 você está no 1º; com 25, no 2º; <b>com 50, no 3º</b>, e assim por diante.</p>
+<p>Cada magia exige um Círculo mínimo. Tomos do 1º Círculo se aprendem numa leitura; os maiores pedem várias sessões de estudo.</p>
+<p>Quem alcança o 9º Círculo recebe o título de <b>Arquimago</b>. Na história de Aurélia, só sete pessoas chegaram lá.</p>
+<p><b>Ritmo de conjuração:</b> um mago jovem precisa de mais tempo entre um feitiço e outro. A espera diminui quando ele <b>sobe de Círculo ou tem muito talento</b>. O treino no Campo de Tiro Arcano também ajuda.</p>`],
+  ['Meditação e respiração',`<p>A meditação é a forma principal de absorver mana. Sentado, o mago acompanha a respiração com o fluxo do ar. Aqui ensinamos o <b>Ciclo do Anel</b>: a cada ciclo, solte o foco quando o círculo encostar no anel.</p>
+<p>Acertar ciclos seguidos aumenta o <b>foco</b>. Com foco 3 ou mais, a Iluminação enche, e quando ela fica cheia a mana máxima cresce. <b>Errar o ritmo derruba o foco.</b></p>
+<p>Ninguém medita montado no cavalo nem no meio de uma briga.</p>
+<p>Poções de mana aumentam a mana máxima, mas o corpo cria <b>tolerância</b>: cada poção seguida rende menos. Dormir devolve a tolerância aos poucos.</p>`],
+  ['Lysandra e o nascimento da magia',`<p>Por cerca de <b>trezentos anos depois da Noite Rubra</b>, só a aura protegeu Aurélia. Quem não nascia com núcleo ficava indefeso.</p>
+<p><b>Lysandra</b>, uma tecelã das margens do Grande Lago, percebeu que os cristais do lago brilhavam no ritmo da respiração dela. Estudou esse brilho por vinte anos e aprendeu a puxar a energia do ar para dentro do corpo. Foi <b>a primeira maga</b>.</p>
+<p>Ela descreveu as seis runas de elemento no <b>Códex de Lysandra</b>, o primeiro grimório, e fundou a Torre de Magia, que hoje faz parte da Academia.</p>
+<p><b>Paradoxo de Lysandra:</b> o núcleo de aura e os canais de mana disputam o mesmo espaço no corpo. Por isso quase ninguém tem os dois, e os raros que têm são os Heróis da Profecia.</p>`]],
+  qs:[
+  ['Onde existe mana?','No ar, na água corrente e nos cristais','Só no sangue','Só nos livros','Nas pedras de ferro'],
+  ['A partir de quanto talento alguém é considerado Mago?','25','10','50','100'],
+  ['Abaixo de quanto talento o corpo não sente a mana?','10','25','50','1'],
+  ['Quantos pontos de mana máxima abrem cada novo Círculo?','25','10','50','100'],
+  ['Com 50 de mana máxima, o mago está em qual Círculo?','3º','2º','5º','1º'],
+  ['Como se chama quem chega ao 9º Círculo?','Arquimago','Grão-Mestre','Herói','Sumo-Mago'],
+  ['O que reduz a espera entre feitiços?','Subir de Círculo ou ter muito talento','Comer pão','Usar armadura pesada','Gritar o nome do feitiço'],
+  ['O que acontece com o foco quando você erra o ritmo da meditação?','Ele cai','Ele dobra','Nada','Você ganha um Círculo'],
+  ['Por que cada poção de mana seguida rende menos?','O corpo cria tolerância','A poção estraga','A mana do mundo acaba','A poção é falsa'],
+  ['Quem foi a primeira maga?','Lysandra, tecelã do Grande Lago','Seraphine','Aurel','Nyssa'],
+  ['Como se chama o primeiro grimório?','Códex de Lysandra','Livro da Chama Branca','Crônica Rubra','Tomo de Velmor'],
+  ['O que explica o Paradoxo de Lysandra?','Núcleo e canais de mana disputam o mesmo espaço no corpo','A mana some à noite','Magos não podem usar espadas','As runas se anulam'],
+  ['Quanto tempo depois da Noite Rubra surgiu a magia?','Cerca de trezentos anos','Mil anos','Dez anos','No mesmo dia']]},
+ historia:{n:'História de Aurélia',prof:'Prof. Belmiro Quill',sala:'1º andar · ala oeste',look:['mage',['Spellbook']],cor:'#d9b07a',
+  bd:['Ano 1.212 da Fuga (D.F.)','Velmor → Noite Rubra → Guerra das Fendas','Casas: Rucandel · Valmont · Eldrath · Sorvane'],
+  aulas:[
+  ['Velmor e a Noite Rubra',`<p>Antes de Aurélia existir, as terras entre as Montanhas do Norte e o Grande Lago eram dominadas por <b>Velmor</b>, uma <b>cidade de pedra branca</b> com mais de cem mil habitantes, famosa pelos aquedutos e bibliotecas.</p>
+<p>Na Noite Rubra, a <b>Fenda Primordial se abriu sob o palácio de Velmor</b>. A cidade caiu numa única noite. O que sobrou são as Ruínas de Velmor, ainda hoje cheias de monstros.</p>
+<p>Os sobreviventes, guiados por Aurel, fugiram para o sul e se estabeleceram onde hoje fica a Capital Real.</p>
+<p>O reino conta os anos a partir dessa fuga. <b>Estamos no ano 1.212 da Fuga (D.F.).</b></p>`],
+  ['A fundação de Aurélia',`<p>Aurel recusou a coroa: <b>“Sou ferreiro, não rei.”</b> A coroa foi para a filha dele, <b>Elyra I, a primeira rainha de Aurélia</b>. A dinastia de Aurel governa até hoje.</p>
+<p>A <b>Guerra das Fendas durou quase dois séculos</b>. Novas fendas se abriam e os espadachins de aura as fechavam uma a uma. <b>As fendas que nunca se fecharam viraram as dungeons de hoje.</b></p>
+<p>No fim da guerra, quatro generais receberam terras e títulos, e assim nasceram as Casas Nobres de Aurélia.</p>
+<p>A Academia Real foi fundada há cerca de 400 anos pela <b>Rainha Isolde II</b>, que juntou a Ordem do Sangue Dourado e a Torre de Lysandra numa só escola.</p>`],
+  ['As Casas Nobres',`<p><b>Rucandel</b> descende da general da cavalaria, famosa pela coragem. Lema: <i>“Fogo no sangue, aço na mão”</i>.</p>
+<p><b>Valmont</b> descende do general que defendeu o passo das montanhas por um inverno inteiro. Lema: <i>“A montanha não se curva”</i>.</p>
+<p><b>Eldrath</b> guarda as florestas antigas. Lema: <i>“Raízes antigas, lâminas novas”</i>.</p>
+<p><b>Sorvane</b> conquistou o caminho do deserto. Lema: <i>“O sol não perdoa os fracos”</i>.</p>
+<p>Cada Casa governa um domínio murado com mansão, capela e quartel, e manda os filhos para esta Academia. O sobrenome de um nobre é sempre o nome da sua Casa.</p>`],
+  ['O reino hoje',`<p>O rei atual é <b>Aldric III</b>, que governa do Palácio da Capital Real.</p>
+<p>O <b>Posto Mercenário foi criado há cerca de 150 anos</b>, quando as dungeons cresceram demais para o exército. O mercenário tira a carteira, começa no rank F e pode chegar ao SSS. A escada completa é: F, E, D, C-, C, <b>C+</b>, B, B+, A, A+, S, S+, SS, SS+, SSS.</p>
+<p>O título de <b>Cavaleiro do Reino</b> é dado pelo Rei a mercenários de <b>rank B ou mais</b>.</p>
+<p>Principais lugares: Valdória (Posto Mercenário), a Capital Real, a Vila Brisaclara e Pastoria. Além das montanhas fica a Fortaleza do Norte; a oeste, a Mata Ancestral e o Deserto de Sahrun; ao sul, o Porto Ondina.</p>`]],
+  qs:[
+  ['Como era Velmor?','Cidade de pedra branca, com aquedutos e bibliotecas','Uma vila de pescadores','Um forte no deserto','Uma cidade flutuante'],
+  ['Onde a Fenda Primordial se abriu?','Sob o palácio de Velmor','No Grande Lago','Na Capital Real','No deserto'],
+  ['Em que ano estamos, pelo calendário do reino?','1.212 D.F.','400 D.F.','3.000 D.F.','150 D.F.'],
+  ['Quem foi a primeira rainha de Aurélia?','Elyra I, filha de Aurel','Isolde II','Lysandra','Seraphine'],
+  ['Por que Aurel recusou a coroa?','Disse que era ferreiro, não rei','Estava doente','Preferia a magia','Foi exilado'],
+  ['O que viraram as fendas que nunca se fecharam?','As dungeons de hoje','Lagos','Montanhas','Cidades'],
+  ['Quem fundou a Academia Real?','A Rainha Isolde II','Aurel','O Rei Aldric III','O Posto Mercenário'],
+  ['Qual é o lema da Casa Valmont?','A montanha não se curva','Fogo no sangue, aço na mão','O sol não perdoa os fracos','Raízes antigas, lâminas novas'],
+  ['Qual Casa conquistou o caminho do deserto?','Sorvane','Eldrath','Rucandel','Valmont'],
+  ['Há quanto tempo existe o Posto Mercenário?','Cerca de 150 anos','1.200 anos','10 anos','400 anos'],
+  ['Que rank o Rei exige para o título de Cavaleiro do Reino?','B ou mais','F','SSS','C-'],
+  ['Qual rank vem logo depois do C na escada do Posto?','C+','B','C-','D'],
+  ['Quanto tempo durou a Guerra das Fendas?','Quase dois séculos','Uma semana','Mil anos','Dez anos']]},
+ herois:{n:'Heróis e Lendas',prof:'Mestra Odalys Fenn',sala:'1º andar · ala leste',look:['rogue_hooded',[]],cor:'#ff9a6a',
+  bd:['Aurel · Espada Alvorada','Lysandra · Tecelã de Ventos','Seren: “o ouro e o azul”'],
+  aulas:[
+  ['Aurel de Velmor, o Sangue Dourado',`<p>A espada que Aurel usou na Noite Rubra era de forja comum. Depois de anos envolta em aura, o aço ficou dourado para sempre: é a <b>Espada Alvorada</b>, hoje guardada <b>no Palácio Real</b>, de onde só sai nas coroações.</p>
+<p>Aurel fechou <b>27 fendas</b> com as próprias mãos. Morreu velho, na forja, ensinando os aprendizes.</p>
+<p>O ditado dos espadachins vem dele: <b>“Aço comum, coração incomum.”</b></p>`],
+  ['Lysandra, a Tecelã de Ventos',`<p>Lysandra ganhou o apelido de <b>Tecelã de Ventos</b> quando defendeu Pastoria sozinha de uma onda de monstros, com um tufão de Ventus.</p>
+<p>Escreveu o Códex e ensinou <b>doze discípulos</b>, os Doze da Torre.</p>
+<p>Aos noventa anos, numa noite de lua cheia, <b>entrou no Grande Lago e nunca mais voltou</b>. Os pescadores dizem que a água brilha à noite por causa dela.</p>`],
+  ['Seren e a Profecia',`<p>Seiscentos anos atrás nasceu <b>Seren, a primeira pessoa com aura e mana</b>. Lutava com uma lâmina de aura numa mão e magia na outra.</p>
+<p>Seren fechou a Grande Fenda do Norte, mas para isso sacrificou o próprio núcleo. Antes de morrer, disse: <b>“Quando as fendas sangrarem de novo, nascerá quem carrega o ouro e o azul.”</b></p>
+<p>O ouro é a aura e o azul é a mana. É daí que vem o nome <b>Herói da Profecia</b>. Desde então nasce um a cada poucas gerações, menos de um em cada duzentos.</p>`],
+  ['Heróis do nosso tempo',`<p><b>Diretora Seraphine:</b> Grão-Mestre de aura, a mais jovem da história a chegar lá, <b>aos 31 anos</b>, quando <b>fechou a Fenda de Gelvar</b> na tundra.</p>
+<p><b>Kaius, o Mestre da Espada:</b> vice-diretor da Academia. Venceu <b>300 duelos</b> sem perder nenhum.</p>
+<p><b>Bruna Martelo-de-Ferro:</b> a <b>primeira mercenária a chegar ao rank SSS</b>. Derrotou o primeiro Rei Carmesim, chefe da Fenda Carmesim.</p>
+<p><b>Mestre Bram:</b> cavaleiro aposentado que hoje treina as crianças da Vila Brisaclara.</p>`]],
+  qs:[
+  ['Como se chama a espada de Aurel?','Espada Alvorada','Lâmina Rubra','Ventania','Coração de Titã'],
+  ['Onde a Espada Alvorada está guardada?','No Palácio Real','Na Academia','Nas Ruínas de Velmor','No fundo do Grande Lago'],
+  ['Quantas fendas Aurel fechou?','27','3','100','12'],
+  ['Qual ditado vem de Aurel?','Aço comum, coração incomum','O sol não perdoa os fracos','Quem medita vence','Magia é tudo'],
+  ['Por que Lysandra é chamada de Tecelã de Ventos?','Defendeu Pastoria sozinha com um tufão','Fazia roupas de vento','Sabia voar','Comandava navios'],
+  ['Quantos discípulos Lysandra teve?','Doze','Três','Cem','Nenhum'],
+  ['Como Lysandra desapareceu?','Entrou no Grande Lago numa noite de lua cheia','Morreu em batalha','Virou rainha','Foi para o deserto'],
+  ['Quem foi a primeira pessoa com aura e mana?','Seren','Aurel','Lysandra','Elyra I'],
+  ['Na profecia, o que significam o ouro e o azul?','Aura e mana','Sol e mar','Ouro e prata','Fogo e gelo'],
+  ['Que façanha fez Seraphine virar Grão-Mestre aos 31?','Fechou a Fenda de Gelvar','Foi coroada rainha','Criou as runas','Venceu Aurel'],
+  ['Quem foi a primeira mercenária rank SSS?','Bruna Martelo-de-Ferro','Seren','Mirela','Selene'],
+  ['Quantos duelos Kaius venceu sem perder?','300','12','50','1.000']]},
+ bestiario:{n:'Bestiário e Dungeons',prof:'Caçador-mestre Rhogar',sala:'1º andar · ala leste',look:['barbarian',['2H_Axe','Barbarian_Hat']],cor:'#8ad07a',
+  bd:['Lobos: nunca deixe o bando cercar','Cripta F · Ruínas C · Fenda Carmesim B','Poder recomendado = 25 × multiplicador'],
+  aulas:[
+  ['Feras das planícies e florestas',`<p><b>Slimes:</b> lentos e fracos, ótimos para o primeiro treino.</p>
+<p><b>Lobos:</b> caçam em bando. Nunca deixe o grupo te cercar: <b>recue até uma parede ou árvore</b> e lute de frente.</p>
+<p><b>Javalis:</b> investem em linha reta. <b>Role para o lado na hora certa</b> e acerte o flanco.</p>
+<p><b>Ursos:</b> muita vida e golpes pesados. O Posto só manda caçar ursos a partir do <b>rank C-</b>.</p>
+<p><b>Cervo de Prata:</b> raríssimo, <b>foge ao ver pessoas</b>. O chifre de prata vale uma fortuna.</p>`],
+  ['Mortos-vivos e dungeons',`<p><b>Esqueletos e cavaleiros ossudos</b> nascem perto das fendas, em ruínas e dungeons. O Posto só aceita pedidos de esqueleto a partir do rank D.</p>
+<p><b>Goblins:</b> pequenos e rápidos, andam em grupo e <b>dominam a Cripta dos Lacaios</b>.</p>
+<p>As dungeons perto dos Portões são: <b>Cripta dos Lacaios</b> (rank F, chefe Cavaleiro Musgoso), <b>Ruínas Afundadas</b> (rank C, chefe <b>Rei das Ruínas</b>) e <b>Fenda Carmesim</b> (rank B, chefe Rei Carmesim).</p>
+<p>O Posto calcula o <b>poder recomendado como 25 vezes o multiplicador</b> da dungeon: Cripta 25, Ruínas 60 e <b>Fenda Carmesim 125</b>.</p>
+<p>Monstros deixam <b>núcleos de monstro</b>, que se vendem aos <b>alquimistas</b>.</p>`],
+  ['Terras distantes',`<p><b>Tundra de Gelvar</b>, além das Montanhas do Norte: lobos das neves e <b>ursos glaciais</b>. Nunca lute de costas para os lobos das neves.</p>
+<p><b>Deserto de Sahrun:</b> slimes de areia e guerreiros de areia. O Oásis de Kaddar é o único descanso.</p>
+<p><b>Pântano</b>, perto da Vila Lodo: slimes de lodo e <b>afogados, que puxam a vítima para a água</b>.</p>
+<p><b>Mata Ancestral:</b> lobos sombrios, que caçam na sombra, e javalis ancestrais.</p>`],
+  ['Fendas e outros mundos',`<p>Dentro de uma dungeon, a <b>chave do guardião abre o portão do chefe</b>. Cuidado com as armadilhas no chão; os santuários curam e os baús guardam tesouros.</p>
+<p>Depois que o chefe cai, às vezes se abre uma fenda para outro mundo: o <b>Vale Esmeralda</b> (cogumelos gigantes e cristais vivos), os <b>Ermos de Cinza</b> (vulcões e obsidiana), a <b>Planície Celeste</b> (ilhas flutuantes sob as estrelas) e outros. Cada mundo tem o seu guardião.</p>
+<p><b>Regra do caçador:</b> só entre na fenda se estiver inteiro, porque lá dentro não há estalagem.</p>`]],
+  qs:[
+  ['Qual a melhor defesa contra um bando de lobos?','Recuar até uma parede ou árvore e lutar de frente','Correr em círculos','Deitar no chão','Gritar'],
+  ['Como desviar de um javali?','Rolar para o lado na hora certa','Ficar parado','Pular para trás','Bloquear com magia'],
+  ['A partir de qual rank o Posto manda caçar ursos?','C-','F','SSS','E'],
+  ['O que o Cervo de Prata faz ao ver pessoas?','Foge','Ataca','Explode','Fala'],
+  ['Quem domina a Cripta dos Lacaios?','Goblins','Ursos','Slimes de areia','Afogados'],
+  ['Qual é o chefe das Ruínas Afundadas?','Rei das Ruínas','Cavaleiro Musgoso','Rei Carmesim','Senhor das Cinzas'],
+  ['Qual é o poder recomendado para a Fenda Carmesim?','125','25','60','300'],
+  ['Para quem se vendem os núcleos de monstro?','Para os alquimistas','Para os ferreiros','Para os padeiros','Para os guardas'],
+  ['Onde vivem os ursos glaciais?','Na Tundra de Gelvar','No deserto','No pântano','No Grande Lago'],
+  ['O que os afogados do pântano fazem?','Puxam a vítima para a água','Voam','Cospem fogo','Roubam ouro'],
+  ['O que abre o portão do chefe numa dungeon?','A chave do guardião','Uma poção','Um grito','Ouro'],
+  ['O que é o Vale Esmeralda?','Um mundo de cogumelos gigantes, aberto por uma fenda','Uma dungeon de rank F','Uma vila','Um lago'],
+  ['Qual é a regra do caçador sobre as fendas?','Só entrar inteiro: lá dentro não há estalagem','Entrar sempre','Entrar só à noite','Levar o cavalo']]},
+ alquimia:{n:'Alquimia',prof:'Mestre Faruk Alvar',sala:'térreo · laboratório (ala oeste)',look:['mage',['Spellbook']],cor:'#b06aff',
+  bd:['Erva-luz: base de quase toda poção','Poção de Vida: +60 (tecla Q)','Tolerância: descanse entre as poções'],
+  aulas:[
+  ['Ingredientes',`<p><b>Erva-luz:</b> brilha fraquinho à noite e é a <b>base de quase toda poção</b>.</p>
+<p><b>Flor-de-mana:</b> só cresce onde a mana do ar é densa, nas <b>florestas e na beira do lago</b>.</p>
+<p><b>Cogumelo lunar:</b> cresce na <b>sombra das florestas</b>.</p>
+<p><b>Raiz-de-fogo:</b> raiz quente das ruínas e montanhas, que <b>desperta a aura</b>.</p>
+<p><b>Cristal de mana:</b> raro, é mana pura cristalizada nas montanhas e ruínas. Minérios de ferro e de prata vão para a forja.</p>`],
+  ['Poções e tolerância',`<p>A <b>Poção de Vida recupera 60 de vida</b>. Em combate, beba com a tecla <b>Q</b>.</p>
+<p>As poções de poder aumentam a força para sempre. A <b>Poção de Mana Menor</b> dá +4 de mana máxima, e a <b>Poção de Aura Menor</b> dá <b>+3 de capacidade e +0,3 de concentração</b>. Acima delas vêm as superiores, e no topo as lendárias: a Essência de Mana Pura e o <b>Coração de Titã</b>.</p>
+<p><b>Tolerância:</b> cada poção de poder seguida rende menos. <b>Descansar (dormir)</b> devolve a tolerância aos poucos.</p>
+<p>Poções de aura exigem núcleo, e poções de mana exigem afinidade. Há registros raríssimos de espadachins que, à força de poções de mana, abriram canais de mana já adultos.</p>`],
+  ['O laboratório e a qualidade',`<p>No laboratório, cada receita exige um nível de ofício e tem um custo de oficina. O resultado sai em três qualidades: <b>comum, boa e excelente</b>.</p>
+<p>Aprende-se fazendo. <b>A primeira vez que você faz uma receita dá muito mais experiência</b>, e receitas muito abaixo do seu nível quase não ensinam nada.</p>
+<p>Lingotes são fundidos na forja a partir do minério.</p>`],
+  ['História da alquimia',`<p>A alquimia nasceu na Guerra das Fendas, quando os curandeiros precisavam de algo mais rápido que ervas. A <b>Escola de Kaddar</b>, no oásis do deserto, criou o primeiro elixir de vida.</p>
+<p>Regras deste laboratório: nunca prove o que não sabe o que é; caldeirão sempre em fogo baixo; anote tudo.</p>`]],
+  qs:[
+  ['Qual ingrediente é a base de quase toda poção?','Erva-luz','Raiz-de-fogo','Cristal de mana','Cogumelo lunar'],
+  ['Onde cresce a flor-de-mana?','Nas florestas e na beira do lago','No deserto','Nas cidades','Em cavernas de gelo'],
+  ['Qual ingrediente desperta a aura?','Raiz-de-fogo','Flor-de-mana','Erva-luz','Cogumelo lunar'],
+  ['Onde se acha o cogumelo lunar?','Na sombra das florestas','No topo das montanhas','No mar','No deserto'],
+  ['Quanto de vida a Poção de Vida recupera?','60','10','100','5'],
+  ['Qual tecla bebe a Poção de Vida?','Q','E','R','M'],
+  ['O que a Poção de Aura Menor dá?','+3 de capacidade e +0,3 de concentração','+60 de vida','Um Círculo','Nada'],
+  ['O que devolve a tolerância às poções?','Descansar (dormir)','Beber mais poções','Correr','Lutar'],
+  ['Quando uma receita dá mais experiência?','Na primeira vez que você a faz','Quando é muito fácil','Sempre o mesmo','À noite'],
+  ['Em quais qualidades sai um produto do laboratório?','Comum, boa e excelente','Bronze, prata e ouro','De F a SSS','Não há qualidades'],
+  ['Onde nasceu o primeiro elixir de vida?','Na Escola de Kaddar, no oásis','Em Velmor','Na Capital','Na Torre de Lysandra'],
+  ['Qual destas é uma poção lendária?','Coração de Titã','Poção de Vida','Poção de Mana Menor','Poção de Aura Menor']]},
+ runas:{n:'Runas e Feitiçaria',prof:'Arquimaga Nyssa',sala:'Torre de Magia · 1º andar',look:['mage',['2H_Staff','Mage_Hat']],cor:'#c9a2ff',
+  bd:['Ignis · Glacies · Fulgur · Terra · Ventus · Lux','Projétil · Lança · Explosão · Onda · Escudo','Primeiro o elemento, depois a forma'],
+  aulas:[
+  ['As seis runas de elemento',`<p><b>Ignis</b> (fogo): queima e explode.<br><b>Glacies</b> (gelo): fere e <b>deixa o alvo lento</b>.<br><b>Fulgur</b> (raio): rápido, salta de um inimigo para outro.<br><b>Terra</b>: pesada, <b>empurra o alvo para trás</b>.<br><b>Ventus</b> (vento): empurra para longe e corta.<br><b>Lux</b> (luz): fere e pode curar.</p>`],
+  ['As formas',`<p><b>Projétil:</b> segue reto e explode no impacto.<br><b>Lança:</b> <b>atravessa vários inimigos em linha</b>.<br><b>Explosão:</b> um círculo no céu e outro no chão, e tudo no meio é atingido.<br><b>Onda:</b> <b>sai em todas as direções a partir do mago</b>.<br><b>Escudo:</b> protege quem conjura.</p>
+<p>Toda magia é runa mais forma: <b>Ignis + Projétil = Bola de Fogo</b>; Glacies + Lança = Lança de Gelo; <b>Lux + Onda = Anel Sagrado</b>, que fere e <b>cura 15% da sua vida</b>; Ventus + Onda = Rajada; <b>Ventus + Projétil = Lâmina de Vento</b>; Terra + Projétil = Pedregulho.</p>`],
+  ['Mirar e conjurar',`<p><b>Os feitiços não perseguem o alvo: o mago precisa mirar.</b> Os projéteis seguem a linha da mira, e acertar exige prever o movimento do inimigo.</p>
+<p>Cada magia gasta mana e tem um tempo de recarga. O ritmo melhora com o Círculo ou o talento, e com o treino de velocidade no <b>Campo de Tiro Arcano</b>.</p>
+<p>No grimório, combinar runas que você ainda não testou pode revelar magias novas.</p>`],
+  ['Teoria avançada: o fluxo',`<p><b>Ordem de canalização: primeiro o elemento, depois a forma.</b> Invertida, a magia falha.</p>
+<p>As magias de área, Explosão e Onda, gastam muito mais mana. <b>Guarde-as para quando houver muitos inimigos.</b></p>
+<p>Os tratados de magias maiores ficam na Biblioteca da Academia e na Biblioteca Arcana, no 2º andar desta torre.</p>`]],
+  qs:[
+  ['Qual runa deixa o alvo lento?','Glacies','Ignis','Lux','Terra'],
+  ['Qual runa empurra o alvo para trás com peso?','Terra','Fulgur','Lux','Glacies'],
+  ['Qual forma atravessa vários inimigos em linha?','Lança','Projétil','Escudo','Onda'],
+  ['Qual forma sai em todas as direções a partir do mago?','Onda','Lança','Projétil','Escudo'],
+  ['Ignis + Projétil formam qual magia?','Bola de Fogo','Lança de Gelo','Rajada','Pedregulho'],
+  ['Lux + Onda formam qual magia?','Anel Sagrado','Explosão','Lâmina de Vento','Faísca'],
+  ['O que o Anel Sagrado faz além de ferir?','Cura 15% da sua vida','Congela o alvo','Dá um Círculo','Teleporta'],
+  ['Os feitiços perseguem o alvo sozinhos?','Não, é preciso mirar','Sim, sempre','Só à noite','Só os de fogo'],
+  ['Onde se treina a velocidade de conjuração?','No Campo de Tiro Arcano','Na taverna','No estábulo','Na forja'],
+  ['Qual a ordem correta de canalização?','Primeiro o elemento, depois a forma','Primeiro a forma, depois o elemento','Tanto faz','Só a forma importa'],
+  ['Quando usar magias de área?','Quando há muitos inimigos','Sempre','Nunca','Só em duelos'],
+  ['Ventus + Projétil formam qual magia?','Lâmina de Vento','Rajada','Bola de Fogo','Anel Sagrado']]},
+ combate:{n:'Estratégia e Combate',prof:'Instrutor Varo',sala:'térreo · salão de treino (ala leste)',look:['barbarian',['1H_Axe','Barbarian_Round_Shield','Barbarian_Hat']],cor:'#ff6a5a',
+  bd:['Role quando o inimigo preparar o golpe','Golpe pesado errado = contra-ataque','Fadiga 100: pare e durma'],
+  aulas:[
+  ['Movimento e esquiva',`<p>O <b>rolamento</b> (tecla C ou botão ROLAR) dá <b>um instante de invencibilidade</b>. Mas não role sem motivo: <b>depois do rolamento há um tempo de recarga</b>, e quem rola à toa fica sem esquiva na hora que importa.</p>
+<p>Correr gasta fôlego e tira a precisão. Pular serve para passar por obstáculos, não para fugir de golpes.</p>`],
+  ['Ler o inimigo',`<p>Todo monstro avisa antes de bater: recua o braço, abaixa a cabeça, para por um instante. <b>Esse é o momento de rolar ou bloquear.</b></p>
+<p>Depois de errar um golpe pesado, o monstro fica aberto. <b>Contra-ataque nessa hora.</b></p>
+<p>Contra vários inimigos, nunca fique no meio deles. Mova-se até que venham um de cada vez.</p>`],
+  ['Espadachim e mago em combate',`<p><b>O espadachim bloqueia segurando o clique direito.</b> Segurar o ataque solta um golpe pesado, e a investida fecha distância rápido.</p>
+<p><b>O mago mantém distância e cuida da mana.</b> Mire antes de lançar e só <b>medite em lugar seguro</b>.</p>`],
+  ['Disciplina',`<p>A <b>fadiga vai até 100</b>. Treinar perto do limite é proibido nesta Academia. Durma.</p>
+<p>Duelos: ninguém morre, quem cai se rende, e <b>a vida volta ao máximo</b> depois do duelo. No ranking da Arena, <b>sobe quem vence o próximo da lista</b>.</p>
+<p>Antes de qualquer dungeon, <b>confira o poder recomendado</b>. Entrar fraco é suicídio.</p>`]],
+  qs:[
+  ['O que o rolamento dá?','Um instante de invencibilidade','Mais mana','Um Círculo','Nada'],
+  ['Qual é o melhor momento para rolar ou bloquear?','Quando o inimigo prepara o golpe','Depois de levar o golpe','A qualquer hora','Quando ele foge'],
+  ['O que fazer quando um monstro erra um golpe pesado?','Contra-atacar, porque ele fica aberto','Fugir','Meditar','Beber poção'],
+  ['Como o espadachim bloqueia?','Segurando o clique direito','Rolando','Pulando','Correndo'],
+  ['Onde o mago deve meditar?','Só em lugar seguro','No meio dos monstros','Em cima do cavalo','Durante o duelo'],
+  ['Até quanto vai a fadiga?','100','10','50','Não tem limite'],
+  ['O que acontece com a vida depois de um duelo na Academia?','Volta ao máximo','Fica pela metade','Zera','A vida máxima diminui'],
+  ['Como se sobe no ranking da Arena?','Vencendo o próximo da lista','Pagando','Treinando nos bonecos','Pela idade'],
+  ['O que conferir antes de entrar numa dungeon?','O poder recomendado','A hora','O clima','O nome do chefe'],
+  ['Qual é a postura do mago em combate?','Manter distância e cuidar da mana','Correr para o meio','Lançar sem mirar','Bloquear com o cajado'],
+  ['Por que não rolar sem motivo?','Depois do rolamento há um tempo de recarga','Faz barulho','Gasta ouro','Quebra a arma'],
+  ['Contra vários inimigos, o que fazer?','Mover-se para que venham um de cada vez','Ficar no meio deles','Ficar parado','Meditar']]}
+};
+const AC_ORD=['aura','mana','historia','herois','bestiario','alquimia','runas','combate'];
+const AC_COLEGAS=[['Selene Valmont',120,15,1060],['Dorian Rucandel',100,14,1010],['Mirela',90,13,960],['Tavian Eldrath',70,12,900],['Garrick',60,11,820],['Nadia Sorvane',50,11,780],['Ise',40,10,720],['Cassio',35,9,650],['Rowan',30,8,600],['Yara',25,8,560],['Bento',20,6,480]];
+const AC_CLUBES={
+ esgrima:{n:'Clube de Esgrima',pres:'Presidente Selene Valmont',onde:'2º andar · ala oeste',d:'Assaltos de esgrima com aura. Fortalece o corpo e o núcleo.'},
+ cacadores:{n:'Clube dos Caçadores',pres:'Presidente Tavian Eldrath',onde:'2º andar · ala leste',d:'Rastreio, mapas de caça e contratos. Rende moedas e dicas do Posto.'},
+ alquimistas:{n:'Clube dos Alquimistas',pres:'Mestre Faruk Alvar',onde:'térreo · laboratório',d:'Destilação diária. Rende poções e ingredientes.'},
+ astronomia:{n:'Clube de Astronomia Arcana',pres:'Presidente Ise',onde:'Torre de Magia · Observatório',d:'Leitura das estrelas e da mana noturna. Só à noite (19h às 5h).'}
+};
+
+/* ===== v76: ACADEMIA REAL — prédio de 3 andares, Torre de Magia, exame de admissão, aulas e provas ===== */
+const ACX=3000,ACZ=-620,TWX=3160,TWZ=-620,AC_TAXA=200;
+const ACC={MAR:0xe9e4da,MAR2:0xd6cfc2,NAV:0x2b3d57,CRE:0xe6dccb,WAIN:0x4a2e1d,GOLD:0xc9a24a,ROY:0x23417a,WOOD:0x8a5c3a,WOODF:0x7a5236,DW:0x4a2e1d,CEIL:0xefe8dc,STONE:0xb8b0a2,RED:0x7a2230,TST:0x5a5470,TFL:0x3a3350};
+const AC_G={box:new THREE.BoxGeometry(1,1,1),cyl:new THREE.CylinderGeometry(.5,.5,1,12),cyl6:new THREE.CylinderGeometry(.5,.5,1,6),cone:new THREE.ConeGeometry(.5,1,12),sph:new THREE.SphereGeometry(.5,10,7),oct:new THREE.OctahedronGeometry(.5)};
+let AC_ML=null,AC_MB=null;
+function mkMB(){const out=[];let Pp=[],Nn=[],Cc=[],Ii=[],vc=0;const _m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_e=new THREE.Euler(),_v=new THREE.Vector3(),_s=new THREE.Vector3(),_c=new THREE.Color(),_n=new THREE.Matrix3();
+ const flush=()=>{if(!vc)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(Pp,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(Nn,3));g.setAttribute('color',new THREE.Float32BufferAttribute(Cc,3));g.setIndex(Ii);g.computeBoundingSphere();out.push(g);Pp=[];Nn=[];Cc=[];Ii=[];vc=0};
+ function add(k,col,sx,sy,sz,x,y,z,ry=0,rx=0){const g=AC_G[k];if(vc>58000)flush();_e.set(rx,ry,0,'YXZ');_q.setFromEuler(_e);_m.compose(_v.set(x,y,z),_q,_s.set(sx,sy,sz));_n.getNormalMatrix(_m);_c.setHex(col);const p=g.attributes.position,n=g.attributes.normal,ix=g.index;
+  for(let i=0;i<p.count;i++){_v.fromBufferAttribute(p,i).applyMatrix4(_m);Pp.push(_v.x,_v.y,_v.z);_v.fromBufferAttribute(n,i).applyMatrix3(_n).normalize();Nn.push(_v.x,_v.y,_v.z);Cc.push(_c.r,_c.g,_c.b)}
+  if(ix)for(let i=0;i<ix.count;i++)Ii.push(vc+ix.getX(i));else for(let i=0;i<p.count;i++)Ii.push(vc+i);vc+=p.count}
+ function meshes(basic,parent){flush();if(!AC_ML){AC_ML=new THREE.MeshLambertMaterial({vertexColors:true});AC_MB=new THREE.MeshBasicMaterial({vertexColors:true})}return out.map(g=>{const m=new THREE.Mesh(g,basic?AC_MB:AC_ML);m.matrixAutoUpdate=false;m.updateMatrix();parent.add(m);return m})}
+ return{add,meshes}}
+/* atlas de textos: placas 256×64 (32) e quadros 512×256 (12) */
+function acTX(){const cv=document.createElement('canvas');cv.width=1024;cv.height=2048;const x=cv.getContext('2d');const Pp=[],U=[],Ii=[];let np=0,nb=0,vc=0;
+ const fit=(t,max,sz,w=700)=>{let s=sz;do{x.font=`${w} ${s}px Cinzel, Georgia, serif`;s--}while(x.measureText(t).width>max&&s>9);return s};
+ const quad=(u0,v0,u1,v1,cx,cy,cz,ry,w,h)=>{const cs=Math.cos(ry),sn=Math.sin(ry),nx=sn*.04,nz=cs*.04;for(const [a,b,u,v] of [[-w/2,-h/2,u0,v1],[w/2,-h/2,u1,v1],[w/2,h/2,u1,v0],[-w/2,h/2,u0,v0]]){Pp.push(cx+a*cs+nx,cy+b,cz-a*sn+nz);U.push(u/1024,1-v/2048)}Ii.push(vc,vc+1,vc+2,vc,vc+2,vc+3);vc+=4};
+ function plaque(t,sub,cx,cy,cz,ry,w=2.4,h=.6){if(np>=32)return;const px=(np%4)*256,py=Math.floor(np/4)*64;np++;
+  const g=x.createLinearGradient(0,py,0,py+64);g.addColorStop(0,'#2d4466');g.addColorStop(1,'#1a2a44');x.fillStyle=g;x.fillRect(px,py,256,64);x.strokeStyle='#d9b25f';x.lineWidth=4;x.strokeRect(px+3,py+3,250,58);x.lineWidth=1;x.strokeRect(px+9,py+9,238,46);
+  x.fillStyle='#f3dc9a';x.textAlign='center';x.textBaseline='middle';fit(t,220,sub?24:28);x.fillText(t,px+128,py+(sub?26:33));if(sub){fit(sub,220,15,600);x.fillStyle='#cfd8ea';x.fillText(sub,px+128,py+47)}
+  quad(px,py,px+256,py+64,cx,cy,cz,ry,w,h)}
+ function board(title,lines,cx,cy,cz,ry,w=6.4,h=3.2,kind){if(nb>=12)return;const px=(nb%2)*512,py=512+Math.floor(nb/2)*256;nb++;
+  if(kind==='gold'){const g=x.createLinearGradient(0,py,0,py+256);g.addColorStop(0,'#2a2140');g.addColorStop(1,'#151022');x.fillStyle=g}else{x.fillStyle='#22382e'}x.fillRect(px,py,512,256);
+  x.strokeStyle=kind==='gold'?'#d9b25f':'#6b4a2a';x.lineWidth=14;x.strokeRect(px+7,py+7,498,242);x.textAlign='center';x.textBaseline='middle';
+  x.fillStyle=kind==='gold'?'#f3dc9a':'#f2efe4';fit(title,440,34);x.fillText(title,px+256,py+46);x.strokeStyle=kind==='gold'?'rgba(217,178,95,.6)':'rgba(242,239,228,.5)';x.lineWidth=2;x.beginPath();x.moveTo(px+60,py+72);x.lineTo(px+452,py+72);x.stroke();
+  x.fillStyle=kind==='gold'?'#e8e2f4':'#e9e6da';const L=lines.length,dy=Math.min(40,150/Math.max(1,L));lines.forEach((l,i)=>{fit(l,456,22,600);x.fillText(l,px+256,py+102+i*dy)});
+  quad(px,py,px+512,py+256,cx,cy,cz,ry,w,h)}
+ function mesh(parent){if(!vc)return null;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(Pp,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(Ii);g.computeBoundingSphere();const t=new THREE.CanvasTexture(cv);t.anisotropy=4;const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:t}));m.matrixAutoUpdate=false;m.updateMatrix();parent.add(m);return m}
+ return{plaque,board,mesh}}
+/* kit de construção com chão por andar, colisão com altura e oclusão de câmera */
+function acKit(ox,oz){const L=mkMB(),Gw=mkMB(),TX0=acTX(),TX={plaque:(t,s2,x,y,z,ry,w,h)=>TX0.plaque(t,s2,ox+x,y,oz+z,ry,w,h),board:(t,l,x,y,z,ry,w,h,k2)=>TX0.board(t,l,ox+x,y,oz+z,ry,w,h,k2),mesh:p=>TX0.mesh(p)},fl=[],box=[],col=[],occ=[],slabs=[],ints=[],npcs=[];
+ const K=(k,c,sx,sy,sz,x,y,z,ry,rx)=>L.add(k,c,sx,sy,sz,ox+x,y,oz+z,ry,rx),B=(c,sx,sy,sz,x,y,z,ry)=>L.add('box',c,sx,sy,sz,ox+x,y,oz+z,ry),Gl=(k,c,sx,sy,sz,x,y,z,ry,rx)=>Gw.add(k,c,sx,sy,sz,ox+x,y,oz+z,ry,rx);
+ const solid=(x1,z1,x2,z2,y0,y1,o={})=>{const b={x1:ox+Math.min(x1,x2),x2:ox+Math.max(x1,x2),z1:oz+Math.min(z1,z2),z2:oz+Math.max(z1,z2),y0,y1};if(o.on)b.on=o.on;if(!o.noCol)box.push(b);if(!o.noOcc)occ.push(b);return b};
+ const surf=(x1,z1,x2,z2,y)=>fl.push({x1:ox+x1,z1:oz+z1,x2:ox+x2,z2:oz+z2,y});
+ const ramp=(x1,x2,z1,z2,ya,yb)=>fl.push({x1:ox+x1,x2:ox+x2,z1:oz+z1,z2:oz+z2,r:1,ya,yb});
+ const ccol=(x,z,r,y0,y1)=>col.push({x:ox+x,z:oz+z,r,y0,y1});
+ const it=(x,y,z,label,fn,r=2.8)=>ints.push({x:ox+x,y,z:oz+z,r,label,fn,ac:1});
+ const slab=(x1,z1,x2,z2,y,top=ACC.MAR,und=ACC.CEIL,noSurf)=>{const w=x2-x1,d=z2-z1,cx=(x1+x2)/2,cz=(z1+z2)/2;B(top,w,.12,d,cx,y-.06,cz);B(und,w,.3,d,cx,y-.27,cz);if(!noSurf)surf(x1,z1,x2,z2,y);const s=solid(x1,z1,x2,z2,y-.44,y+.02,{noCol:1});slabs.push(s)};
+ const wseg=(x1,z1,x2,z2,y0,y1,o={})=>{const t=o.t||.5,c=o.c||ACC.CRE,ax=Math.abs(x2-x1)>=Math.abs(z2-z1),w=ax?Math.abs(x2-x1):t,d=ax?t:Math.abs(z2-z1);if(w<.05||d<.05)return;const cx=(x1+x2)/2,cz=(z1+z2)/2;B(c,w,y1-y0,d,cx,(y0+y1)/2,cz);
+  if(o.trim!==false&&y1-y0>2.5){const tw=ax?w:t+.08,td=ax?t+.08:d;B(o.wc||ACC.WAIN,tw,1.1,td,cx,y0+.55,cz);B(ACC.GOLD,tw,.07,td,cx,y0+1.13,cz);B(o.cc||0xd8ccb4,tw,.28,td,cx,y1-.14,cz)}
+  solid(cx-w/2-.08,cz-d/2-.08,cx+w/2+.08,cz+d/2+.08,y0,y1,o)};
+ const door=(ax,x,z,y0,y1,dw,dh,o)=>{const t=o.t||.5;if(ax){B(o.c||ACC.CRE,dw,y1-y0-dh,t,x,y0+dh+(y1-y0-dh)/2,z);solid(x-dw/2,z-.3,x+dw/2,z+.3,y0+dh,y1,{noCol:1});B(ACC.DW,dw+.4,.24,t+.16,x,y0+dh+.12,z);for(const s of[-1,1])B(ACC.DW,.2,dh,t+.16,x+s*(dw/2+.1),y0+dh/2,z)}
+  else{B(o.c||ACC.CRE,t,y1-y0-dh,dw,x,y0+dh+(y1-y0-dh)/2,z);solid(x-.3,z-dw/2,x+.3,z+dw/2,y0+dh,y1,{noCol:1});B(ACC.DW,t+.16,.24,dw+.4,x,y0+dh+.12,z);for(const s of[-1,1])B(ACC.DW,t+.16,dh,.2,x,y0+dh/2,z+s*(dw/2+.1))}};
+ const wallZ=(x,z1,z2,y0,y1,doors=[],o={})=>{const dw=o.dw||3,dh=o.dh||3.6;let a=z1;for(const dz of doors.slice().sort((p,q)=>p-q)){wseg(x,a,x,dz-dw/2,y0,y1,o);door(false,x,dz,y0,y1,dw,dh,o);a=dz+dw/2}wseg(x,a,x,z2,y0,y1,o)};
+ const wallX=(z,x1,x2,y0,y1,doors=[],o={})=>{const dw=o.dw||3,dh=o.dh||3.6;let a=x1;for(const dx of doors.slice().sort((p,q)=>p-q)){wseg(a,z,dx-dw/2,z,y0,y1,o);door(true,dx,z,y0,y1,dw,dh,o);a=dx+dw/2}wseg(a,z,x2,z,y0,y1,o)};
+ const rail=(x1,z1,x2,z2,y,o={})=>{const ax=Math.abs(x2-x1)>=Math.abs(z2-z1),L2=ax?Math.abs(x2-x1):Math.abs(z2-z1),cx=(x1+x2)/2,cz=(z1+z2)/2;if(L2<.1)return;
+  B(o.hc||ACC.GOLD,ax?L2:.16,.12,ax?.16:L2,cx,y+1.02,cz);B(ACC.MAR2,ax?L2:.26,.16,ax?.26:L2,cx,y+.08,cz);const n=Math.max(1,Math.round(L2/.55));for(let i=0;i<=n;i++){const f=i/n,px=x1+(x2-x1)*f,pz=z1+(z2-z1)*f,end=i===0||i===n;B(end?ACC.MAR2:ACC.CRE,end?.24:.09,end?1.1:.86,end?.24:.09,px,y+(end?.55:.55),pz)}
+  solid(cx-(ax?L2/2:.18),cz-(ax?.18:L2/2),cx+(ax?L2/2:.18),cz+(ax?.18:L2/2),y,y+1.15,{noOcc:1,on:o.on})};
+ const colm=(x,z,y0,y1,c=ACC.MAR)=>{K('cyl',c,.85,y1-y0,.85,x,(y0+y1)/2,z);B(ACC.MAR2,1.15,.35,1.15,x,y0+.17,z);B(ACC.GOLD,1.05,.12,1.05,x,y0+.4,z);B(ACC.MAR2,1.15,.3,1.15,x,y1-.15,z);ccol(x,z,.55,y0,y1)};
+ const lamp=(x,y,z,c=0xffe2a0)=>{Gl('sph',c,.42,.42,.42,x,y,z);B(ACC.GOLD,.1,.5,.1,x,y+.4,z)};
+ const chand=(x,y,z,top)=>{B(ACC.GOLD,.06,top-y,.06,x,(y+top)/2,z);K('cyl',ACC.GOLD,.5,.3,.5,x,y,z);for(let i=0;i<8;i++){const a=i/8*Math.PI*2,px=x+Math.sin(a)*1.3,pz=z+Math.cos(a)*1.3;B(ACC.GOLD,.95,.07,.07,x+Math.sin(a)*.7,y,z+Math.cos(a)*.7,a+Math.PI/2);B(ACC.CRE,.1,.25,.1,px,y+.15,pz);Gl('sph',0xffd890,.2,.28,.2,px,y+.38,pz)}Gl('sph',0xfff0c8,.6,.6,.6,x,y-.35,z)};
+ const man=(key,show,x,y,z,rot,anim='Idle',ts=1,lab)=>{if(!A.ok)return null;try{const c=makeChar(key,show,1.6);c.root.position.set(ox+x,y,oz+z);c.root.rotation.y=rot;scene.add(c.root);loopTo(c,anim,0,ts);c.mixer.update(R(0,3));c.acY=y;NPCS.push(c);npcs.push(c);ccol(x,z,.6,y,y+2);
+   if(lab){const l=label(lab,'#ffe2a0',.55);l.position.set(ox+x,y+3.7,oz+z);scene.add(l);c.acL=l}return c}catch(e){console.warn('ac npc',e);return null}};
+ const statue=(key,show,x,y,z,rot,h=2.6)=>{if(!A.ok)return;try{const st=makeChar(key,show,h);const sm=new THREE.MeshPhongMaterial({color:0xd6cfbf,shininess:6,specular:0x111111,skinning:true});st.o.traverse(q=>{if(q.isMesh){q.material=sm;q.castShadow=false}});act(st,st.q?'Sword_Idle':'Cheer').play();st.mixer.update(.9);st.root.position.set(ox+x,y,oz+z);st.root.rotation.y=rot;scene.add(st.root)}catch(e){console.warn('ac estátua',e)}};
+ function finish(g,o){L.meshes(false,g);Gw.meshes(true,g);TX.mesh(g);INT.push(...ints);
+  const r=Object.assign({g,ox,oz,fl,box,col,occ,slabs,npcs,ints},o);
+  r.camF=(c,t)=>acCamF(r,c,t);r.mm=(c,s2)=>acMM(r,c,s2);return r}
+ return{K,B,Gl,solid,surf,ramp,ccol,it,slab,wseg,wallZ,wallX,rail,colm,lamp,chand,man,statue,TX,finish,fl,box,occ,slabs,npcs,ox,oz}}
+/* física por andar */
+function flG(r,x,z,ry){let best=-1e9,lo=1e9;const top=ry+.8;for(const s of r.fl){if(x<s.x1||x>s.x2||z<s.z1||z>s.z2)continue;const y=s.r?s.ya+(s.yb-s.ya)*(z-s.z1)/(s.z2-s.z1):s.dyn?s.dyn():s.y;if(y<=top){if(y>best)best=y}else if(y<lo)lo=y}return best>-1e8?best:lo<1e9?lo:0}
+function flPush(o,r,H){const y=P.pos.y;for(const b of H.box){if(y>b.y1-.25||y+1.7<b.y0||(b.on&&!b.on()))continue;const cx=clamp(o.x,b.x1,b.x2),cz=clamp(o.z,b.z1,b.z2),dx=o.x-cx,dz=o.z-cz,d=Math.hypot(dx,dz);
+  if(d<r){if(d>1e-4){o.x=cx+dx/d*r;o.z=cz+dz/d*r}else{const e=[o.x-b.x1,b.x2-o.x,o.z-b.z1,b.z2-o.z],i=e.indexOf(Math.min(...e));if(i===0)o.x=b.x1-r;else if(i===1)o.x=b.x2+r;else if(i===2)o.z=b.z1-r;else o.z=b.z2+r}}}
+ for(const c of H.col){if(y>c.y1-.25||y+1.7<c.y0)continue;const dx=o.x-c.x,dz=o.z-c.z,d=Math.hypot(dx,dz),m=r+c.r;if(d<m&&d>1e-4){o.x=c.x+dx/d*m;o.z=c.z+dz/d*m}}
+ if(H.rad){const dx=o.x-H.rad.x,dz=o.z-H.rad.z,d=Math.hypot(dx,dz),m=H.rad.r-r;if(d>m){o.x=H.rad.x+dx/d*m;o.z=H.rad.z+dz/d*m}}}
+function acCamF(r,c,t){const px=P.pos.x,pz=P.pos.z,py=P.pos.y;let ce=1e9;
+ for(const s of r.slabs){if(s.y0<py+1.8)continue;const inP=px>s.x1&&px<s.x2&&pz>s.z1&&pz<s.z2,inC=c.x>s.x1&&c.x<s.x2&&c.z>s.z1&&c.z<s.z2;if((inP||inC)&&s.y0<ce)ce=s.y0}
+ if(c.y>ce-.35)c.y=ce-.35;
+ const nb=[],mx0=Math.min(t.x,c.x)-.4,mx1=Math.max(t.x,c.x)+.4,mz0=Math.min(t.z,c.z)-.4,mz1=Math.max(t.z,c.z)+.4;
+ for(const b of r.occ){if(b.x2<mx0||b.x1>mx1||b.z2<mz0||b.z1>mz1)continue;if(t.x>b.x1-.5&&t.x<b.x2+.5&&t.z>b.z1-.5&&t.z<b.z2+.5&&t.y>b.y0-.3&&t.y<b.y1+.3)continue;nb.push(b)}
+ if(nb.length){const N=18;for(let i=2;i<=N;i++){const f=i/N,x=t.x+(c.x-t.x)*f,y=t.y+(c.y-t.y)*f,z=t.z+(c.z-t.z)*f;let hit=false;for(const b of nb)if(x>b.x1-.22&&x<b.x2+.22&&z>b.z1-.22&&z<b.z2+.22&&y>b.y0-.22&&y<b.y1+.22){hit=true;break}
+  if(hit){const k=Math.max(.08,(i-1.6)/N);c.x=t.x+(c.x-t.x)*k;c.y=t.y+(c.y-t.y)*k;c.z=t.z+(c.z-t.z)*k;break}}}
+ if(r.rad){const dx=c.x-r.rad.x,dz=c.z-r.rad.z,d=Math.hypot(dx,dz),m=r.rad.r-.3;if(d>m){c.x=r.rad.x+dx/d*m;c.z=r.rad.z+dz/d*m}}}
+function acMM(r,c,s2){const px=P.pos.x,pz=P.pos.z,y=P.pos.y+1;c.fillStyle='#3a2c22';if(r.rad){c.beginPath();c.arc((r.rad.x-px)*s2,(r.rad.z-pz)*s2,r.rad.r*s2,0,7);c.fill()}else c.fillRect((r.ox-r.W/2-px)*s2,(r.oz-r.D/2-pz)*s2,r.W*s2,r.D*s2);
+ c.fillStyle='#e8d9b8';for(const b of r.box){if(y<b.y0||y>b.y1||(b.on&&!b.on()))continue;c.fillRect((b.x1-px)*s2,(b.z1-pz)*s2,Math.max(1.2,(b.x2-b.x1)*s2),Math.max(1.2,(b.z2-b.z1)*s2))}
+ c.fillStyle='#ffd27a';for(const it of r.ints){if(Math.abs(it.y-P.pos.y)>2.4)continue;c.beginPath();c.arc((it.x-px)*s2,(it.z-pz)*s2,Math.max(1.6,.5*s2),0,7);c.fill()}}
+function acNpcVis(r){const cp=camera.position;for(const c of r.npcs){const v=Math.abs(c.acY-P.pos.y)<3.6;if(c.root.visible!==v)c.root.visible=v;if(c.acL){const l=c.acL.position,lv=v&&Math.hypot(l.x-cp.x,l.y-cp.y,l.z-cp.z)>5.5;if(c.acL.visible!==lv)c.acL.visible=lv}}}
+function acEnvIn(){hemi.color.setHex(0xfff2dc);hemi.groundColor.setHex(0xcdbda2);scene.fog.near=70;scene.fog.far=210;scene.background.setHex(0x1b1510);scene.fog.color.setHex(0x1b1510)}
+/* ---------- prédio principal ---------- */
+function acBuildMain(sp){const k=acKit(ACX,ACZ),{K,B,Gl,solid,surf,ramp,it,slab,wseg,wallZ,wallX,rail,colm,lamp,chand,man,statue,TX}=k,C=ACC,g=new THREE.Group();scene.add(g);
+ const PI=Math.PI,FY=[0,6,12];
+ /* pisos */
+ slab(-10,-24,10,24,0,C.MAR);slab(-32,-24,-10,24,0,C.WOODF);slab(10,-24,32,24,0,C.WOODF);
+ slab(-10,-24,-6,24,6,C.MAR);slab(6,-24,10,24,6,C.MAR);slab(-6,-24,6,-16,6,C.MAR);slab(-6,16,6,24,6,C.MAR);slab(-32,-24,-10,24,6,C.WOODF);slab(10,-24,32,24,6,C.WOODF);
+ slab(-10,-24,-6,24,12,C.MAR);slab(6,-24,10,24,12,C.MAR);slab(-6,-24,6,-6,12,C.MAR);slab(-32,-24,-10,24,12,C.WOODF);slab(10,-24,32,24,12,C.WOODF);
+ slab(-32.4,-24.4,32.4,24.4,18.4,0x5a4a3a,C.CEIL,true);
+ /* claraboia */
+ Gl('box',0xd8ecff,11.4,.04,29.4,0,17.92,9);for(let z=-5;z<=24;z+=3.6)B(C.DW,11.6,.22,.22,0,17.85,z);for(const x of[-2.9,0,2.9])B(C.DW,.22,.22,29.6,x,17.85,9);
+ /* piso do átrio: faixas e medalhão */
+ for(const s of[-1,1]){B(C.NAV,.3,.02,47.6,s*9.4,.012,0);B(C.GOLD,.08,.025,47.6,s*9.05,.013,0)}B(C.NAV,19,.02,.3,0,.012,23.4);
+ K('cyl',C.NAV,5.4,.02,5.4,0,.012,19.6);K('cyl',C.GOLD,4.8,.026,4.8,0,.014,19.6);K('cyl',C.MAR,4.3,.03,4.3,0,.016,19.6);for(let i=0;i<4;i++)B(C.GOLD,.28,.036,4.1,0,.02,19.6,i*PI/4);K('cyl',C.ROY,1.1,.04,1.1,0,.022,19.6);
+ B(C.ROY,3,.025,13,0,.014,12.5);for(const s of[-1,1])B(C.GOLD,.12,.03,13,s*1.5,.016,12.5);
+ /* paredes externas */
+ for(const fy of FY){const top=fy+6;wseg(-32,-24,-32,24,fy,top,{t:.8});wseg(32,-24,32,24,fy,top,{t:.8});wseg(-32,-24,32,-24,fy,top,{t:.8});wseg(-32,24,-6,24,fy,top,{t:.8});wseg(6,24,32,24,fy,top,{t:.8});
+  if(fy===0)wallX(24,-6,6,0,6,[0],{t:.8,dw:4.4,dh:4.6});else wseg(-6,24,6,24,fy,top,{t:.8,trim:false});
+  for(const s of[-1,1])for(const z of[-21,-11,-5,5,11,21]){Gl('box',0xbcd4ee,.05,2.8,2.1,s*31.57,fy+3,z);B(C.DW,.1,2.9,.1,s*31.55,fy+3,z);B(C.DW,.1,.1,2.2,s*31.55,fy+3.4,z);B(C.CRE,.3,.14,2.5,s*31.5,fy+1.55,z)}
+  for(const x of[-28,-21,-14,14,21,28])for(const s of[-1,1]){if(s>0&&fy===0&&Math.abs(x)<12)continue;Gl('box',0xbcd4ee,2.1,2.8,.05,x,fy+3,s*23.57);B(C.DW,.1,2.9,.1,x,fy+3,s*23.55);B(C.DW,2.2,.1,.1,x,fy+3.4,s*23.55)}}
+ /* vitral do átrio (norte, 2º andar) e janelões do sul */
+ for(let i=0;i<5;i++){const x=-4+i*2,c=[0x3a6ad8,0xe0b040,0xc03a4a,0xe0b040,0x3a6ad8][i];Gl('box',c,1.6,4.6,.05,x,15,-23.55);B(C.DW,.16,4.8,.12,x+1,15,-23.5)}Gl('box',0xf0d070,1.2,1.2,.06,0,17.4,-23.54);
+ for(const x of[-3.5,0,3.5]){Gl('box',0xbcd4ee,2.4,8,.05,x,12,23.57);B(C.DW,.12,8.2,.12,x+1.75,12,23.55)}B(C.DW,11,.14,.12,0,12,23.55);
+ /* paredes internas */
+ for(const fy of FY){const top=fy+5.56;for(const s of[-1,1]){wallZ(s*10,-24,24,fy,top,[-16,0,16]);if(!(fy===12&&s<0))wallX(-8,s<0?-32:10,s<0?-10:32,fy,top,[]);wallX(8,s<0?-32:10,s<0?-10:32,fy,top,[])}}
+ /* colunas e balaustradas */
+ for(const s of[-1,1])for(const z of[-16,-8,0,8,16])colm(s*6,z,0,18);
+ rail(-6,-16,-6,16,6);rail(6,-16,6,16,6);rail(-6,-16,-3.7,-16,6);rail(3.7,-16,6,-16,6);rail(-6,16,-3.7,16,6);rail(3.7,16,6,16,6);
+ rail(-6,-6,-6,24,12);rail(6,-6,6,24,12);rail(-6,-6,-3.7,-6,12);rail(3.7,-6,6,-6,12);
+ /* escadaria 1: térreo → 1º andar (maciça) */
+ {const rise=6/22,sl=Math.atan(rise),Lh=Math.hypot(22,6);ramp(-3.5,3.5,-16,6,6,0);
+  for(let i=0;i<22;i++){const top=(i+1)*rise,z=6-i-.5;B(C.MAR,7,top,1,0,top/2,z);B(C.MAR2,7.02,.05,.08,0,top-.02,z+.47);B(C.ROY,3,.04,1.01,0,top+.02,z)}
+  for(let s=0;s<8;s++){const za=6-s*2.75,zb=za-2.75,ys=s*2.75*rise;solid(-3.8,zb,3.8,za,0,ys);solid(-3.85,zb,-3.55,za,ys-.4,ys+2.75*rise+1.1,{noOcc:1});solid(3.55,zb,3.85,za,ys-.4,ys+2.75*rise+1.1,{noOcc:1})}
+  for(const s of[-1,1]){K('box',C.GOLD,.14,.14,Lh,s*3.65,3+1.02,-5,0,sl);K('box',C.MAR2,.32,.5,Lh,s*3.65,3+.2,-5,0,sl);for(let i=0;i<=22;i+=2){const z=6-i,y=i*rise;B(C.CRE,.09,.9,.09,s*3.65,y+.55,z)}B(C.MAR2,.4,1.4,.4,s*3.65,.7,6)}}
+ /* escadaria 2: 1º → 2º andar (suspensa, passa por cima da primeira) */
+ {const rise=6/22,sl=Math.atan(rise),Lh=Math.hypot(22,6);ramp(-3.5,3.5,-6,16,12,6);
+  for(let i=0;i<22;i++){const top=6+(i+1)*rise,z=16-i-.5;B(C.MAR,7,.42,1,0,top-.21,z);B(C.ROY,3,.04,1.01,0,top+.02,z)}
+  K('box',C.CRE,7.1,.35,Lh,0,9-.5,5,0,sl);
+  for(let s=0;s<8;s++){const za=16-s*2.75,zb=za-2.75,ys=6+s*2.75*rise;solid(-3.85,zb,-3.55,za,ys-.4,ys+2.75*rise+1.1,{noOcc:1});solid(3.55,zb,3.85,za,ys-.4,ys+2.75*rise+1.1,{noOcc:1})}
+  for(let q=0;q<4;q++){const za=16-q*5.5,ys=6+q*5.5*rise;solid(-3.6,za-5.5,3.6,za,ys-.75,ys+5.5*rise-.3,{noCol:1})}
+  for(const s of[-1,1]){K('box',C.GOLD,.14,.14,Lh,s*3.65,9+1.02,5,0,sl);K('box',C.MAR2,.32,.7,Lh,s*3.65,9-.15,5,0,sl);for(let i=0;i<=22;i+=2){const z=16-i,y=6+i*rise;B(C.CRE,.09,.9,.09,s*3.65,y+.55,z)}}}
+ /* estátua de Aurel, lustres, estandartes */
+ B(C.MAR2,2.6,1.1,2.6,0,.55,12.2);B(C.GOLD,2.7,.1,2.7,0,1.12,12.2);K('cyl',C.MAR,2,.25,2,0,1.25,12.2);k.ccol(0,12.2,1.5,0,4.5);statue('knight',['2H_Sword'],0,1.37,12.2,0,2.7);
+ TX.plaque('Aurel de Velmor','o primeiro a despertar a aura',0,.6,13.52,0,1.9,.48);
+ chand(0,15,2,17.6);chand(0,15,14,17.6);chand(0,10.4,-12,11.5);for(const s of[-1,1])for(const z of[-16,0,16])chand(s*21,FY[0]+4.8,z,5.5),chand(s*21,FY[1]+4.8,z,11.5),chand(s*21,FY[2]+4.8,z,17.5);
+ for(const fy of FY)for(const s of[-1,1])for(const z of[-8,8]){if(fy===0&&s<0&&z<0)continue;B(C.ROY,.06,3.4,1.5,s*9.7,fy+3.1,z);B(C.GOLD,.07,.12,1.6,s*9.7,fy+4.85,z);B(C.GOLD,.08,.6,.6,s*9.69,fy+3.5,z);K('cone',C.ROY,1.06,.6,.06,s*9.7,fy+1.15,z,0,PI);lamp(s*9.6,fy+3.4,z+3.2);lamp(s*9.6,fy+3.4,z-3.2)}
+ for(const x of[-4,4]){B(C.ROY,1.8,6,.06,x,14.4,-23.5);B(C.GOLD,1.9,.14,.07,x,17.45,-23.5);B(C.GOLD,.7,.7,.08,x,15.2,-23.48)}
+ /* bancos no átrio e quadro de avisos */
+ for(const s of[-1,1])for(const z of[-20,20]){B(C.DW,.8,.12,2.6,s*8.4,.5,z);B(C.DW,.12,.5,2.6,s*8.82,.85,z);B(C.GOLD,.84,.44,.1,s*8.4,.22,z-1.2);B(C.GOLD,.84,.44,.1,s*8.4,.22,z+1.2);solid(s*8.4-.5,z-1.4,s*8.4+.5,z+1.4,0,1,{noOcc:1})}
+ TX.board('Quadro de Avisos',['Térreo: Sala Comum · Alquimia · Refeitório','Treino · Enfermaria · Secretaria','1º andar: aulas · Salão de Provas','2º andar: Biblioteca · Clubes · Diretora · Honra'],-9.7,3,-8,PI/2,4.6,2.3,'gold');B(C.DW,.12,2.5,4.8,-9.74,3,-8);
+ it(-8.2,0,-8,'Quadro de avisos da Academia',()=>acAvisos(),2.6);
+ /* porta de entrada e saída */
+ for(const s of[-1,1])B(C.DW,.12,4.5,2.2,s*3.3,2.25,22.9,s*.9);it(0,0,22.6,'Sair da Academia',leaveHouse,2.2);
+ for(const [x,z] of[[-4.5,22],[4.5,22]]){K('cyl',C.STONE,.9,1.1,.9,x,.55,z);Gl('sph',0x8fc89a,.9,.7,.9,x,1.3,z);k.ccol(x,z,.55,0,2)}
+ /* ======= salas ======= */
+ const desk=(x,z,fy,s)=>{B(C.WOOD,.8,.07,1.6,x,fy+.78,z);for(const e of[-1,1])B(C.DW,.66,.75,.06,x,fy+.38,z+e*.74);B(C.DW,.42,.45,1.5,x-s*.75,fy+.23,z);B([0x8a2a2a,0x2a4a8a,0x2a6a3a][(Math.abs(Math.round(x*7+z*3)))%3],.32,.05,.42,x,fy+.84,z+.2);solid(x-.45-(s<0?0:.75),z-.85,x+.45+(s<0?.75:0),z+.85,fy,fy+.9,{noOcc:1})};
+ const rug=(cx,cz,fy,w,d,c=C.RED)=>{B(c,w,.03,d,cx,fy+.016,cz);B(C.GOLD,w-.4,.034,d-.4,cx,fy+.018,cz);B(c,w-.7,.038,d-.7,cx,fy+.02,cz)};
+ const shelf=(x,z,fy,ax,len,items='book',h=3.4)=>{const w=ax?len:.6,d=ax?.6:len;B(C.DW,w,h,d,x,fy+h/2,z);const n=Math.floor(len/.9);for(let lv=0;lv<4;lv++){const y=fy+.45+lv*.78;for(let i=0;i<n;i++){const f=(i+.5)/n-.5,c=items==='pot'?[0xff4a6a,0x4aa8ff,0x6aff8a,0xffd04a,0xb06aff][(i+lv)%5]:[0x8a2a2a,0x2a4a8a,0x2a6a3a,0x6a4a2a,0x5a2a6a,0x8a6a2a][(i*3+lv)%6];
+   if(items==='pot')Gl('cyl',c,.18,.32,.18,x+(ax?f*len:(Math.sign(-x)||1)*.32),y+.18,z+(ax?(Math.sign(-z)||1)*.32:f*len));else B(c,ax?.8:.22,.55,ax?.22:.8,x+(ax?f*len:(Math.sign(-x)||1)*.32),y+.3,z+(ax?(Math.sign(-z)||1)*.32:f*len))}}solid(x-w/2,z-d/2,x+w/2,z+d/2,fy,fy+h,{noOcc:1})};
+ const winBoard=(s,cz,fy,title,lines)=>{TX.board(title,lines,s*31.56,fy+2.9,cz,-s*PI/2,6.4,3.2);B(C.DW,.12,3.45,6.7,s*31.6,fy+2.9,cz);B(C.DW,.25,.08,6.4,s*31.45,fy+1.25,cz)};
+ const plaq=(s,dz,fy,t,sub)=>TX.plaque(t,sub,s*9.7,fy+3,dz+2.5,-s*PI/2,2.3,.58);
+ const classroom=(s,cz,fy,mk,stud)=>{const M=AC_MAT[mk];rug(s*21,cz,fy,10,9);winBoard(s,cz,fy,M.n,M.bd);B(C.DW,1.1,1,3.2,s*28.2,fy+.5,cz);B(C.WOOD,1.3,.08,3.4,s*28.2,fy+1.02,cz);solid(s*28.2-.7,cz-1.7,s*28.2+.7,cz+1.7,fy,fy+1.1,{noOcc:1});
+  man(M.look[0],M.look[1],s*29.7,fy,cz-1.2,-s*PI/2,'Idle',1,M.prof);it(s*26.4,fy,cz,'Aula · '+M.n,()=>acLesson(mk),3.2);
+  for(let i=0;i<3;i++)for(let j=0;j<3;j++)desk(s*(24.2-i*3.8),cz+(j-1)*4.2,fy,s);
+  if(stud)stud.forEach(([i,j,key,show,an])=>man(key,show,s*(24.2-i*3.8)-s*.9,fy,cz+(j-1)*4.2+.9,s*PI/2,an||'Idle'));
+  plaq(s,cz,fy,M.n,M.prof)};
+ /* térreo oeste */
+ {const s=-1,fy=0;// Sala Comum
+  rug(-21,-16,fy,12,10,C.ROY);B(C.STONE,1.4,3.4,4.2,-31.2,1.7,-16);B(0x2a1a12,.4,1.5,2.4,-30.5,.8,-16);Gl('box',0xff8a3a,.2,.8,1.8,-30.4,.5,-16);B(C.STONE,.9,2.2,2.2,-31.3,4.5,-16);k.solid(-32,-18.2,-30.4,-13.8,0,5,{noOcc:1});
+  for(const [x,z,ry] of[[-27,-12,PI],[-27,-20,0],[-23,-16,PI/2]]){B(C.ROY,ry===PI/2?1:3.2,.5,ry===PI/2?3.2:1,x,.35,z);B(C.ROY,ry===PI/2?.3:3.2,.8,ry===PI/2?3.2:.3,x+(ry===PI/2?-.45:0),.85,z+(ry===0?-.45:ry===PI?.45:0));solid(x-1.7,z-1.7,x+1.7,z+1.7,0,1,{noOcc:1})}
+  B(C.DW,1.6,.5,1.6,-27,.25,-16);shelf(-14,-23.4,0,true,6);man('rogue_hooded',[],-25,0,-13.5,PI*.8,'Idle');man('mage',['Spellbook'],-22.5,0,-19,-PI/2,'Interact',.6);
+  it(-24,0,-16,'Conversar com os colegas na sala comum',()=>acSalaComum(),3);plaq(s,-16,fy,'Sala Comum','descanso dos cadetes');
+  // Laboratório de Alquimia
+  winBoard(s,0,fy,AC_MAT.alquimia.n,AC_MAT.alquimia.bd);for(const z of[-4,0,4]){B(C.DW,6,1,1.4,-21,.5,z);B(0x3a3a3a,6.2,.08,1.6,-21,1.04,z);solid(-24.1,z-.8,-17.9,z+.8,0,1.1,{noOcc:1});for(const x of[-23,-19]){K('cyl',0x2a2a2a,.9,.6,.9,x,1.38,z);Gl('cyl',z<0?0x6aff8a:z>0?0xb06aff:0x4ad8ff,.75,.05,.75,x,1.7,z)}Gl('cyl',0xffd04a,.14,.3,.14,-21,1.25,z)}
+  shelf(-14,-7.4,0,true,6,'pot');shelf(-14,7.4,0,true,6,'pot');shelf(-26,7.4,0,true,6,'pot');
+  B(C.DW,1.1,1,3.2,-28.2,.5,0);B(C.WOOD,1.3,.08,3.4,-28.2,1.02,0);solid(-28.9,-1.7,-27.5,1.7,0,1.1,{noOcc:1});
+  man('mage',['Spellbook'],-29.7,0,-1.2,PI/2,'Idle',1,AC_MAT.alquimia.prof);it(-26.4,0,0,'Aula · Alquimia',()=>acLesson('alquimia'),3);it(-21,0,-2.1,'Bancada de alquimia',()=>craftHub('alq','capital'),2.4);it(-21,0,2.1,'Clube dos Alquimistas',()=>acClub('alquimistas'),2.4);
+  plaq(s,0,fy,'Laboratório de Alquimia',AC_MAT.alquimia.prof);
+  // Refeitório
+  for(const z of[12.5,19.5]){B(C.WOOD,13,.1,1.6,-19,1,z);for(const e of[-5.5,0,5.5])B(C.DW,.2,.95,1.2,-19+e,.5,z);for(const e of[-1,1])B(C.DW,13,.45,.45,-19,.23,z+e*1.25);solid(-25.6,z-1.5,-12.4,z+1.5,0,1.1,{noOcc:1});for(let i=0;i<5;i++){Gl('cyl',0xffe0a0,.2,.3,.2,-24+i*2.5,1.2,z);B(0xe8e0d0,.4,.04,.4,-23.2+i*2.5,1.06,z)}}
+  B(C.DW,1.2,1.15,7,-29.5,.58,16);B(C.WOOD,1.4,.1,7.2,-29.5,1.2,16);solid(-30.2,12.4,-28.8,19.6,0,1.2,{noOcc:1});man('barbarian',['Mug'],-30.9,0,16,PI/2,'Idle',1,'Cozinheira Brena');
+  it(-27.6,0,16,'Refeitório · refeição do dia',()=>acRefeicao(),3);plaq(s,16,fy,'Refeitório','refeições dos cadetes')}
+ /* térreo leste */
+ {const s=1,fy=0;// Salão de Treino
+  winBoard(s,-16,fy,AC_MAT.combate.n,AC_MAT.combate.bd);for(const [x,z] of[[16,-20],[16,-12]]){B(0x2f4d7a,5,.08,5,x,.04,z)}
+  for(const z of[-21,-16,-11]){K('cyl',0x8a6a3a,.5,1.8,.5,22,.9,z);K('cyl',0xc8b088,.7,.9,.7,22,1.9,z);B(0x8a6a3a,1.4,.14,.14,22,1.8,z);K('sph',0xc8b088,.5,.5,.5,22,2.6,z);k.ccol(22,z,.5,0,2.8)}
+  for(const z of[-22,-10])B(C.DW,.4,2.2,2.8,31.4,1.1,z);
+  man('barbarian',['1H_Axe','Barbarian_Round_Shield','Barbarian_Hat'],29.6,0,-17.2,-PI/2,'Idle',1,'Instrutor Varo');it(26.6,0,-16,'Aula · Estratégia e Combate',()=>acLesson('combate'),3);it(20,0,-16,'Treinar o corpo nos bonecos',()=>trainPanel(),2.6);
+  man('knight',['1H_Sword','Round_Shield'],16,0,-20,PI/2,'Idle_Combat');man('rogue_hooded',['Knife'],16,0,-12,-PI/2,'Idle_Combat');plaq(s,-16,fy,'Salão de Treino','Instrutor Varo');
+  // Enfermaria
+  for(let i=0;i<3;i++)for(const z of[-4.5,4.5]){const x=14+i*5;B(C.DW,2.2,.45,1.2,x,.23,z);B(0xf4f1ea,2.1,.25,1.1,x,.55,z);B(0xffffff,.55,.16,.8,x-.75,.74,z);B(0x9ab8d8,1.2,.06,1.12,x+.3,.7,z);solid(x-1.2,z-.7,x+1.2,z+.7,0,.9,{noOcc:1})}
+  for(let i=0;i<3;i++)B(0xe8eef4,.06,2.4,3,16.5+i*5,1.4,(i%2?-1:1)*4.5);shelf(31.4,0,0,false,5,'pot');
+  man('mage',['Spellbook'],27.8,0,1.6,-PI/2,'Idle',1,'Curandeira Miriel');it(26,0,0,'Enfermaria',()=>acEnfermaria(),3);plaq(s,0,fy,'Enfermaria','Curandeira Miriel');
+  // Secretaria
+  B(C.DW,1.2,1.15,8,26,.58,16);B(C.WOOD,1.4,.1,8.2,26,1.2,16);solid(25.3,12,26.7,20,0,1.2,{noOcc:1});shelf(20,23.4,0,true,6,'book');shelf(20,8.6,0,true,5,'book');
+  man('rogue_hooded',[],27.6,0,16,-PI/2,'Idle',1,'Secretário Albin');it(24,0,16,'Secretaria · admissão, guia e boletim',()=>acSecretaria(),3.2);
+  TX.board('Exame de Admissão',['1) Prova escrita · 12 perguntas · 9 acertos','2) Prova física na pista do pátio','3) Duelo com o Examinador Corvus','Reprovou? Nova inscrição em 5 dias'],31.56,2.9,16,-PI/2,5.6,2.8,'gold');B(C.DW,.12,3.05,5.9,31.6,2.9,16);
+  plaq(s,16,fy,'Secretaria','admissão e boletins')}
+ /* 1º andar */
+ classroom(-1,-16,6,'aura',[[0,0,'knight',['1H_Sword']],[1,2,'rogue_hooded',[]]]);classroom(-1,0,6,'mana',[[0,1,'mage',['1H_Wand']]]);classroom(-1,16,6,'historia',[[1,0,'knight',[]]]);
+ classroom(1,-16,6,'herois',[[0,2,'mage',['Spellbook']]]);classroom(1,0,6,'bestiario',[[1,1,'barbarian',[]]]);
+ for(const z of[-7,7])B(0x4a3a2a,.3,.6,.9,31.6,9.6,z);
+ {// Salão de Provas
+  const fy=6;for(let i=0;i<4;i++)for(let j=0;j<4;j++){const x=13.5+i*3.4,z=10.6+j*3.6;B(C.WOOD,.9,.07,1.1,x,fy+.78,z);B(C.DW,.8,.74,.06,x,fy+.38,z-.5);B(C.DW,.42,.45,.9,x-.7,fy+.23,z);solid(x-1,z-.6,x+.5,z+.6,fy,fy+.9,{noOcc:1})}
+  B(C.DW,1.1,1,3.2,28.2,fy+.5,16);B(C.WOOD,1.3,.08,3.4,28.2,fy+1.02,16);solid(27.5,14.3,28.9,17.7,fy,fy+1.1,{noOcc:1});
+  TX.board('Salão de Provas',['Sem consulta. Sem conversa.','Cada pergunta tem tempo contado.','Fechar a prova = entregar em branco.','Avaliação Geral: toda semana'],31.56,fy+2.9,16,-PI/2,6.4,3.2,'gold');B(C.DW,.12,3.45,6.7,31.6,fy+2.9,16);
+  man('mage',['Spellbook','Mage_Hat'],29.7,fy,14.6,-PI/2,'Idle',1,'Examinadora Lívia');it(26.4,fy,16,'Salão de Provas · provas e avaliações',()=>acProvas(),3.2);plaq(1,16,fy,'Salão de Provas','Examinadora Lívia')}
+ /* 2º andar */
+ {const fy=12;// Biblioteca (oeste, duas salas unidas)
+  for(let z=-21;z<=3;z+=4.2)shelf(-24,z,fy,true,8);shelf(-31.4,-8,fy,false,30);for(const z of[-19.5,-11.1,-2.7])shelf(-14,z,fy,true,5);
+  for(const z of[-17,-8.6]){B(C.WOOD,3,.1,1.6,-17.5,fy+.95,z);B(C.DW,2.6,.9,1.2,-17.5,fy+.45,z);solid(-19,z-.8,-16,z+.8,fy,fy+1,{noOcc:1});Gl('sph',0xffe0a0,.3,.3,.3,-17.5,fy+1.25,z)}
+  man('mage',['Spellbook_open'],-12.6,fy,-12.5,-PI/2,'Idle',1,'Bibliotecária Odette');it(-14.2,fy,-12.8,'Biblioteca: estudar magias e ofícios',()=>libAt('academia'),2.8);it(-14.2,fy,-5.2,'Ler o Guia do Candidato',()=>acGuia(),2.6);
+  TX.plaque('Biblioteca','2º andar · ala oeste',-9.7,fy+3,-13.5,PI/2,2.3,.58);
+  // Clube de Esgrima
+  for(const z of[13,19]){B(0x2f4d7a,12,.05,1.8,-21,fy+.03,z);B(0xffffff,.1,.06,1.8,-21,fy+.04,z)}for(const z of[10,22])B(C.DW,.4,2.2,2.6,-31.4,fy+1.1,z);
+  man('knight',['1H_Sword','Badge_Shield'],-24,fy,13,PI/2,'Idle_Combat',1,'Selene Valmont');man('knight',['1H_Sword'],-18,fy,13,-PI/2,'Idle_Combat');
+  it(-21,fy,16.2,'Clube de Esgrima',()=>acClub('esgrima'),3);plaq(-1,16,fy,'Clube de Esgrima','presidente: Selene Valmont');
+  // Clube dos Caçadores
+  B(C.WOOD,4,.12,3,21,fy+1,-16);B(C.DW,3.4,.95,2.4,21,fy+.48,-16);B(0xd8c49a,3.6,.02,2.6,21,fy+1.07,-16);solid(19,-17.5,23,-14.5,fy,fy+1.1,{noOcc:1});
+  for(const z of[-19,-13]){B(C.DW,.2,1.2,1,31.5,fy+3.2,z);B(0xe8e0d0,.5,.4,.5,31.2,fy+3.4,z);for(const e of[-1,1])B(0xe8e0d0,.1,1,.1,31.2,fy+4,z+e*.4)}
+  man('rogue_hooded',['Knife'],24,fy,-13.6,-PI*.7,'Idle',1,'Tavian Eldrath');it(21,fy,-13,'Clube dos Caçadores',()=>acClub('cacadores'),3);plaq(1,-16,fy,'Clube dos Caçadores','presidente: Tavian Eldrath');
+  // Gabinete da Diretora
+  rug(22,0,fy,10,8,C.ROY);B(C.DW,1.6,1.05,4.4,27.2,fy+.53,0);B(C.WOOD,1.8,.1,4.6,27.2,fy+1.1,0);solid(26.3,-2.3,28.1,2.3,fy,fy+1.2,{noOcc:1});B(C.RED,.9,2,1.2,29.6,fy+1,0);
+  shelf(31.4,-5,fy,false,4,'book');shelf(31.4,5,fy,false,4,'book');for(const z of[-3.3,3.3]){B(C.ROY,.06,3.6,1.5,31.5,fy+3.1,z);B(C.GOLD,.08,.6,.6,31.45,fy+3.5,z)}
+  man('mage',['2H_Staff','Mage_Hat'],28.8,fy,0,-PI/2,'Idle',1,'Diretora Seraphine');it(25.4,fy,0,'Falar com a Diretora Seraphine',()=>academyPanel(),3);plaq(1,0,fy,'Gabinete da Diretora','Diretora Seraphine');
+  // Salão de Honra
+  for(let i=0;i<5;i++){const x=14+i*3.6,z=21.6;B(C.MAR2,1,1.2,1,x,fy+.6,z);K('cyl',C.GOLD,.5,.5,.5,x,fy+1.45,z);K('cone',C.GOLD,.7,.5,.7,x,fy+1.95,z,0,Math.PI);B(C.GOLD,.5,.1,.5,x,fy+1.25,z);solid(x-.5,z-.5,x+.5,z+.5,fy,fy+2,{noOcc:1})}
+  TX.board('Salão de Honra',['Ranking semanal dos cadetes','1º lugar: 1 ouro · 2º: 6 prata · 3º: 3 prata','4º a 6º: 1 prata','Provas, avaliações, duelos e clubes contam'],31.56,fy+2.9,16,-PI/2,6.4,3.2,'gold');B(C.DW,.12,3.45,6.7,31.6,fy+2.9,16);
+  statue('knight',['1H_Sword','Knight_Helmet'],27,fy+.9,12,-PI/2,2.2);B(C.MAR2,1.6,.9,1.6,27,fy+.45,12);k.ccol(27,12,1,fy,fy+3);it(24,fy,16,'Salão de Honra · ranking semanal',()=>acHonra(),3.2);plaq(1,16,fy,'Salão de Honra','ranking e prêmios')}
+ /* placas da galeria e do 2º andar */
+ TX.plaque('1º andar','salas de aula',0,9.4,-23.55,0,2.6,.65);
+ for(const fy of[6,12])for(const s of[-1,1])for(const z of[-12,4]){B(C.DW,.6,.45,2.2,s*9.3,fy+.23,z);solid(s*9.3-.35,z-1.1,s*9.3+.35,z+1.1,fy,fy+.6,{noOcc:1})}
+ man('knight',['1H_Sword'],-8,6,-20,PI/2,'Idle');man('mage',['1H_Wand'],8,12,20,-PI/2,'Idle');man('rogue_hooded',[],7.2,0,-13,-PI*.6,'Idle');
+ const r=k.finish(g,{W:64,D:48,H:18.2,spawn:[ACX,0,ACZ+20],env:acEnvIn,tick:()=>acNpcVis(r)});return r}
+/* ---------- Torre de Magia ---------- */
+const LIFT={y:0,to:0,mv:false,m:null},TFLN=['Saguão','Sala de Runas','Biblioteca Arcana','Câmara de Mana','Observatório'];
+function acBuildTower(sp){const k=acKit(TWX,TWZ),{K,B,Gl,solid,surf,it,slab,rail,lamp,man,TX}=k,C=ACC,g=new THREE.Group();scene.add(g);const R0=11,FH=7,NF=5,PI=Math.PI,HT=NF*FH+3;
+ for(let i=0;i<24;i++){const a=i/24*PI*2,sw=2*(R0+.4)*Math.tan(PI/24)+.06;K('box',C.TST,sw,HT,.8,Math.sin(a)*(R0+.4),HT/2,Math.cos(a)*(R0+.4),a);
+  for(let f=0;f<NF;f++){const fy=f*FH,sx=Math.sin(a)*(R0-.02),sz=Math.cos(a)*(R0-.02);K('box',0x2e2840,sw,1.1,.12,sx,fy+.55,sz,a);K('box',C.GOLD,sw,.08,.14,sx,fy+1.13,sz,a);if(i%3===1)Gl('box',f===4?0x9a8aff:0x9fb8ff,1.5,2.8,.06,Math.sin(a)*(R0-.04),fy+3.3,Math.cos(a)*(R0-.04),a)}}
+ slab(-R0,-R0,R0,R0,0,C.TFL);for(let f=1;f<NF;f++){const fy=f*FH;slab(-R0,-R0,R0,-2.6,fy,C.TFL,0xd8d0e8);slab(-R0,2.6,R0,R0,fy,C.TFL,0xd8d0e8);slab(-R0,-2.6,-2.6,2.6,fy,C.TFL,0xd8d0e8);slab(2.6,-2.6,R0,2.6,fy,C.TFL,0xd8d0e8)}
+ for(let f=0;f<NF;f++){const fy=f*FH;for(let i=0;i<32;i++){const a=i/32*PI*2;Gl('box',f===3?0x4ad8ff:0x8a6aff,1.2,.03,.16,Math.sin(a)*8.6,fy+.02,Math.cos(a)*8.6,a)}
+  if(f>0){for(const [x1,z1,x2,z2] of[[-2.75,-2.75,2.75,-2.75],[-2.75,-2.75,-2.75,2.75],[2.75,-2.75,2.75,2.75],[-2.75,2.75,-1.3,2.75],[1.3,2.75,2.75,2.75]])rail(x1,z1,x2,z2,fy,{hc:C.GOLD});solid(-1.3,2.55,1.3,2.95,fy,fy+1.2,{noOcc:1,on:()=>Math.abs(LIFT.y-fy)>.3||LIFT.mv});
+   for(const [w,d,x,z] of[[5.4,.14,0,-2.68],[5.4,.14,0,2.68],[.14,5.4,-2.68,0],[.14,5.4,2.68,0]])Gl('box',0xb08aff,w,.05,d,x,fy+.02,z)}
+  it(0,fy,4.3,'Disco levitador · '+TFLN[f],()=>acLift(f),2.1);for(const a of[.8,2.35,3.9,5.5])lamp(Math.sin(a)*10.4,fy+3.6,Math.cos(a)*10.4,0xc8b8ff)}
+ /* disco levitador */
+ {const dg=new THREE.Group();const d=new THREE.Mesh(new THREE.CylinderGeometry(2.3,2.3,.3,24),new THREE.MeshLambertMaterial({color:0x3a2e5a}));d.position.y=-.09;dg.add(d);const rm=new THREE.Mesh(new THREE.CylinderGeometry(2.38,2.38,.08,24),new THREE.MeshBasicMaterial({color:0xb08aff}));rm.position.y=.02;dg.add(rm);
+  const ru=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.4,.02,6),new THREE.MeshBasicMaterial({color:0xe0d0ff}));ru.position.y=.07;dg.add(ru);dg.position.set(TWX,LIFT.y,TWZ);g.add(dg);LIFT.m=dg;
+  k.fl.push({x1:TWX-2.3,x2:TWX+2.3,z1:TWZ-2.3,z2:TWZ+2.3,dyn:()=>LIFT.y+.06})}
+ /* 0: Saguão */
+ for(let i=0;i<6;i++){const a=PI/6+i*PI/3;if(Math.abs(Math.cos(a))>.8&&Math.cos(a)>0)continue;const x=Math.sin(a)*7.4,z=Math.cos(a)*7.4;K('cyl6',C.STONE,1.2,1,1.2,x,.5,z);Gl('oct',0x8fd0ff,.9,2.2,.9,x,2.2,z);k.ccol(x,z,.8,0,3.4)}
+ B(C.DW,2.6,4,.3,0,2,R0-.2);B(C.GOLD,2.9,.2,.34,0,4.1,R0-.2);it(0,0,10.2,'Sair da Torre de Magia',leaveHouse,1.5);
+ man('knight',['2H_Sword','Knight_Helmet'],-3.2,0,8.2,PI*.85,'Idle',1,'Guardião da Torre');TX.board('Torre de Magia',['4 · Observatório','3 · Câmara de Mana','2 · Biblioteca Arcana','1 · Sala de Runas (Arquimaga Nyssa)'],0,3,-R0+.25,0,5,2.5,'gold');
+ /* 1: Sala de Runas */
+ {const fy=FH;TX.board(AC_MAT.runas.n,AC_MAT.runas.bd,0,fy+3,-R0+.25,0,6,3);for(const [x,z] of[[-6.5,-2.5],[-6.5,1.5],[6.5,-2.5],[6.5,1.5],[-4.5,6],[4.5,6]]){B(C.WOOD,1.6,.07,.8,x,fy+.78,z);B(C.DW,1.4,.74,.06,x,fy+.38,z);solid(x-.85,z-.5,x+.85,z+.5,fy,fy+.9,{noOcc:1})}
+  for(let i=0;i<6;i++){const a=i/6*PI*2;Gl('box',0xd8a0ff,6.2,.03,.12,Math.sin(a)*1.8,fy+.03,-7+Math.cos(a)*1.8,a+PI/2)}
+  man('mage',['2H_Staff','Mage_Hat'],0,fy,-8.6,0,'Spellcasting',.5,'Arquimaga Nyssa');it(0,fy,-6,'Aula · Runas e Feitiçaria',()=>acLesson('runas'),3)}
+ /* 2: Biblioteca Arcana */
+ {const fy=FH*2;for(let i=0;i<8;i++){const a=i/8*PI*2+PI/8;if(Math.cos(a)>.7)continue;const cx=Math.sin(a)*7.2,cz=Math.cos(a)*7.2;K('box',C.DW,.7,4,4.6,cx,fy+2,cz,a);for(let lv=0;lv<4;lv++)for(const sd of[-1,1])K('box',[0x5a2a6a,0x2a4a8a,0x8a2a2a,0x2a6a3a][(i+lv)%4],.2,.55,4.2,cx+Math.cos(a)*sd*.42,fy+.5+lv*.9,cz-Math.sin(a)*sd*.42,a);for(const rr of[5.4,7.2,9])k.ccol(Math.sin(a)*rr,Math.cos(a)*rr,.75,fy,fy+4)}
+  Gl('oct',0xc8b0ff,.8,1.2,.8,0,fy+5.5,-7);man('mage',['Spellbook_open'],0,fy,-6.5,0,'Idle',1,'Arquivista Corvel');it(0,fy,-4.6,'Biblioteca Arcana: estudar magias',()=>libAt('academia'),2.8)}
+ /* 3: Câmara de Mana */
+ {const fy=FH*3;for(let i=0;i<8;i++){const a=i/8*PI*2;if(Math.cos(a)>.7)continue;K('cyl',0x3a5a8a,1.1,.2,1.1,Math.sin(a)*5.8,fy+.1,-1+Math.cos(a)*5.8)}
+  const cr=new THREE.Mesh(AC_G.oct,new THREE.MeshBasicMaterial({color:0x6ae0ff}));cr.scale.set(1.8,3.4,1.8);cr.position.set(TWX,fy+3.6,TWZ-7.2);g.add(cr);k.cr=cr;Gl('cyl',0x2a8aaa,2.4,.05,2.4,0,fy+.03,-7.2);
+  man('mage',['Spellbook'],-3.6,fy,-6.4,PI/2,'Sit_Floor_Idle',.5,'Mestre Ilian');it(0,fy,-4.4,'Meditação guiada na Câmara de Mana',()=>acMedTorre(),3)}
+ /* 4: Observatório */
+ {const fy=FH*4;const dm=new THREE.Mesh(new THREE.SphereGeometry(R0+.2,24,10,0,PI*2,0,PI/2),new THREE.MeshBasicMaterial({color:0x101830,side:THREE.BackSide}));dm.position.set(TWX,fy+FH-.2,TWZ);g.add(dm);
+  for(let i=0;i<140;i++){const a=Math.random()*PI*2,e=Math.acos(Math.random()*.92),rr=R0-.1;Gl('box',i%9?0xffffff:0xffe0a0,.08,.08,.08,Math.sin(e)*Math.sin(a)*rr,fy+FH-.2+Math.cos(e)*rr,Math.sin(e)*Math.cos(a)*rr)}
+  K('cyl',0xb08a3a,.8,5.2,.8,4.4,fy+3,-5,0,-.75);K('cyl',0x2a2a2a,.5,.4,.5,4.4,fy+1,-3.2);for(const a of[0,2.1,4.2])K('box',C.DW,.1,2,.1,4.4+Math.sin(a)*.5,fy+1,-3.6+Math.cos(a)*.5);k.ccol(4.4,-4,1,fy,fy+3);
+  man('mage',['1H_Wand'],-4,fy,-5.5,PI*.2,'Idle',1,'Ise · Astronomia');it(-2.4,fy,-4,'Clube de Astronomia Arcana',()=>acClub('astronomia'),2.8);it(3,fy,-2.4,'Observar as estrelas pelo telescópio',()=>acEstrelas(),2.4)}
+ const r=k.finish(g,{W:22.8,D:22.8,H:HT+FH,rad:{x:TWX,z:TWZ,r:R0-.1},spawn:[TWX,0,TWZ+7.6],env:acEnvIn,tick:dt=>acTowerTick(r,dt)});r.cr=k.cr;return r}
+function acTowerTick(r,dt){acNpcVis(r);if(r.cr){r.cr.rotation.y+=dt*.6;r.cr.position.y=FHc(3)+3.6+Math.sin(clock*1.3)*.25}
+ if(LIFT.mv){const d=LIFT.to-LIFT.y,st=Math.sign(d)*Math.min(Math.abs(d),4.2*dt);LIFT.y+=st;const dx=P.pos.x-TWX,dz=P.pos.z-TWZ,dd=Math.hypot(dx,dz);if(dd>1.5){P.pos.x=TWX+dx/dd*1.5;P.pos.z=TWZ+dz/dd*1.5}
+  if(Math.random()<dt*14)emit(SP,TWX+R(-2,2),LIFT.y+.1,TWZ+R(-2,2),2,0xb08aff,1.2,.6,1.5);if(Math.abs(LIFT.to-LIFT.y)<1e-3){LIFT.mv=false;LIFT.y=LIFT.to;const f=Math.round(LIFT.y/7);msg(`${TFLN[f]} (${f?f+'º andar':'térreo'}).`)}}
+ if(LIFT.m)LIFT.m.position.y=LIFT.y}
+const FHc=f=>f*7;
+function acLift(f){if(LIFT.mv)return;openPanel('Disco levitador',`<p>O disco flutua pelo poço central da torre. Escolha o andar.</p>${TFLN.map((n,i)=>`<div class="row"><div class="t"><b>${i?i+'º andar':'Térreo'} · ${n}</b><small>${['Entrada e guardião','Aulas de Runas e Feitiçaria','Magias avançadas até o 9º Círculo','Meditação guiada (uma vez por dia)','Clube de Astronomia (à noite)'][i]}</small></div><button data-act="go" data-v="${i}" ${i===f?'disabled':''}>${i===f?'Você está aqui':'Ir'}</button></div>`).join('')}`,
+ {go(v){const to=+v;if(to===f)return;closePanel();LIFT.y=f*7;LIFT.to=to*7;LIFT.mv=true;P.pos.set(TWX,f*7+.06,TWZ);P.vx=P.vz=0;P.vy=0;P.air=false;sfx('cast');msg(to>f?'O disco se ergue pelo poço da torre...':'O disco desce devagar...')}})}
+/* ---------- entrar ---------- */
+function acDoor(lab,f){return Object.assign([lab,()=>{}],{ent:f})}
+function acEnterMain(d){enterHouse({key:'ac-main',nm:'Academia Real de Aurélia',sub:'Térreo · a escadaria central leva às salas de aula',kind:'academia',x:d.x,z:d.z,rot:d.rot,build:acBuildMain,fn:['',()=>{}]})}
+function acEnterTower(d){enterHouse({key:'ac-torre',nm:'Torre de Magia',sub:'Use o disco levitador no centro para subir',kind:'torre',x:d.x,z:d.z,rot:d.rot,build:acBuildTower,fn:['',()=>{}]})}
+/* ---------- estado ---------- */
+function acS(){if(!S.ac)S.ac={st:(S.duelA||0)>0?'aluno':'cand',fase:0,ban:0,mat:{},ld:{d:-1,n:0},club:null,clubD:-1,fis:0,fisP:0,wk:-1,av:-1,ref:-1,med:-1,pts:0,ent:S.day};return S.ac}
+const acAluno=()=>acS().st==='aluno';
+function acScore(){const a=acS();let s=(a.pts||0)+(a.fisP||0)+(S.duelA||0)*25;for(const k in a.mat)s+=a.mat[k].nota||0;return Math.round(s)}
+function acRank(){const a=acS(),d=Math.max(0,S.day-(a.ent||0));const L=AC_COLEGAS.map(([n,b,r,c])=>({n,s:Math.round(Math.min(c,b+r*d))}));L.push({n:S.name+' (você)',s:acScore(),me:1});L.sort((p,q)=>q.s-p.s);return L}
+function acBoletim(){const a=acS();if(a.st!=='aluno')return`<p class="dim"><small>Boletim: só para alunos matriculados.</small></p>`;
+ return`<h3>Boletim</h3><div class="list">${AC_ORD.map(k=>{const M=AC_MAT[k],m=a.mat[k]||{};return`<div class="row"><div><b>${esc(M.n)}</b><small>${esc(M.prof)} · ${esc(M.sala)}</small></div><span>${m.nota?`<b style="color:#8fe08a">${m.nota}</b>`:`aulas ${m.aulas||0}/4`}</span></div>`}).join('')}</div><div class="grid2"><div class="kv"><span>Pontos no ranking</span><b>${acScore()}</b></div><div class="kv"><span>Clube</span><b>${a.club?esc(AC_CLUBES[a.club].n):'—'}</b></div><div class="kv"><span>Melhor tempo na pista</span><b>${a.fis?a.fis.toFixed(1)+' s':'—'}</b></div><div class="kv"><span>Matérias aprovadas</span><b>${AC_ORD.filter(k=>(a.mat[k]||{}).nota).length}/8</b></div></div>`}
+/* ---------- provas (perguntas com tempo) ---------- */
+let QZ=null;
+function acShuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function quiz(o){const sel=acShuf(o.qs).slice(0,o.n).map(q=>{const op=acShuf(q.slice(1,5).map((t,k)=>({t,c:k===0})));return{q:q[0],op,a:op.findIndex(x=>x.c)}});QZ=Object.assign({},o,{sel,i:0,ok:0,tm:0,t0:0,lock:0});qzShow()}
+function qzShow(){const z=QZ;if(!z)return;const q=z.sel[z.i];clearInterval(z.tm);
+ openPanel(z.title,`<div class="qzh"><span>Pergunta <b>${z.i+1}</b> de ${z.sel.length}</span><span>Acertos <b>${z.ok}</b> · precisa <b>${z.need}</b></span></div><div class="qzbar"><i id="qzb"></i></div><p class="qzq">${esc(q.q)}</p><div class="qzo">${q.op.map((o,k)=>`<button data-act="qa" data-v="${k}">${String.fromCharCode(65+k)}) ${esc(o.t)}</button>`).join('')}</div><p class="dim"><small>${z.secs} segundos por pergunta. Fechar a janela entrega a prova em branco.</small></p>`,{qa:v=>qzAns(+v)});
+ z.t0=performance.now();z.lock=0;z.tm=setInterval(()=>{if(QZ!==z){clearInterval(z.tm);return}const f=1-(performance.now()-z.t0)/1000/z.secs,b=document.getElementById('qzb');if(b){b.style.width=Math.max(0,f*100)+'%';b.style.background=f<.3?'#e0533a':'#d9b25f'}if(f<=0)qzAns(-1)},100)}
+function qzAns(k){const z=QZ;if(!z||z.lock)return;z.lock=1;clearInterval(z.tm);const q=z.sel[z.i],ok=k===q.a;if(ok){z.ok++;sfx('coin')}else sfx('hurt');
+ pc.querySelectorAll('.qzo button').forEach((b,i)=>{b.disabled=true;if(i===q.a)b.classList.add('qok');else if(i===k)b.classList.add('qno')});
+ if(k<0){const p=pc.querySelector('.qzq');if(p)p.insertAdjacentHTML('afterend','<p style="color:#ff8a6a"><b>Tempo esgotado!</b></p>')}
+ setTimeout(()=>{if(QZ!==z)return;z.i++;if(z.i>=z.sel.length){QZ=null;pnl.style.display='none';paused=false;z.end(z.ok>=z.need,z.ok,z.sel.length)}else qzShow()},ok?700:1500)}
+function qzAbort(){const z=QZ;QZ=null;clearInterval(z.tm);setTimeout(()=>z.end(false,z.ok,z.sel.length,true),60)}
+function acAllQs(){let a=AC_ENTRADA.slice();for(const k of AC_ORD)a=a.concat(AC_MAT[k].qs);return a}
+/* ---------- painéis ---------- */
+function acGuia(){openPanel('Guia do Candidato',AC_GUIA+`<p class="dim"><small>As provas das matérias (depois da admissão) cobram o que os professores ensinam em aula. Preste atenção nos nomes, datas e números.</small></p>`)}
+function acNotAluno(){openPanel('Academia Real',`<p>“A Arena de ranking e o sparring são só para <b>cadetes matriculados</b>.”</p><p>Para entrar na Academia é preciso passar no <b>exame de admissão</b>: prova escrita, prova física e um duelo. A inscrição é na <b>Secretaria</b>, no térreo do prédio principal (ala leste).</p>`)}
+function acAvisos(){const a=acS();openPanel('Quadro de avisos',`<h3>Mapa da Academia</h3><div class="list">
+ <div class="row"><div><b>Térreo</b><small>Oeste: Sala Comum · Laboratório de Alquimia · Refeitório<br>Leste: Salão de Treino (Varo) · Enfermaria · Secretaria</small></div></div>
+ <div class="row"><div><b>1º andar</b><small>Oeste: Teoria da Aura · Teoria da Mana · História de Aurélia<br>Leste: Heróis e Lendas · Bestiário e Dungeons · Salão de Provas</small></div></div>
+ <div class="row"><div><b>2º andar</b><small>Oeste: Biblioteca · Clube de Esgrima<br>Leste: Clube dos Caçadores · Gabinete da Diretora · Salão de Honra</small></div></div>
+ <div class="row"><div><b>Torre de Magia</b><small>Prédio a leste do pátio. Runas e Feitiçaria (1º andar), Biblioteca Arcana, Câmara de Mana e Observatório.</small></div></div></div>
+ <h3>Avisos</h3><p>• Aulas das <b>7h às 19h</b>, no máximo <b>3 por dia</b>.<br>• Depois de 4 aulas, o professor aplica a <b>prova da matéria</b>: 8 perguntas, precisa de 6.<br>• <b>Avaliação Geral</b> toda semana no Salão de Provas, com prêmio em moedas.<br>• <b>Ranking semanal</b> no Salão de Honra: 1º lugar ganha 1 ouro.<br>• <b>Prova física</b> na pista do pátio (marcador azul na avenida).<br>• O refeitório serve uma refeição por dia aos alunos.</p>
+ ${a.st==='aluno'?'':'<p><b style="color:#ffcf3f">Ainda não é aluno? Inscreva-se no exame na Secretaria (térreo, ala leste).</b></p>'}`)}
+function acSecretaria(){const a=acS(),age=ageOf();let h='';const acts={guia:()=>acGuia()};
+ if(a.st==='aluno')h=`<p>Secretário Albin: “Matrícula ativa, cadete ${esc(S.name)}.”</p>${acBoletim()}`;
+ else if(age<12)h=`<p>“A Academia aceita candidatos a partir de <b>12 anos</b>. Você tem ${Math.floor(age)}. Leia o guia e volte depois.”</p>`;
+ else if(S.day<(a.ban||0))h=`<p>“Você foi reprovado no exame. Nova inscrição a partir do <b>dia ${a.ban}</b> (hoje é dia ${S.day}). Estude o guia.”</p>`;
+ else if(!a.fase){h=`<p>Secretário Albin: “O exame de admissão tem três fases, e é difícil de verdade: a maioria não passa da prova escrita. Leia o Guia do Candidato antes.”</p>
+  <div class="row"><div class="t"><b>Inscrever-se no exame de admissão</b><small>1) prova escrita · 2) prova física na pista · 3) duelo com o Examinador Corvus. Reprovou em qualquer fase: 5 dias de espera.</small></div><span class="price">${$m(AC_TAXA)}</span><button data-act="ins" ${S.gold<AC_TAXA?'disabled':''}>Inscrever</button></div>`;
+  acts.ins=()=>{if(S.gold<AC_TAXA)return;S.gold-=AC_TAXA;a.fase=1;save();closePanel();msg('Inscrição feita! A prova escrita é no Salão de Provas, 1º andar, ala leste.')}}
+ else h=`<p>“Sua inscrição está ativa.”</p><p><b>Próxima fase:</b> ${['','prova escrita no Salão de Provas (1º andar, ala leste)','prova física na pista do pátio: saia do prédio e siga a avenida até o marcador azul','duelo com o Examinador Corvus, na Arena, a oeste do pátio'][a.fase]}.</p>`;
+ openPanel('Secretaria da Academia',h+`<div class="btns"><button data-act="guia">Ler o Guia do Candidato</button></div>`,acts)}
+function acProvas(){const a=acS();
+ if(a.st!=='aluno'){if(a.fase===1)return openPanel('Salão de Provas',`<p>Examinadora Lívia: “Prova escrita de admissão. <b>12 perguntas</b>, <b>20 segundos</b> cada. Precisa acertar <b>9</b>. Sem consulta. Fechar a prova é entregar em branco.”</p><div class="btns"><button data-act="go">Começar a prova</button></div>`,{go:()=>quiz({title:'Prova escrita de admissão',qs:AC_ENTRADA,n:12,need:9,secs:20,end:acEntRes})});
+  return openPanel('Salão de Provas',`<p>“Aqui se fazem as provas da Academia. Candidatos precisam se inscrever antes na <b>Secretaria</b> (térreo, ala leste).”</p>`)}
+ const wk=Math.floor(S.day/7),done=a.av===wk;
+ openPanel('Salão de Provas · Avaliação Geral',`<p>Examinadora Lívia: “Toda semana há uma Avaliação Geral com perguntas de <b>todas as matérias</b>. 16 perguntas, 15 segundos cada. Só uma tentativa por semana.”</p>
+ <div class="grid2"><div class="kv"><span>15 ou 16 acertos</span><b>${$m(1000)}</b></div><div class="kv"><span>13 ou 14</span><b>${$m(500)}</b></div><div class="kv"><span>11 ou 12</span><b>${$m(200)}</b></div><div class="kv"><span>Ranking</span><b>+5 por acerto</b></div></div>
+ ${done?`<p class="dim">Você já fez a avaliação desta semana (${a.avOk||0}/16). A próxima abre no dia ${(wk+1)*7}.</p>`:''}<div class="btns"><button data-act="go" ${done?'disabled':''}>Fazer a avaliação</button></div>`,
+ {go:()=>{if(a.av===wk)return;a.av=wk;save();quiz({title:'Avaliação Geral',qs:acAllQs(),n:16,need:11,secs:15,end:(w,ok,n,ab)=>{a.avOk=ok;a.pts=(a.pts||0)+ok*5;const pr=ok>=15?1000:ok>=13?500:ok>=11?200:0;S.gold+=pr;save();
+   openPanel('Avaliação Geral · resultado',`<p>${ab?'Você entregou a prova antes do fim. ':''}Acertos: <b>${ok}/${n}</b>.</p>${pr?`<p><b style="color:#ffcf3f">Prêmio: ${$m(pr)}</b></p>`:'<p>Sem prêmio desta vez. Estude as aulas e tente na próxima semana.</p>'}<p class="dim">+${ok*5} pontos no ranking semanal.</p>`)}})}})}
+function acEntRes(win,ok,n,ab){const a=acS();if(win){a.fase=2;save();sfx('lvl');openPanel('Aprovado na prova escrita!',`<p>Você acertou <b>${ok} de ${n}</b>.</p><p><b>Fase 2: prova física.</b> Saia do prédio e vá até o <b>marcador azul</b> na avenida do pátio. Você vai correr uma volta pela pista contra o relógio, passando por todos os postos. Corra (Shift ou o botão de corrida) e não perca tempo.</p>`)}
+ else{a.fase=0;a.ban=S.day+5;save();openPanel('Reprovado',`<p>${ab?'Você entregou a prova em branco. ':''}Acertos: <b>${ok} de ${n}</b> (precisava de 9).</p><p>“Estude o Guia do Candidato. Nova inscrição a partir do <b>dia ${a.ban}</b>.”</p>`)}}
+/* prova física: pista do pátio */
+const RUNP=[[430,-350],[452,-380],[452,-450],[430,-500],[395,-505],[350,-490],[312,-450],[312,-380],[350,-350],[400,-345]];
+let RUN=null,RUNM=null;
+function runLen(){let L=0;const p=RUNP.concat([RUNP[0]]);for(let i=1;i<p.length;i++)L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return L}
+function runPanel(){const a=acS(),lim=Math.round(runLen()/10.5*1.18+4);
+ if(a.st!=='aluno'&&a.fase!==2)return openPanel('Pista do pátio',`<p>Fiscal da pista: “Esta é a pista da <b>prova física</b>. Candidatos correm aqui depois de passar na prova escrita. Alunos podem treinar quando quiserem.”</p>`);
+ const exam=a.st!=='aluno';openPanel(exam?'Prova física de admissão':'Pista do pátio · treino',`<p>Uma volta pela pista, passando pelos <b>10 postos</b> marcados por uma coluna de luz azul, e de volta à largada. Tempo limite: <b>${lim} segundos</b>. Só vale a pé: montar no cavalo desclassifica.</p>${exam?'<p><b style="color:#ffcf3f">Se estourar o tempo, você reprova no exame.</b></p>':`<p class="dim">Seu melhor tempo: ${a.fis?a.fis.toFixed(1)+' s':'—'}. Tempos melhores rendem pontos no ranking.</p>`}<div class="btns"><button data-act="go">Largar!</button></div>`,{go(){closePanel();runStart(exam,lim)}})}
+function runStart(exam,lim){if(P.ride)dismount(true);P.pos.set(RUNP[0][0],height(RUNP[0][0],RUNP[0][1]),RUNP[0][1]);RUN={i:1,t:0,lim,exam};
+ if(!RUNM){RUNM=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.4,34,18,1,true),new THREE.MeshBasicMaterial({color:0x7cc8ff,transparent:true,opacity:.38,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));scene.add(RUNM)}
+ runMark();let h=$('#acHud');if(!h){h=document.createElement('div');h.id='acHud';document.body.appendChild(h)}h.style.display='block';sfx('open');msg('Valendo! Corra até a coluna de luz azul.')}
+function runMark(){const p=RUNP[RUN.i%RUNP.length];RUNM.position.set(p[0],height(p[0],p[1])+16,p[1]);RUNM.visible=true}
+function runEnd(ok,why){const R0=RUN;RUN=null;if(RUNM)RUNM.visible=false;const h=$('#acHud');if(h)h.style.display='none';const a=acS();
+ if(R0.exam){if(ok){a.fase=3;save();sfx('lvl');openPanel('Aprovado na prova física!',`<p>Tempo: <b>${R0.t.toFixed(1)} s</b> (limite ${R0.lim} s).</p><p><b>Fase 3: prova prática.</b> Vá à <b>Arena</b>, a oeste do pátio, e fale com o <b>Examinador Corvus</b>. É um duelo de verdade: ninguém morre, mas quem cai perde.</p>`)}
+  else{a.fase=0;a.ban=S.day+5;save();openPanel('Reprovado na prova física',`<p>${esc(why)}</p><p>Nova inscrição a partir do <b>dia ${a.ban}</b>.</p>`)}return}
+ if(ok){const best=!a.fis||R0.t<a.fis;if(best)a.fis=R0.t;const p=clamp(Math.round((R0.lim-R0.t)*5),0,150);const gain=Math.max(0,p-(a.fisP||0));a.fisP=Math.max(a.fisP||0,p);S.hpMax+=.3;S.fatigue=Math.min(100,S.fatigue+10);save();
+  openPanel('Volta completa!',`<p>Tempo: <b>${R0.t.toFixed(1)} s</b>${best?' · <b style="color:#ffcf3f">novo recorde!</b>':''}</p><div class="grid2"><div class="kv"><span>Vida máx.</span><b>+0.30</b></div><div class="kv"><span>Pontos no ranking</span><b>${gain?'+'+gain:'—'}</b></div></div>`)}
+ else msg(why)}
+function runTick(dt){const R0=RUN;R0.t+=dt;if(HOUSE||inDung>=0||DUEL)return runEnd(false,'Você saiu da pista.');if(P.ride)return runEnd(false,'Montar no cavalo desclassifica.');
+ const p=RUNP[R0.i%RUNP.length];if(Math.hypot(P.pos.x-p[0],P.pos.z-p[1])<4.5){sfx('coin');R0.i++;if(R0.i>RUNP.length)return runEnd(true);runMark()}
+ if(R0.t>R0.lim)return runEnd(false,`O tempo acabou (${R0.lim} s).`);const h=$('#acHud');if(h){const s=`Prova física · posto ${Math.min(R0.i,RUNP.length)}/${RUNP.length}${R0.i>=RUNP.length?' (largada)':''} · ${R0.t.toFixed(1)} / ${R0.lim} s`;if(h.textContent!==s)h.textContent=s}}
+/* prova prática: duelo com Corvus */
+const AC_CORV={n:'Examinador Corvus',t:'examinador da Academia',r:3,key:'knight',show:['1H_Sword','Rectangle_Shield','Knight_Helmet'],hp:155,dmg:11,spd:5.4,blk:.32,aura:.35,ac:0x7cc0ff,gold:0};
+function acCorvus(){const a=acS();if(a.st==='aluno')return openPanel('Examinador Corvus',`<p>“Cadete ${esc(S.name)}. Continue treinando. Na Arena a lista de ranking espera por você.”</p>`);
+ if(a.fase!==3)return openPanel('Examinador Corvus',`<p>“Eu aplico a prova prática do exame de admissão. Primeiro passe na prova escrita e na prova física. A inscrição é na Secretaria.”</p>`);
+ openPanel('Prova prática · Examinador Corvus',`<p>“Última fase. Um duelo de verdade contra mim. Se cair, reprova. Se eu me render, você é cadete da Academia Real.”</p><div class="grid2"><div class="kv"><span>Vida</span><b>${AC_CORV.hp}</b></div><div class="kv"><span>Escudo</span><b>bloqueia bastante</b></div></div><p class="dim">Dica da aula de combate: role ou bloqueie quando ele preparar o golpe e contra-ataque logo depois.</p><div class="btns"><button data-act="go">Duelar</button></div>`,{go:()=>startDuel(AC_CORV,{x:370,z:-430,r:14},'exame',0)})}
+function acDuelRes(win){const a=acS();if(win){a.st='aluno';a.ent=S.day;a.fase=0;S.gold+=500;save();sfx('lvl');openPanel('Aprovado! Bem-vindo à Academia Real',`<p>Corvus guarda a espada: “Passou. Bem-vindo, cadete.”</p><p>Você agora é <b>aluno da Academia Real de Aurélia</b>. A Diretora Seraphine mandou uma bolsa de boas-vindas: <b>${$m(500)}</b>.</p><p>Agora você pode: assistir às <b>aulas</b> das 8 matérias (7h às 19h), fazer as <b>provas</b>, a <b>Avaliação Geral</b> semanal, entrar num <b>clube</b>, dormir no <b>dormitório</b> de graça, comer no <b>refeitório</b> e lutar no <b>ranking da Arena</b>.</p>`)}
+ else{a.fase=0;a.ban=S.day+5;save();openPanel('Reprovado na prova prática',`<p>Corvus: “Ainda não. Volte mais forte.”</p><p>Nova inscrição a partir do <b>dia ${a.ban}</b>.</p>`)}}
+/* aulas */
+function acLesson(k){const a=acS(),M=AC_MAT[k];if(a.st!=='aluno')return openPanel(M.prof,`<p>“Minhas aulas são para alunos matriculados. Faça o exame de admissão na Secretaria.”</p>`);
+ const m=a.mat[k]||(a.mat[k]={aulas:0,nota:0,retry:-1}),hr=S.hr||0,today=a.ld.d===S.day?a.ld.n:0;
+ const head=`<p class="dim"><small>${esc(M.prof)} · ${esc(M.sala)} · aulas ${Math.min(m.aulas,4)}/4${m.nota?` · nota ${m.nota}`:''}</small></p>`;
+ const rev=m.aulas?`<h3>Rever aulas</h3><div class="ltabs">${M.aulas.slice(0,Math.min(4,m.aulas)).map((l,i)=>`<button class="ghost" data-act="rev" data-v="${i}">${i+1}</button>`).join('')}</div>`:'';
+ const acts={rev:v=>openPanel(M.n+' · Aula '+(+v+1),`<h3>${esc(M.aulas[+v][0])}</h3><div class="lesson">${M.aulas[+v][1]}</div>`,{})};
+ if(m.aulas<4){const L=M.aulas[m.aulas];let why='';if(hr<7||hr>=19)why='As aulas são das 7h às 19h.';else if(today>=3)why='Você já assistiu 3 aulas hoje.';else if(S.fatigue+8>100)why='Você está cansado demais. Descanse.';
+  if(why)return openPanel(M.n,head+`<p>${why}</p>`+rev,acts);
+  acts.ok=()=>{m.aulas++;a.ld={d:S.day,n:today+1};S.hr=Math.min(23.9,hr+1);S.fatigue=Math.min(100,S.fatigue+8);a.pts=(a.pts||0)+5;
+   if(k==='aura'||k==='combate'){if(S.core)S.conc+=.004;else S.hpMax+=.1}else if(k==='mana'||k==='runas'){if(hasMana())S.manaMax+=.15;else S.hpMax+=.1}else S.hpMax+=.08;save();closePanel();
+   msg(m.aulas>=4?`Aula concluída. ${M.prof} avisa: a prova de ${M.n} já pode ser feita.`:`Aula ${m.aulas}/4 de ${M.n} concluída. (+1h, +8 de fadiga)`)};
+  return openPanel(`${M.n} · Aula ${m.aulas+1}/4`,head+`<h3>${esc(L[0])}</h3><div class="lesson">${L[1]}</div><div class="btns"><button data-act="ok">Concluir a aula (+1h, +8 fadiga)</button></div>`+rev,acts)}
+ const can=S.day>=(m.retry||-1),best=m.nota||0;
+ acts.go=()=>{if(S.day<(m.retry||-1))return;m.retry=S.day+(m.nota?1:2);save();quiz({title:'Prova · '+M.n,qs:M.qs,n:8,need:6,secs:20,end:(w,ok,n,ab)=>acMatRes(k,w,ok,n,ab)})};
+ openPanel(M.n,head+(best?`<p>Você já foi aprovado em ${esc(M.n)} com nota <b>${best}</b>. Pode refazer a prova para melhorar a nota (uma vez por dia).</p>`:`<p>${esc(M.prof)}: “Você assistiu às quatro aulas. Agora, a prova: <b>8 perguntas</b>, <b>20 segundos</b> cada, precisa acertar <b>6</b>. Se reprovar, refaz em 2 dias.”</p>`)+
+  `<div class="btns"><button data-act="go" ${can?'':'disabled'}>${can?(best?'Refazer a prova':'Fazer a prova'):'Nova tentativa no dia '+m.retry}</button></div>`+rev,acts)}
+const AC_PERK={aura:['Núcleo mais firme',()=>{if(S.core){S.auraMax+=2;S.conc+=.05;return'+2 capacidade de aura, +0.05 concentração'}S.hpMax+=3;return'+3 vida máx.'}],
+ mana:['Canais de mana abertos',()=>{if(hasMana()){S.manaMax+=3;return'+3 mana máx.'}S.hpMax+=3;return'+3 vida máx.'}],
+ historia:['Bolsa de estudos',()=>{S.gold+=200;return'+'+$mt(200)}],herois:['Exemplo dos heróis',()=>{S.hpMax+=4;return'+4 vida máx.'}],
+ bestiario:['Olho de caçador',()=>{S.hpMax+=3;S.gold+=100;return'+3 vida máx. e '+$mt(100)}],alquimia:['Mãos de alquimista',()=>{S.gold+=200;return'+'+$mt(200)}],
+ runas:['Traço rúnico',()=>{if(hasMana()){S.manaMax+=2;S.talent=(S.talent||0)+1;return'+2 mana máx. e +1 talento'}if(S.core){S.conc+=.04;return'+0.04 concentração'}S.hpMax+=3;return'+3 vida máx.'}],
+ combate:['Instinto de combate',()=>{S.hpMax+=5;return'+5 vida máx.'}]};
+function acMatRes(k,win,ok,n,ab){const a=acS(),M=AC_MAT[k],m=a.mat[k],nota=Math.round(ok/n*100),first=!m.nota;let extra='';
+ if(win){if(nota>(m.nota||0))m.nota=nota;if(first){S.gold+=300;const pk=AC_PERK[k];extra=`<div class="grid2"><div class="kv"><span>Prêmio</span><b>${$m(300)}</b></div><div class="kv"><span>${esc(pk[0])}</span><b>${esc(pk[1]())}</b></div></div>`;sfx('lvl')}save();
+  openPanel(first?'Aprovado em '+M.n+'!':'Prova refeita',`<p>Acertos: <b>${ok}/${n}</b> · nota <b>${nota}</b>${!first&&nota<=m.nota&&nota!==m.nota?` (sua nota continua ${m.nota})`:''}.</p>${extra}<p class="dim">A nota conta pontos no ranking semanal do Salão de Honra.</p>`)}
+ else{save();openPanel('Reprovado em '+M.n,`<p>${ab?'Você entregou a prova em branco. ':''}Acertos: <b>${ok}/${n}</b> (precisava de 6).</p><p>${m.nota?'Sua nota anterior continua valendo.':`Reveja as aulas. Nova tentativa a partir do <b>dia ${m.retry}</b>.`}</p>`)}}
+/* honra, clubes e serviços */
+function acHonra(){const a=acS();if(a.st!=='aluno')return openPanel('Salão de Honra',`<p>Aqui ficam os troféus e o ranking dos cadetes. Só alunos participam.</p>`);
+ const L=acRank(),me=L.findIndex(x=>x.me)+1,wk=Math.floor(S.day/7),PR=[1000,600,300,100,100,100],can=wk>(a.wk??-1)&&S.day-(a.ent||0)>=7;
+ openPanel('Salão de Honra · Ranking semanal',`<p>O ranking soma as notas das provas, a Avaliação Geral, a pista, os duelos de ranking, as aulas e os clubes. Os colegas também estudam todos os dias.</p>
+ <div class="list">${L.map((x,i)=>`<div class="row"${x.me?' style="border-color:#ffcf3f"':''}><div><b>${i+1}º · ${esc(x.n)}</b>${i<6?`<small>prêmio ${$mt(PR[i])}</small>`:''}</div><span><b>${x.s}</b> pts</span></div>`).join('')}</div>
+ <div class="row"><div class="t"><b>Cerimônia de premiação</b><small>${can?`Você está em ${me}º lugar.`:S.day-(a.ent||0)<7?'Disponível depois da primeira semana de matrícula.':'Você já recebeu o prêmio desta semana. A próxima cerimônia é no dia '+(wk+1)*7+'.'}</small></div><button data-act="go" ${can?'':'disabled'}>Receber</button></div>`,
+ {go(){if(!can)return;a.wk=wk;const p=PR[me-1]||0;S.gold+=p;save();closePanel();msg(p?`Cerimônia: ${me}º lugar! Prêmio de ${$mt(p)}.`:`Cerimônia: você ficou em ${me}º lugar. Sem prêmio desta vez.`)}})}
+function acClub(k){const a=acS(),C0=AC_CLUBES[k];if(a.st!=='aluno')return openPanel(C0.n,`<p>${esc(C0.pres)}: “Clubes são só para alunos.”</p>`);
+ const mine=a.club===k,night=(S.hr||0)>=19||(S.hr||0)<5,done=a.clubD===S.day;let h=`<p>${esc(C0.d)}</p><p class="dim"><small>${esc(C0.pres)} · ${esc(C0.onde)}</small></p>`;const acts={};
+ if(!mine){h+=`<div class="btns"><button data-act="join">${a.club?'Trocar para este clube':'Entrar no clube'}</button></div>`;acts.join=()=>{a.club=k;save();closePanel();msg(`Você entrou no ${C0.n}.`)}}
+ else{const why=done?'Você já participou hoje.':k==='astronomia'&&!night?'O clube só se reúne à noite (19h às 5h).':S.fatigue+10>100?'Cansado demais.':'';
+  h+=`<div class="btns"><button data-act="act" ${why?'disabled':''}>Atividade do clube (+1h)</button></div>${why?`<p class="dim">${why}</p>`:''}`;
+  acts.act=()=>{if(a.clubD===S.day)return;a.clubD=S.day;S.hr=Math.min(23.9,(S.hr||0)+1);S.fatigue=Math.min(100,S.fatigue+10);a.pts=(a.pts||0)+6;let r='';
+   if(k==='esgrima'){S.hpMax+=.3;if(S.core){const ce=auraCeil();const g=Math.min(.25,Math.max(0,ce-S.auraMax));S.auraMax+=g;r=`+0.30 vida máx.${g?`, +${g.toFixed(2)} aura`:''}`}else r='+0.30 vida máx.'}
+   else if(k==='cacadores'){S.gold+=60;r=`+${$mt(60)} de um contrato do clube. Dica: lobos e javalis andam em bando na Floresta Sombria.`}
+   else if(k==='alquimistas'){S.gold+=50;r=`+${$mt(50)} vendendo o que destilaram juntos.`}
+   else{if(hasMana()){S.manaMax+=.4;r='+0.4 mana máx.'}else if(S.core){S.conc+=.01;r='+0.01 concentração'}else{S.hpMax+=.2;r='+0.2 vida máx.'}}
+   save();closePanel();msg(`${C0.n}: ${r} (+6 pontos)`)}}
+ openPanel(C0.n,h,acts)}
+function acRefeicao(){const a=acS();if(a.st!=='aluno')return openPanel('Refeitório',`<p>Cozinheira Brena: “Comida só para alunos, querido.”</p>`);
+ if(a.ref===S.day)return openPanel('Refeitório',`<p>“Você já comeu hoje! Volte amanhã.”</p>`);a.ref=S.day;S.hp=S.hpMax;S.fatigue=Math.max(0,S.fatigue-10);save();sfx('potion');msg('Refeição quente: vida cheia e -10 de fadiga.')}
+function acEnfermaria(){const al=acAluno(),c=al?0:30;openPanel('Enfermaria',`<p>Curandeira Miriel: “Deite aí. Vou cuidar dos seus ferimentos.”</p><div class="row"><div class="t"><b>Tratamento completo</b><small>Vida cheia.</small></div><span class="price">${c?$m(c):'grátis para alunos'}</span><button data-act="ok" ${S.gold<c?'disabled':''}>Tratar</button></div>`,{ok(){if(S.gold<c)return;S.gold-=c;S.hp=S.hpMax;save();closePanel();sfx('potion');msg('Ferimentos tratados.')}})}
+const AC_PAPO=['“Dizem que a Diretora Seraphine fechou a Fenda de Gelvar sozinha.”','“Se você errar o nome do Aurel na prova de História, o Prof. Belmiro fica uma semana sem falar com você.”','“O Diretor Kaius tem mais de 300 duelos e nunca perdeu na Arena.”','“A Selene treina esgrima antes do sol nascer. Por isso está sempre em primeiro.”','“Na Torre de Magia tem um disco que flutua. A primeira vez dá um frio na barriga.”','“A Arquimaga Nyssa diz que toda magia é runa mais forma. Decore isso.”','“Bruna Martelo-de-Ferro foi a primeira SSS. Começou como ferreira.”','“Quem passa na Avaliação Geral com 15 acertos ganha uma moeda de ouro.”'];
+function acSalaComum(){openPanel('Sala Comum',`<p>${pick(AC_PAPO)}</p><p class="dim"><small>Os colegas conversam perto da lareira.</small></p>`)}
+function acDorm(){if(!acAluno())return openPanel('Dormitório',`<p>Inspetor: “Dormitório só para alunos matriculados.”</p>`);sleepPanel(true,0)}
+function acMedTorre(){const a=acS();if(a.st!=='aluno')return openPanel('Câmara de Mana',`<p>Mestre Ilian: “A Câmara é para alunos.”</p>`);
+ if(a.med===S.day)return openPanel('Câmara de Mana',`<p>“Uma sessão por dia. O corpo precisa assentar a mana.”</p>`);
+ openPanel('Câmara de Mana',`<p>Mestre Ilian: “Sente-se perto do cristal. Aqui a mana é muito densa. Respire com o pulso do cristal.”</p><div class="btns"><button data-act="ok">Meditar com o mestre</button></div>`,{ok(){a.med=S.day;let r='';if(hasMana()){S.manaMax+=.8;r='+0.8 mana máx.'}if(S.core){S.conc+=.02;r+=(r?', ':'')+'+0.02 concentração'}if(!r){S.hpMax+=.3;r='+0.3 vida máx.'}save();closePanel();msg('Meditação guiada: '+r);setTimeout(()=>startMed(),400)}})}
+function acEstrelas(){openPanel('Telescópio',`<p>Pelo telescópio você vê as constelações que os astrônomos de Aurélia batizaram:</p><p><b>A Espada de Aurel</b>, sete estrelas em linha, apontando para o norte. <b>O Olho de Lysandra</b>, uma estrela azul que pisca. <b>A Coroa Partida</b>, que só aparece no inverno e, dizem, brilhou forte na Noite Rubra.</p><p class="dim"><small>${(S.hr||0)>=19||(S.hr||0)<5?'O céu está limpo esta noite.':'De dia quase não se vê nada. Volte à noite.'}</small></p>`)}
+let AC_FAR=0,AC_HID=null;
+function acTick(dt){if(RUN)runTick(dt);if(HOUSE&&HOUSE.r.tick)HOUSE.r.tick(dt);if(HOUSE&&!AC_HID){AC_HID=[];const g=HOUSE.r.g;for(const o of scene.children){if(!o.visible||o===g||o.isLight||o.isPoints||o.isCamera)continue;if(Math.hypot(o.position.x-P.pos.x,o.position.z-P.pos.z)>500){o.visible=false;AC_HID.push(o)}}}else if(!HOUSE&&AC_HID){for(const o of AC_HID)o.visible=true;AC_HID=null}if(HOUSE){if(camera.far!==320){AC_FAR=camera.far;camera.far=320;camera.updateProjectionMatrix()}}else if(AC_FAR&&camera.far===320){camera.far=AC_FAR;AC_FAR=0;camera.updateProjectionMatrix()}}
+window.__ac={acS,quiz,get QZ(){return QZ},qzAns:k=>qzAns(k),get RUN(){return RUN},LIFT,RUNP,runLen,acLift,acEnterMain,acEnterTower,acSecretaria,acProvas,acLesson,acHonra,acClub,runStart,acCorvus,acDuelRes,flG,get H(){return HOUSE}};
+
 /* ---------- painel da Academia ---------- */
 function academyPanel(){openPanel('Diretora Seraphine · Academia Real',`<p>“Bem-vindo à Academia Real de Aurélia. Aqui a força é medida em <b>batalhas de ranking</b> na Arena, e o treino diário é feito com parceiros, nunca sozinho.”</p>
  <h3>Como medimos a força</h3><p><b>Aura</b> (nasce com você e se herda): sobe de <b>Aprendiz</b> para <b>Expert</b>, <b>Mestre</b> e <b>Grão-Mestre</b>. Cada nível tem quatro estágios: Iniciante, Intermediário, Avançado e Pico. Treino e duelos aumentam a capacidade; a meditação concentra.</p>
  <p><b>Mana</b> (vem do ar e pede talento): os magos contam <b>Círculos</b>. Quem tem as duas coisas é o Herói da Profecia.</p>
  <div class="grid2"><div class="kv"><span>Seu estágio de aura</span><b>${esc(auraStage()||'—')}</b></div><div class="kv"><span>Seus círculos de mana</span><b>${esc(manaStage()||'—')}</b></div><div class="kv"><span>Ranking da Academia</span><b>${(S.duelA||0)>=DUELS.academia.length?'1º lugar':'#'+(DUELS.academia.length-(S.duelA||0)+1)} de ${DUELS.academia.length+1}</b></div><div class="kv"><span>Duelos na vila</span><b>${S.duelV||0}/${DUELS.vila.length}</b></div></div>
- <p><small>A Arena fica a oeste do pátio. O campo de treino com parceiros fica a leste, com o Instrutor Varo.</small></p>`)}
+ ${acBoletim()}<p><small>A Arena fica a oeste do pátio. O campo de treino com parceiros fica a leste, com o Instrutor Varo.</small></p>`)}
 /* ---------- mapa do reino (tecla N) ---------- */
 function mapPanel(){openWMap()}
 const PDESC={'Vila Brisaclara':['Vila','Onde sua história começa. Ferraria, capela, feirinha e o pasto.'],'Valdória':['Cidade','Cidade grande com o Posto Mercenário, lojas e arena de duelos.'],'Capital Real':['Capital','Sede do reino, muralhas altas e o castelo real.'],'Academia Real':['Academia','Escola de aura e mana para os jovens talentosos.'],'Portões das Dungeons':['Dungeons','Entradas das dungeons de cada rank, guardadas por cavaleiros.'],'Vila Pastoria':['Vila','Vila de pastores no sudoeste, cercada de campos.'],'Ruínas de Velmor':['Ruínas','Restos de uma cidade antiga, cheia de perigos.'],'Grande Lago':['Lago','Um lago enorme e espelhado no sudeste.'],'Floresta Sombria':['Floresta','Mata fechada com lobos e javalis. Cuidado à noite.'],'Montanhas do Norte':['Montanhas','Picos nevados no extremo norte do reino.'],'Bosque do Leste':['Bosque','Bosque tranquilo com cervos.']};
@@ -3772,9 +4458,9 @@ if(A.ok){
   seg(AX-H,AZ-H,AX+H,AZ-H);seg(AX-H,AZ-H,AX-H,AZ+H);seg(AX+H,AZ-H,AX+H,AZ+H);seg(AX-H,AZ+H,AX-14,AZ+H);seg(AX+14,AZ+H,AX+H,AZ+H);
   for(const [x,z] of[[AX-H,AZ-H],[AX+H,AZ-H],[AX-H,AZ+H],[AX+H,AZ+H],[AX-18,AZ+H],[AX+18,AZ+H]]){prop('towerB',x,z,9,0,{col:false,dy:-.4});COL.push({x,z,r:5})}
   const gl=label('Academia Real de Aurélia','#cfe0ff',1.2);gl.position.set(AX,height(AX,AZ+H)+28,AZ+H);scene.add(gl);
-  house(AX,AZ-88,30,30,20,0xddcfb2,0x2f5d8a,0,'Salão Principal',['Falar com a Diretora Seraphine',()=>academyPanel()],'#cfe0ff',['castle',12,1]);
-  house(AX-98,AZ-70,14,14,10,0xddd,0x2f5d8a,Math.PI/2,'Dormitório Leste',0,'#cfe0ff',['barracks',8,1]);house(AX+100,AZ-70,14,14,10,0xddd,0x2f5d8a,-Math.PI/2,'Torre de Magia',0,'#d8b8ff',['towerB',10,1]);
-  house(AX-104,AZ-120,12,12,8,0xddd,0x8e3a2a,0,'Biblioteca',0,'#cfe0ff',['church',8,1]);house(AX+98,AZ-118,12,12,8,0xddd,0x8e3a2a,-Math.PI/2,0,0,0,['homeR_B',11,1]);
+  house(AX,AZ-88,30,30,20,0xddcfb2,0x2f5d8a,0,'Academia Real · Edifício Principal',acDoor('Entrar na Academia Real',acEnterMain),'#cfe0ff',['castle',12,1]);
+  house(AX-98,AZ-70,14,14,10,0xddd,0x2f5d8a,Math.PI/2,'Dormitório',acDoor('Dormitório dos alunos',()=>acDorm()),'#cfe0ff',['barracks',8,1]);house(AX+100,AZ-70,14,14,10,0xddd,0x2f5d8a,-Math.PI/2,'Torre de Magia',acDoor('Entrar na Torre de Magia',acEnterTower),'#d8b8ff',['towerB',14,1]);
+  house(AX-104,AZ-120,12,12,8,0xddd,0x8e3a2a,0,'Biblioteca',acDoor('Biblioteca da Academia',()=>libAt('academia')),'#cfe0ff',['church',8,1]);house(AX+98,AZ-118,12,12,8,0xddd,0x8e3a2a,-Math.PI/2,0,0,0,['homeR_B',11,1]);
   for(const x of[AX-12,AX+12])for(let z=AZ+30;z<AZ+130;z+=22)prop('flag',x,z,9,0,{col:false});
   // arena circular
   {const ax=370,az=-430,ar=36;for(let i=0;i<22;i++){const a=i/22*Math.PI*2;if(i===0||i===21)continue;const px=ax+Math.cos(a)*ar,pz=az+Math.sin(a)*ar;prop('wall',px,pz,[5.4,6.5,5],-a+Math.PI/2,{col:false,dy:-.3});COL.push({x:px,z:pz,r:5})}
@@ -3792,6 +4478,10 @@ if(A.ok){
    INT.push({x:tx+36,z:tz,r:7,label:'Treinar o corpo nos bonecos',fn:()=>trainPanel()})}
   for(let i=0;i<(coarse?8:16);i++)person({role:'cadete',reg:pick([()=>[R(AX-20,AX+20),R(AZ-60,AZ+130)],()=>[R(AX-90,AX+90),R(AZ-40,AZ-20)],()=>[R(AX+40,AX+120),R(AZ+20,AZ+110)]]),look:pick([['knight',['1H_Sword']],['rogue_hooded',[]],['mage',['Spellbook']],['mage',['Mage_Hat','1H_Wand']],['knight',['Knight_Helmet']]])});
   person({x:AX-8,z:AZ+H+4,rot:0,role:'guarda',fixed:'Idle',look:['knight',['1H_Sword','Rectangle_Shield','Knight_Helmet']]});person({x:AX+8,z:AZ+H+4,rot:0,role:'guarda',fixed:'Idle',look:['knight',['1H_Sword','Rectangle_Shield','Knight_Helmet']]});
+  INT.push({x:RUNP[0][0],z:RUNP[0][1],r:4,label:'Prova física · pista do pátio',fn:()=>runPanel()});ringMark(RUNP[0][0],RUNP[0][1],3.4,0x7cc8ff);
+  npc('knight',['Knight_Helmet'],437,-345,-Math.PI/2,'Idle');{const l=label('Fiscal da pista','#cfe0ff',.6);l.position.set(437,height(437,-345)+5.4,-345);scene.add(l)}
+  npc('knight',['1H_Sword','Rectangle_Shield','Knight_Helmet'],370,-412,Math.PI,'Idle');{const l=label('Examinador Corvus','#ffd98a',.65);l.position.set(370,height(370,-412)+5.4,-412);scene.add(l)}
+  INT.push({x:370,z:-412,r:3.2,label:'Examinador Corvus · prova prática',fn:()=>acCorvus()});
   station('Academia Real',AX+30,AZ+H+16)}
  /* ===== Vila Pastoria ===== */
  {const PX=-760,PZ=560;const PH=[[-40,-30,0,'home_A',9],[0,-44,0,'homeR_A',9.5],[40,-28,0,'home_B',9],[-50,14,Math.PI/2,'homeR_B',9],[52,16,-Math.PI/2,'home_A',9],[-20,44,Math.PI,'home_B',8.5],[24,46,Math.PI,'homeR_A',9]];
