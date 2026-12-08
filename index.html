@@ -103,7 +103,7 @@ body.mob.land #pcard{max-height:calc(100vh - 16px);overflow:auto}
 body.mob #actB{display:flex}
 #actB button{pointer-events:auto;position:relative;border-radius:50%;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:radial-gradient(circle at 50% 28%,rgba(255,236,190,.16),rgba(30,22,26,.78) 58%,rgba(12,9,12,.88));border:1.5px solid rgba(255,214,140,.55);color:#ffe6b0;font:700 8.5px system-ui;letter-spacing:.16em;box-shadow:0 6px 16px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 3px rgba(0,0,0,.25),inset 0 -6px 12px rgba(0,0,0,.35);touch-action:none;-webkit-tap-highlight-color:transparent;transition:opacity .15s,transform .09s,box-shadow .12s,border-color .12s}#actB button em{font-style:normal;opacity:.8;text-shadow:0 1px 2px #000}#actB button::after{content:'';position:absolute;inset:4px;border-radius:50%;border:1px solid rgba(255,214,140,.18);pointer-events:none}
 #actB button svg{width:28px;height:28px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}#actB #jpB svg{width:24px;height:24px}
-#actB #hsB{width:50px;height:50px;margin-bottom:104px;font-size:20px;line-height:1}#actB #hsB span{display:block;font:800 8px system-ui;margin-top:1px}#actB #hsB.on{background:rgba(120,70,20,.8)}#actB #dgB{width:70px;height:70px}#actB #jpB{width:54px;height:54px;margin-bottom:38px}#shB{width:46px;height:46px;margin-bottom:170px;margin-right:-6px}#shB svg{width:18px;height:18px}#shB.on{border-color:#7cc0ff;color:#bfe0ff}
+#actB #hsB{width:50px;height:50px;margin-bottom:104px;font-size:20px;line-height:1}#actB #hsB span{display:block;font:800 8px system-ui;margin-top:1px}#actB #hsB.on{background:rgba(120,70,20,.8)}#actB #dgB{width:70px;height:70px}#actB #jpB{width:54px;height:54px;margin-bottom:38px}#shB{width:46px;height:46px;margin-bottom:170px;margin-right:-6px}#shB svg{width:18px;height:18px}body.trip #actB,body.trip #sbar,body.trip #prompt,body.trip #joyR,body.trip #quests,body.trip #xh,body.trip #tips{display:none!important}#tripUI{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:30;display:none;background:rgba(20,14,16,.8);border:1px solid rgba(255,214,140,.5);border-radius:14px;padding:8px 14px;color:#ffe6b0;font:600 13px Georgia,serif;text-align:center;min-width:290px;box-shadow:0 6px 18px rgba(0,0,0,.5)}#tripUI .tb{height:6px;background:#2a2228;border-radius:3px;margin:6px 0;overflow:hidden}#tripUI .tb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c9a24a,#ffe2a0)}#tripUI .bb button{margin:2px 4px;padding:7px 12px;font:600 12px system-ui;border-radius:10px;background:#3a2a20;color:#ffe6b0;border:1px solid rgba(255,214,140,.5)}#shB.on{border-color:#7cc0ff;color:#bfe0ff}
 #actB button:active{transform:scale(.9);border-color:#ffd88a;box-shadow:0 0 0 3px rgba(255,200,110,.28),0 0 18px rgba(255,190,90,.35),inset 0 0 0 3px rgba(0,0,0,.25),inset 0 -6px 12px rgba(0,0,0,.35)}#actB button.cd{opacity:.4;filter:grayscale(.6)}
 #medF .ins{height:7px;width:200px;margin:6px auto 0;background:#0007;border-radius:4px;overflow:hidden;border:1px solid #ffffff33}#medF .ins i{display:block;height:100%;background:linear-gradient(90deg,#5ab8ff,#fff0a0,#ffcf3f)}
 #medF small{display:block;font-size:11.5px;opacity:.85;margin-top:3px}
@@ -400,7 +400,7 @@ body.mob.land #wmLeg{width:160px;font-size:10.5px;padding:8px 10px}body.mob.land
 <script>
 // Modelos 3D CC0 (KayKit, Kay Lousberg): personagens animados, esqueletos e construções medievais
 const A={ok:false,clips:{},chars:{},world:null,weap:null,q:{clips:{}},fauna:{}};
-const BUILD='v81';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
+const BUILD='v82';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
 function showErr(e,extra){try{let d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#5a0f14;color:#fff;font:12px/1.4 monospace;padding:8px 10px;border-radius:8px;white-space:pre-wrap;max-height:40vh;overflow:auto';document.body.appendChild(d)}
  d.textContent='Erro: '+(e&&e.message||e)+'\n'+((e&&e.stack)||'').split('\n').slice(0,4).join('\n')+(extra?'\n'+extra:'')}catch(_){}}
 addEventListener('error',ev=>showErr(ev.error||ev.message));
@@ -1764,7 +1764,7 @@ function lockTgt(maxD=7,useMove=true){let fx=-Math.sin(camYaw),fz=-Math.cos(camY
 function faceTgt(maxD=7,step=true){const m=lockTgt(maxD);if(!m){faceCam();return null}const dx=m.x-P.pos.x,dz=m.z-P.pos.z,d=Math.hypot(dx,dz);P.face=Math.atan2(dx,dz);
  const reach=1.6+m.def.sz*.8;if(step&&!P.air&&d>reach+.4&&d<maxD){const k=Math.min(d-reach,3.2)/.14;P.stepT=.14;P.sx=dx/d*k;P.sz=dz/d*k}return m}
 function perfDodge(m){if((P.perfT||0)>clock)return;P.perfT=clock+1.2;P.perfC=true;P.cd.atk=0;HSTOP=.3;dmgText(P.pos.clone().setY(P.pos.y+2.8),'Esquiva perfeita! Próximo golpe crítico','#9adfff');emit(SP,P.pos.x,P.pos.y+1.2,P.pos.z,26,0x9adfff,3.5,.5);sfx('cast')}
-function tapAttack(){if(P.ride){dismount();return}if(P.med)return;if(P.cd.atk>0||P.dodge>0){if(P.cd.atk<.35||P.dodge>0)P.qAtk=clock;return}P.qAtk=0;if(!P.air&&P.sprintT<=.4)faceTgt();else faceCam();
+function tapAttack(){if(TRIP)return;if(P.ride){dismount();return}if(P.med)return;if(P.cd.atk>0||P.dodge>0){if(P.cd.atk<.35||P.dodge>0)P.qAtk=clock;return}P.qAtk=0;if(!P.air&&P.sprintT<=.4)faceTgt();else faceCam();
  if(P.air&&!P.plunge){P.plunge=true;P.vy=-28;P.anim='plunge';P.at=0;pa('1H_Melee_Attack_Jump_Chop',{ts:1.5,hold:9});return}
  if(P.sprintT>.4){P.lunge=.28;P.anim='lunge';P.at=0;P.cd.atk=.6;pa('1H_Melee_Attack_Stab',{ts:2.4,hold:.45});const f=fdir();P.lx=f.x;P.lz=f.z;P.lungeHit=new Set();return}
  if(P.comboT<=0)P.combo=0;const step=P.combo;P.combo=(P.combo+1)%3;P.comboT=.8;P.anim='c'+step;P.at=0;P.cd.atk=step===2?.55:.32;
@@ -2916,7 +2916,7 @@ function moveVec(){let ix=0,iz=0;if(keys.KeyW||keys.ArrowUp)iz+=1;if(keys.KeyS||
 /* ================= LAÇO PRINCIPAL ================= */
 let zoneNow='',saveT=0,miniT=0;
 function shToggle(v){S.sheath=v==null?!S.sheath:v;const b=$('#shB');if(b){b.classList.toggle('on',!!S.sheath);b.querySelector('em').textContent=S.sheath?'SACAR':'GUARDAR'}msg(S.sheath?'Arma guardada: tocar na tela não ataca mais (tecla X).':'Arma em mãos.');sfx(S.sheath?'sheath':'draw');save()}
-function update(dt){clock+=dt;try{nzTick(dt)}catch(e){console.error('nz',e)}try{ambSnd(dt)}catch(e){}if(S&&pb&&(S.sheath?1:0)!==pb.shs){pb.shs=S.sheath?1:0;if(pb.sword)pb.sword.visible=!S.sheath;if(pb.staff)pb.staff.visible=!S.sheath;const b=$('#shB');if(b){b.classList.toggle('on',!!S.sheath);b.querySelector('em').textContent=S.sheath?'SACAR':'GUARDAR'}}if(S){S.hr=((S.hr??8)+dt/60)%24;ENVT-=dt;if(ENVT<=0){ENVT=.25;envTick()}}try{npcBrain(dt)}catch(e){console.error('npc',e)}if(P.ride&&(L.down||Rm.down||L.charging))dismount();try{horseTick(dt)}catch(e){console.error('horse',e)}for(const k in P.cd)P.cd[k]=Math.max(0,P.cd[k]-dt);if(P.qAtk&&P.cd.atk<=0&&P.dodge<=0&&!P.med){if(clock-P.qAtk<.5)tapAttack();P.qAtk=0}P.iframe-=dt;P.hurtT+=dt;P.comboT-=dt;P.at+=dt;if(shiftT>=0)shiftT+=dt;
+function update(dt){clock+=dt;if(TRIP){try{tripTick(dt)}catch(e){console.error('trip',e);tripEnd()}return}try{nzTick(dt)}catch(e){console.error('nz',e)}try{ambSnd(dt)}catch(e){}if(S&&pb&&(S.sheath?1:0)!==pb.shs){pb.shs=S.sheath?1:0;if(pb.sword)pb.sword.visible=!S.sheath;if(pb.staff)pb.staff.visible=!S.sheath;const b=$('#shB');if(b){b.classList.toggle('on',!!S.sheath);b.querySelector('em').textContent=S.sheath?'SACAR':'GUARDAR'}}if(S){S.hr=((S.hr??8)+dt/60)%24;ENVT-=dt;if(ENVT<=0){ENVT=.25;envTick()}}try{npcBrain(dt)}catch(e){console.error('npc',e)}if(P.ride&&(L.down||Rm.down||L.charging))dismount();try{horseTick(dt)}catch(e){console.error('horse',e)}for(const k in P.cd)P.cd[k]=Math.max(0,P.cd[k]-dt);if(P.qAtk&&P.cd.atk<=0&&P.dodge<=0&&!P.med){if(clock-P.qAtk<.5)tapAttack();P.qAtk=0}P.iframe-=dt;P.hurtT+=dt;P.comboT-=dt;P.at+=dt;if(shiftT>=0)shiftT+=dt;
  if(L.down){L.t+=dt;if(L.t>.25&&!L.charging){L.charging=true}}if(Rm.down)Rm.t+=dt;
  if(tg&&!tg.drag){tg.t+=dt;if(tg.t>.28&&!tg.charge&&!S.sheath){tg.charge=true;if(hasMana()){Rm.down=true;Rm.t=0}else{L.down=true;L.t=.25;L.charging=true}}}else if(tg)tg.t+=dt;
  const charging=(Rm.down&&hasMana())||L.charging;
@@ -3104,7 +3104,7 @@ function camHitD(t,c){colCells();const L=Math.hypot(c.x-t.x,c.z-t.z),D=camDist;i
   if(!hit){const a=COLG.get(Math.floor(x/CGS)*100003+Math.floor(z/CGS));if(a)for(const q of a){if(q.r<.4)continue;if(Math.hypot(x-q.x,z-q.z)<q.r+(q.r<1.2?1.5:.3)){hit=true;break}}}
   if(!hit)for(const b of BOX){if(x>b.x1-.25&&x<b.x2+.25&&z>b.z1-.25&&z<b.z2+.25&&!(t.x>b.x1-.6&&t.x<b.x2+.6&&t.z>b.z1-.6&&t.z<b.z2+.6)){hit=true;break}}
   if(hit)return Math.max(1.3,D*(i-1.6)/N)}return D}
-let camTY=null,camLift=0;function updCam(dt){const t=P.pos.clone();t.y+=1.25+1.8*ageScale()/1.72+(P.ride?RIDE_Y*.85:0);if(camTY===null||Math.abs(t.y-camTY)>6)camTY=t.y;camTY+=(t.y-camTY)*(1-Math.exp(-dt*(P.air?14:9)));t.y=camTY;const right=new THREE.Vector3(Math.cos(camYaw),0,-Math.sin(camYaw));t.addScaledVector(right,.95);
+let camTY=null,camLift=0;function updCam(dt){if(TRIP&&CARM){tripCam(dt);return}const t=P.pos.clone();t.y+=1.25+1.8*ageScale()/1.72+(P.ride?RIDE_Y*.85:0);if(camTY===null||Math.abs(t.y-camTY)>6)camTY=t.y;camTY+=(t.y-camTY)*(1-Math.exp(-dt*(P.air?14:9)));t.y=camTY;const right=new THREE.Vector3(Math.cos(camYaw),0,-Math.sin(camYaw));t.addScaledVector(right,.95);
  const cp=Math.cos(camPitch);const c=new THREE.Vector3(t.x+Math.sin(camYaw)*cp*camDist,t.y+Math.sin(camPitch)*camDist,t.z+Math.cos(camYaw)*cp*camDist);
  {const hd=camHitD(t,c);camDistNow+=(hd-camDistNow)*(hd<camDistNow?1-Math.pow(.0001,dt):1-Math.pow(.25,dt));const k=camDistNow/camDist;c.x=t.x+(c.x-t.x)*k;c.y=t.y+(c.y-t.y)*k;c.z=t.z+(c.z-t.z)*k}
  if(!HOUSE&&inDung<0){let lift=0;for(let i=1;i<=10;i++){const f=i/10,x=t.x+(c.x-t.x)*f,z=t.z+(c.z-t.z)*f,need=ground(x,z)+1.1-(t.y+(c.y-t.y)*f);if(need>0)lift=Math.max(lift,need/f)}lift=Math.min(lift,10);camLift+=(lift-camLift)*(1-Math.exp(-dt*(lift>camLift?12:2.5)));c.y+=camLift}
@@ -3347,10 +3347,10 @@ function updSpar(dt){for(const s of SPAR){const dd=Math.abs(s.x-P.pos.x)+Math.ab
   tickCtl(s.a,dt);tickCtl(s.b,dt)}}
 /* ---------- carruagens (viagem rápida) ---------- */
 const STATIONS=[];
-function station(n,x,z,rot=0){STATIONS.push({n,x,z});if(A.ok){prop('wheelbarrow',x+3,z,7,rot+1.2,{col:'circle',cr:.6});prop('crateA',x-3.5,z+1.5,6,R(0,3),{col:'circle',cr:.6})}animal('cavalo',x-1.5,z-5,x+1.5,z-4);const l=label('Carruagem','#ffe2a0',.75);l.position.set(x,height(x,z)+8,z);scene.add(l);
+function station(n,x,z,rot=0){STATIONS.push({n,x,z});try{carStatic(x-8,z-3,rot)}catch(e){console.warn('car',e)}if(A.ok){prop('wheelbarrow',x+3,z,7,rot+1.2,{col:'circle',cr:.6});prop('crateA',x-3.5,z+1.5,6,R(0,3),{col:'circle',cr:.6})}animal('cavalo',x-1.5,z-5,x+1.5,z-4);const l=label('Carruagem','#ffe2a0',.75);l.position.set(x,height(x,z)+8,z);scene.add(l);
  INT.push({x,z,r:5,label:'Carruagem: viajar para outro lugar',fn:()=>travelPanel(n)})}
 function travelPanel(from){const here=STATIONS.find(s=>s.n===from);openPanel('Carruagem',`<p>Viagens rápidas pelo reino. O preço depende da distância.</p>${S.horse?'':`<h3>Estábulo</h3><div class="row"><span><b>🐴 Comprar cavalo</b><small>Seu próprio cavalo: chame com o botão 🐴 (tecla R), monte e galope pelo reino.</small></span><button data-act="hb" ${S.gold<HORSE_P?'disabled':''}>${$m(HORSE_P)}</button></div><h3>Destinos</h3>`}<div class="list">${STATIONS.filter(s=>s.n!==from).map((s,i)=>{const c=Math.max(2,Math.round(Math.hypot(s.x-here.x,s.z-here.z)/90));return`<div class="row"><span><b>${esc(s.n)}</b><small>${Math.round(Math.hypot(s.x-here.x,s.z-here.z))} passos</small></span><button data-act="go" data-v="${esc(s.n)}" ${S.gold<c?'disabled':''}>${$m(c)}</button></div>`}).join('')}</div>`,
- {hb(){if(S.horse||S.gold<HORSE_P)return;S.gold-=HORSE_P;S.horse=1;closePanel();sfx('open');msg('Você comprou um cavalo! Toque no botão 🐴 (ou tecla R) para chamá-lo e montar.');hsBtnUpd()},go(v){const s=STATIONS.find(q=>q.n===v);if(!s)return;const c=Math.max(2,Math.round(Math.hypot(s.x-here.x,s.z-here.z)/90));if(S.gold<c)return;S.gold-=c;closePanel();paused=true;fadeMsg('Viajando para '+s.n+'...',()=>{P.pos.set(s.x+4,0,s.z+6);P.pos.y=height(P.pos.x,P.pos.z);terrStream(P.pos.x,P.pos.z,true);paused=false;updGrass(P.pos.x,P.pos.z)})}})}
+ {hb(){if(S.horse||S.gold<HORSE_P)return;S.gold-=HORSE_P;S.horse=1;closePanel();sfx('open');msg('Você comprou um cavalo! Toque no botão 🐴 (ou tecla R) para chamá-lo e montar.');hsBtnUpd()},go(v){const s=STATIONS.find(q=>q.n===v);if(!s)return;const c=Math.max(2,Math.round(Math.hypot(s.x-here.x,s.z-here.z)/90));if(S.gold<c)return;S.gold-=c;closePanel();paused=true;fadeMsg('Embarcando para '+s.n+'...',()=>{try{tripStart(here,s)}catch(e){console.error('trip',e);TRIP=null;P.pos.set(s.x+4,0,s.z+6);P.pos.y=height(P.pos.x,P.pos.z);terrStream(P.pos.x,P.pos.z,true);updGrass(P.pos.x,P.pos.z)}paused=false})}})}
 /* ---------- estágios da aura e da mana (como nos manhwas de academia) ---------- */
 const SUBST=['Iniciante','Intermediário','Avançado','Pico'],ALV=[[0,'Aprendiz'],[18,'Expert'],[45,'Mestre'],[100,'Grão-Mestre'],[220,'Transcendente']];
 function auraStage(){if(!S.core)return null;const a=S.auraMax;let i=0;while(i<ALV.length-1&&a>=ALV[i+1][0])i++;const lo=ALV[i][0],hi=ALV[i+1]?ALV[i+1][0]:lo*2;return ALV[i][1]+' · '+SUBST[Math.min(3,Math.floor((a-lo)/(hi-lo)*4))]}
@@ -4249,7 +4249,7 @@ function mnArmas(i){openPanel('Mestre de Armas Bran',`<p>“Essas armaduras vest
 function mnHist(i){const H0=MN_HIST[i];openPanel(H0[0],`<p>${H0[1].map(esc).join('.</p><p>')}.</p>`)}
 function mnGaleria(i){const f=NOBLES[i].f;openPanel('Galeria de Retratos',`<p>Os ancestrais da Casa ${f} observam você das paredes:</p><div class="list">${MN_ANC.map((a,q)=>`<div class="row"><div class="t"><b>${a[0]} ${f}</b><small>${a[1]} · ${120+q*45} anos atrás</small></div></div>`).join('')}</div><p class="dim"><small>No fundo da galeria, um quadro grande do atual senhor da casa: ${esc(MN_LORD[i][0])}.</small></p>`)}
 function mnBau(i){openPanel('Seu baú',`<p>Dentro do baú: roupas dobradas, uma espada de madeira de quando você era pequeno e uma carta antiga da família.</p><p class="dim"><small>Seu inventário de verdade continua na mochila.</small></p>`)}
-window.__mn={mnBuild,mnEnter,mnX,MNZ,nzPanel,postoPanel:()=>postoPanel(),kingPanel:()=>kingPanel(),marketPanel:p=>marketPanel(p),acSecretaria:()=>acSecretaria(),get snd(){return{SX,CRY,mobCry,ambSnd,stepSnd,snOn,sfx:n=>sfx(n),get ctx(){return SND.ctx},get MOBS(){return MOBS}}}};
+window.__mn={mnBuild,mnEnter,mnX,MNZ,nzPanel,postoPanel:()=>postoPanel(),kingPanel:()=>kingPanel(),marketPanel:p=>marketPanel(p),acSecretaria:()=>acSecretaria(),get trip(){return{tripStart,tripEnd,get T(){return TRIP},get ST(){return STATIONS},get C(){return CARM}}},get snd(){return{SX,CRY,mobCry,ambSnd,stepSnd,snOn,sfx:n=>sfx(n),get ctx(){return SND.ctx},get MOBS(){return MOBS}}}};
 
 /* ---------- v80: fome e sede ---------- */
 function nzS(){if(S.fome==null)S.fome=90;if(S.sede==null)S.sede=90;if(S.racao==null)S.racao=0;if(S.cantil==null)S.cantil=0;if(S.cantilN==null)S.cantilN=0}
@@ -4347,6 +4347,62 @@ function ambSnd(dt){if(!snOn())return;const c=SND.ctx,t=c.currentTime,hr=S?S.hr|
  else if(Math.random()<.16){const n=2+Math.floor(Math.random()*4),f=2400+Math.random()*2200;for(let i=0;i<n;i++)T2(f*(1+Math.random()*.2),t+i*.11,.08,{pts:[[.04,f*1.35],[.08,f*.9]],v:.03})}
  if(typeof MOBS!=='undefined'&&Math.random()<.07){const near=MOBS.filter(m=>!m.dead&&!m.dormant&&!m.aggro&&m.def&&Math.abs(m.x-P.pos.x)<60&&Math.abs(m.z-P.pos.z)<60);if(near.length){const m=near[Math.floor(Math.random()*near.length)];if(m.def.kind!=='wolf'||night||Math.random()<.3)mobCry(m,'idle')}}}
 const sfx0=sfx;sfx=function(n){if(SX[n]&&snOn()){const c=SND.ctx,t=c.currentTime;if(SND.last[n]&&t-SND.last[n]<.05)return;SND.last[n]=t;try{SX[n](t,.94+Math.random()*.12)}catch(e){sfx0(n)}}else sfx0(n)};
+
+/* ---------- v82: carruagem de verdade (modelo, interior, viagem visível) ---------- */
+const CARC={W:0x3a2216,P:0x1f3354,G:0xc9a24a,V:0x7a1f2a,D:0x24170e,I:0xd9c9a8,K:0x1a1a1a};
+function carParts(add,gl,wheels){const C=CARC;
+ const bx=(c,sx,sy,sz,x,y,z,ry,rx)=>add('box',c,sx,sy,sz,x,y,z,ry,rx);
+ bx(C.D,2.1,.12,3.1,0,1.02,0);bx(0x5a1a22,1.8,.03,2.7,0,1.09,0);
+ for(const s of[-1,1]){const x=s*1.02;bx(C.P,.08,.8,3.0,x,1.47,0);bx(C.W,.1,.32,3.0,x,2.6,0);for(const z of[-1.3,0,1.3])bx(C.W,.1,.62,z?.4:.25,x,2.15,z);bx(C.G,.11,.05,3.02,x,1.87,0);bx(C.G,.11,.05,3.02,x,1.08,0);bx(C.G,.11,.05,3.02,x,2.44,0);
+  bx(C.G,.12,.42,.42,x,1.47,0,0,0);bx(C.P,.13,.32,.32,x,1.47,0);for(const z of[-.6,.6]){bx(C.V,.04,.6,.18,x-s*.06,2.15,z+(z<0?-.35:.35))}}
+ bx(C.P,2.04,.85,.08,0,1.48,1.5);bx(C.W,2.04,.35,.08,0,2.58,1.5);for(const s of[-1,1])bx(C.W,.45,.62,.08,s*.79,2.15,1.5);
+ bx(C.P,2.04,1.7,.08,0,1.9,-1.5);bx(C.G,.5,.5,.09,0,2.0,-1.53);bx(C.V,.36,.36,.1,0,2.0,-1.54);
+ bx(C.W,2.3,.12,3.3,0,2.81,0);bx(C.P,2.0,.12,3.0,0,2.92,0);bx(C.G,2.32,.05,3.32,0,2.75,0);for(const a of[-1,1])for(const b of[-1,1]){bx(C.G,.08,.25,.08,a*1.05,3.02,b*1.45);add('sph',C.G,.14,.14,.14,a*1.05,3.18,b*1.45)}
+ bx(0x6a4a2a,1.3,.4,1.2,0,3.18,-.6);bx(0x3a2a1a,1.32,.05,1.22,0,3.25,-.6);
+ bx(C.V,1.8,.14,.55,0,1.5,-1.12);bx(C.V,1.8,.65,.12,0,1.88,-1.42);bx(C.V,1.8,.14,.55,0,1.5,1.12);bx(C.V,1.8,.65,.12,0,1.88,1.42);for(const z of[-1.12,1.12])bx(C.D,1.84,.38,.5,0,1.25,z);
+ bx(C.G,.04,.25,.04,0,2.62,0);gl('sph',0xffe2a0,.18,.18,.18,0,2.45,0);
+ bx(C.D,.2,.2,4.4,-.6,.72,.6);bx(C.D,.2,.2,4.4,.6,.72,.6);bx(C.D,2.5,.14,.16,0,.72,-1.0);bx(C.D,2.2,.14,.16,0,.72,1.15);for(const s of[-1,1]){bx(0x3a3a3a,.16,.1,.7,s*.6,.88,-1.0);bx(0x3a3a3a,.16,.1,.7,s*.6,.88,1.2)}
+ bx(C.W,1.8,.12,.7,0,2.0,2.25);bx(C.V,1.6,.12,.5,0,2.1,2.2);bx(C.W,1.8,.5,.08,0,2.35,1.92);bx(C.W,1.6,.08,.6,0,1.25,2.6);for(const s of[-1,1])bx(C.D,.1,1.1,.1,s*.75,1.6,2.5);
+ for(const s of[-1,1]){bx(C.D,.1,.1,3.2,s*.45,1.0,4.1,0,-.06);bx(C.G,.1,.5,.1,s*1.15,2.35,1.55);gl('sph',0xffd890,.24,.3,.24,s*1.15,2.72,1.55);bx(0x2a2a2a,.3,.06,.3,s*1.15,2.9,1.55)}
+ if(wheels)for(const [z,r] of[[-1.0,.82],[1.15,.62]])for(const s of[-1,1])carWheel(add,s*1.17,r,z,r)}
+function carWheel(add,x,y,z,r){const C=CARC,ry=Math.PI/2,rx=Math.PI/2;add('cyl',C.K,r*2,.14,r*2,x,y,z,ry,rx);add('cyl',0x5a3a1e,r*1.78,.16,r*1.78,x,y,z,ry,rx);add('cyl',0x2a1a0e,r*1.6,.18,r*1.6,x,y,z,ry,rx);add('cyl',C.G,.32,.3,.32,x,y,z,ry,rx);
+ for(let i=0;i<6;i++){const a=i/6*Math.PI*2;add('box',0x6a4a2a,.06,.06,r*.8,x,y+Math.sin(a)*r*.4,z+Math.cos(a)*r*.4,0,-a)}}
+/* carruagem parada em cada estação (geometria única, 2 draw calls) */
+function carStatic(x,z,ry){const g=new THREE.Group(),L=mkMB(),Gw=mkMB(),y0=height(x,z),cs=Math.cos(ry),sn=Math.sin(ry);
+ const T=(f)=>(k,c,sx,sy,sz,lx,ly,lz,pry=0,prx=0)=>f(k,c,sx,sy,sz,x+lx*cs+lz*sn,y0+ly,z-lx*sn+lz*cs,pry+ry,prx);
+ carParts(T(L.add),T(Gw.add),true);L.meshes(false,g);Gw.meshes(true,g);scene.add(g);addBox(x-2.2,z-2.6,x+2.2,z+2.6);return g}
+/* carruagem que viaja */
+let TRIP=null,CARM=null;
+function carMake(){if(CARM)return CARM;const root=new THREE.Group(),body=new THREE.Group();root.add(body);const L=mkMB(),Gw=mkMB();carParts(L.add,Gw.add,false);L.meshes(false,body);Gw.meshes(true,body);
+ const wh=[];for(const [z,r] of[[-1.0,.82],[1.15,.62]])for(const s of[-1,1]){const w=new THREE.Group(),M=mkMB();w.position.set(s*1.17,r,z);carWheel(M.add,0,0,0,r);M.meshes(false,w);root.add(w);wh.push({w,r})}
+ const horses=[];if(A.ok)for(const s of[-1,1]){try{const h=faunaInst('horse',3.7,0);if(h){h.position.set(s*1.05,0,5.5);root.add(h);horses.push(h)}}catch(e){}}
+ let drv=null;if(A.ok){try{drv=makeChar('knight',[],1.5,undefined,{g:0,b:1});drv.root.position.set(0,1.38,2.35);body.add(drv.root);loopTo(drv,'Idle',0,1)}catch(e){drv=null}}
+ root.visible=false;scene.add(root);CARM={root,body,wh,horses,drv};return CARM}
+function tripPath(a,b){const pts=[[a.x,a.z]];const ex=s=>{const N=NOBLES.find(N=>s.n==='Domínio '+N.f);return N?[[N.x,N.z+140],[N.x,N.z+185]]:[]};const ea=ex(a),eb=ex(b).reverse();
+ pts.push(...ea);pts.push(...eb);pts.push([b.x,b.z]);const P2=[];for(let i=0;i<pts.length;i++)P2.push(pts[i]);let L=0;const seg=[];for(let i=1;i<P2.length;i++){const l=Math.hypot(P2[i][0]-P2[i-1][0],P2[i][1]-P2[i-1][1]);seg.push(l);L+=l}return{p:P2,seg,L}}
+function tripAt(T,d){let i=0;while(i<T.seg.length-1&&d>T.seg[i]){d-=T.seg[i];i++}const a=T.p[i],b=T.p[i+1],f=clamp(d/Math.max(.01,T.seg[i]),0,1);return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,Math.atan2(b[0]-a[0],b[1]-a[1])]}
+const carY=(x,z)=>{const h=height(x,z),w=waterLvl(x,z);return w!==null&&w>h?w+.15:h};
+function tripStart(from,to){const C=carMake();const T=tripPath(from,to);const dur=clamp(T.L/55,20,75);TRIP=Object.assign(T,{from,to,d:0,spd:T.L/dur,view:'in',yaw:0,hoof:0,y:0,pitch:0,roll:0});
+ const p0=tripAt(TRIP,0);TRIP.h=p0[2];TRIP.y=carY(p0[0],p0[1]);C.root.visible=true;if(pm)pm.visible=false;camYaw=0;camPitch=.08;if(P.ride)dismount(true);document.body.classList.add('trip');
+ let u=$('#tripUI');if(!u){u=document.createElement('div');u.id='tripUI';u.innerHTML='<div class="tt"></div><div class="tb"><i></i></div><div class="bb"><button data-t="v">Vista de fora</button><button data-t="s">Pular viagem ⏭</button></div>';document.body.appendChild(u);
+  u.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||!TRIP)return;e.preventDefault();e.stopPropagation();if(b.dataset.t==='s')tripEnd();else{TRIP.view=TRIP.view==='in'?'out':'in';b.textContent=TRIP.view==='in'?'Vista de fora':'Vista da janela';camYaw=0;camPitch=TRIP.view==='in'?.08:.25}})}
+ u.style.display='block';u.querySelector('[data-t="v"]').textContent='Vista de fora';u.querySelector('.tt').textContent='Carruagem → '+to.n;msg('Você embarca na carruagem. Arraste para olhar pela janela.');sfx('neigh')}
+function tripEnd(skip){const T=TRIP;if(!T)return;TRIP=null;const to=T.to,left=Math.max(0,T.L-T.d);paused=true;
+ fadeMsg('Chegando em '+to.n+'...',()=>{if(CARM)CARM.root.visible=false;if(pm)pm.visible=true;document.body.classList.remove('trip');const u=$('#tripUI');if(u)u.style.display='none';
+  const hrs=T.L/1000*1.1;S.hr=(S.hr||8)+hrs;while(S.hr>=24){S.hr-=24;S.day++}try{nzS();S.fome=Math.max(0,S.fome-hrs*3);S.sede=Math.max(0,S.sede-hrs*4)}catch(e){}
+  P.pos.set(to.x+4,0,to.z+6);P.pos.y=height(P.pos.x,P.pos.z);P.vx=P.vz=P.vy=0;terrStream(P.pos.x,P.pos.z,true);updGrass(P.pos.x,P.pos.z);camYaw=Math.PI;camPitch=.2;if(SN.bg)SN.bg.gain.value=0;save();paused=false;msg(`Viagem de ${(T.L/1000).toFixed(1)} km: cerca de ${Math.max(1,Math.round(hrs))} h na estrada.`)})}
+function tripTick(dt){const T=TRIP,C=CARM;T.d=Math.min(T.L,T.d+T.spd*dt);const [x,z,hd]=tripAt(T,T.d);let dh=hd-T.h;while(dh>Math.PI)dh-=Math.PI*2;while(dh<-Math.PI)dh+=Math.PI*2;T.h+=dh*Math.min(1,dt*2.5);
+ const yt=carY(x,z);T.y+=(yt-T.y)*Math.min(1,dt*6);const fx=Math.sin(T.h),fz=Math.cos(T.h),pt=Math.atan2(carY(x+fx*2.5,z+fz*2.5)-carY(x-fx*2.5,z-fz*2.5),5);T.pitch+=(pt-T.pitch)*Math.min(1,dt*4);
+ C.root.position.set(x,T.y,z);C.root.rotation.order='YXZ';C.root.rotation.set(-T.pitch,T.h,0);const bob=Math.sin(clock*11)*.035+Math.sin(clock*3.3)*.02;C.body.position.y=bob;C.body.rotation.z=Math.sin(clock*2.1)*.018;
+ for(const w of C.wh)w.w.rotation.x+=T.spd*dt/w.r*.35;for(const h of C.horses){const fa=h.userData.fa;if(fa){faLoop(fa,'Gallop',.2,1.2);faTick(fa,dt)}}if(C.drv)C.drv.mixer.update(dt);
+ P.pos.set(x,T.y+1,z);P.vx=P.vz=P.vy=0;
+ const tt=$('#tripUI');if(tt){tt.querySelector('.tb i').style.width=(T.d/T.L*100).toFixed(1)+'%';tt.querySelector('.tt').textContent=`Carruagem → ${T.to.n} · ${((T.L-T.d)/1000).toFixed(1)} km`}
+ try{if(snOn()){SN.bg.gain.setTargetAtTime(.05,SND.ctx.currentTime,.3);SN.bf.frequency.setTargetAtTime(220,SND.ctx.currentTime,.3);SN.rv.gain.setTargetAtTime(.1,SND.ctx.currentTime,.3);T.hoof-=dt;if(T.hoof<=0){T.hoof=.22;const t=SND.ctx.currentTime;T2(115,t,.08,{f2:60,v:.09});N2(t,.06,{type:'lowpass',f:450,v:.1});if(Math.random()<.04)N2(t,.4,{f:300,q:6,v:.05})}}}catch(e){}
+ if(T.d>=T.L)tripEnd()}
+function tripCam(dt){const T=TRIP,C=CARM,r=C.root;r.updateMatrixWorld();let pos,tgt;
+ if(T.view==='in'){pos=new THREE.Vector3(0,2.2+C.body.position.y,-.95).applyMatrix4(r.matrixWorld);const yaw=camYaw,pi=clamp(.08-camPitch,-.6,.5);const dl=new THREE.Vector3(-Math.sin(yaw)*Math.cos(pi),Math.sin(pi),Math.cos(yaw)*Math.cos(pi));tgt=pos.clone().add(dl.applyQuaternion(r.quaternion).multiplyScalar(6))}
+ else{const yaw=camYaw;pos=new THREE.Vector3(Math.sin(yaw)*11,4.5+camPitch*8,-Math.cos(yaw)*11).applyMatrix4(r.matrixWorld);const gy=ground(pos.x,pos.z)+1.5;if(pos.y<gy)pos.y=gy;tgt=new THREE.Vector3(0,2,.8).applyMatrix4(r.matrixWorld)}
+ camera.position.copy(pos);camera.lookAt(tgt);sun.position.copy(r.position).addScaledVector(SUNDIR,120);sun.target.position.copy(r.position);sky.position.copy(camera.position)}
 
 /* ---------- painel da Academia ---------- */
 function academyPanel(){openPanel('Diretora Seraphine · Academia Real',`<p>“Bem-vindo à Academia Real de Aurélia. Aqui a força é medida em <b>batalhas de ranking</b> na Arena, e o treino diário é feito com parceiros, nunca sozinho.”</p>
