@@ -400,7 +400,7 @@ body.mob.land #wmLeg{width:160px;font-size:10.5px;padding:8px 10px}body.mob.land
 <script>
 // Modelos 3D CC0 (KayKit, Kay Lousberg): personagens animados, esqueletos e construções medievais
 const A={ok:false,clips:{},chars:{},world:null,weap:null,q:{clips:{}},fauna:{}};
-const BUILD='v76';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
+const BUILD='v77';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
 function showErr(e,extra){try{let d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#5a0f14;color:#fff;font:12px/1.4 monospace;padding:8px 10px;border-radius:8px;white-space:pre-wrap;max-height:40vh;overflow:auto';document.body.appendChild(d)}
  d.textContent='Erro: '+(e&&e.message||e)+'\n'+((e&&e.stack)||'').split('\n').slice(0,4).join('\n')+(extra?'\n'+extra:'')}catch(_){}}
 addEventListener('error',ev=>showErr(ev.error||ev.message));
@@ -2995,7 +2995,7 @@ function animateM(dt,charging){const c=pctl,v=Math.hypot(P.vx,P.vz);let base='Id
  if(P.spin>0)P.spin-=dt;if(P.cast>0)P.cast-=dt;
  pm.rotation.y=lerpAng(pm.rotation.y,P.face,1-Math.exp(-dt*(P.dodge>0||(P.anim&&P.at<.25)||charging?26:10)));pm.rotation.z=P.dodge>0||P.air?0:(P.lean||0)*.25;
  if(CFG.camF&&P.mvPrev&&P.dodge<=0&&!charging&&!P.med&&performance.now()-CAMIN>1000){const want=P.mda+Math.PI;let d=((want-camYaw+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;if(Math.abs(d)<2.2)camYaw+=d*(1-Math.exp(-dt*1.2*Math.min(1,Math.hypot(P.vx,P.vz)/6)))}
- tickCtl(c,dt);try{swTick(c,dt)}catch(e){}pm.position.copy(P.pos);if(P.ride){const H=HORSE,sd=H&&saddleW(H);if(sd){pm.position.set(sd.x-Math.sin(pm.rotation.y)*SADDLE_B,sd.y-SADDLE_Y,sd.z-Math.cos(pm.rotation.y)*SADDLE_B)}else{pm.position.y+=RIDE_Y;pm.position.x-=Math.sin(pm.rotation.y)*RIDE_B;pm.position.z-=Math.cos(pm.rotation.y)*RIDE_B}}try{bodyFx(dt)}catch(e){}}
+ tickCtl(c,dt);try{swTick(c,dt)}catch(e){}pm.position.copy(P.pos);if(P.ride){const H=HORSE,sd=H&&saddleW(H);if(sd){let dy=-SADDLE_Y;{let pv=pm.userData.pelv;if(pv===undefined){pv=null;pm.traverse(q=>{if(!pv&&q.isBone&&/pelvis|hips/i.test(q.name))pv=q});pm.userData.pelv=pv}if(pv){const h=pv.matrixWorld.elements[13]-pm.matrixWorld.elements[13];if(h>.15&&h<2.5)dy=.99-h}}pm.position.set(sd.x-Math.sin(pm.rotation.y)*SADDLE_B,sd.y+dy,sd.z-Math.cos(pm.rotation.y)*SADDLE_B)}else{pm.position.y+=RIDE_Y;pm.position.x-=Math.sin(pm.rotation.y)*RIDE_B;pm.position.z-=Math.cos(pm.rotation.y)*RIDE_B}}try{bodyFx(dt)}catch(e){}}
 const _hu=new THREE.Vector3(0,1,0);
 function headLook(w,r,dt){const c=w.c||w,H=c._hb||(c._hb=(()=>{const o={};c.o.traverse(q=>{if(q.isBone){const n=q.name.toLowerCase();if(n==='head')o.h=q;else if(n==='neck_01'||n==='neck')o.n=q}});return o})());if(!H.h)return;
  const dx=P.pos.x-r.position.x,dz=P.pos.z-r.position.z,dist=Math.hypot(dx,dz);let a=((Math.atan2(dx,dz)-r.rotation.y+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;
