@@ -400,7 +400,7 @@ body.mob.land #wmLeg{width:160px;font-size:10.5px;padding:8px 10px}body.mob.land
 <script>
 // Modelos 3D CC0 (KayKit, Kay Lousberg): personagens animados, esqueletos e construções medievais
 const A={ok:false,clips:{},chars:{},world:null,weap:null,q:{clips:{}},fauna:{}};
-const BUILD='v90';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
+const BUILD='v91';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
 function showErr(e,extra){try{let d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#5a0f14;color:#fff;font:12px/1.4 monospace;padding:8px 10px;border-radius:8px;white-space:pre-wrap;max-height:40vh;overflow:auto';document.body.appendChild(d)}
  d.textContent='Erro: '+(e&&e.message||e)+'\n'+((e&&e.stack)||'').split('\n').slice(0,4).join('\n')+(extra?'\n'+extra:'')}catch(_){}}
 addEventListener('error',ev=>showErr(ev.error||ev.message));
@@ -1583,7 +1583,7 @@ function sheathModel(id){const k=(id||'').replace(/[mR]$/,''),d=Object.assign({}
 const SHV={t:-99,foeT:0,foe:false};
 function sheathTick(c){const n=pb&&pb.sword,sh=pb&&pb.sheath;if(!n||!sh)return;
  if(clock-SHV.foeT>.4){SHV.foeT=clock;SHV.foe=!!DUEL||(typeof MOBS!=='undefined'&&MOBS.some(m=>!m.dead&&m.aggro&&m.mesh&&Math.abs(m.mesh.position.x-P.pos.x)<16&&Math.abs(m.mesh.position.z-P.pos.z)<16))}
- if(c.oneT>0||L.charging||SHV.foe||P.hurtT<1.5)SHV.t=clock;const drawn=!P.med&&!HOUSE&&clock-SHV.t<5;
+ if(c.oneT>0||L.charging||SHV.foe||P.hurtT<1.5)SHV.t=clock;const drawn=!P.med&&clock-SHV.t<5&&(!HOUSE||HOUSE.r.far||c.oneT>0||L.charging||!!DUEL);
  if(n.visible!==drawn){n.visible=drawn;sh.userData.hilt.visible=!drawn;if(started)try{sfx(drawn?'draw':'sheath')}catch(e){}}}
 const SWQ=[new THREE.Quaternion(),new THREE.Quaternion(),new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()];
 function swTick(c,dt){try{sheathTick(c)}catch(e){}const n=pb&&pb.sword,piv=n&&n.userData.piv;if(!piv||!pm||!n.visible)return;const k=c.cur&&Object.keys(c.acts).find(q=>c.acts[q]===c.cur);const run=!window.__swOff&&c.oneT<=0&&(LOCO.has(k)||k==='Idle'||k==='Jump_Idle');
@@ -2522,7 +2522,7 @@ pc.addEventListener('input',e=>{const el=e.target.closest&&e.target.closest('[da
  clearTimeout(SND.cfgT);if(k==='res')SND.cfgT=setTimeout(cfgApply,150);else cfgApply();if(k==='sfx'||k==='vol')sfx('click')});
 {const b=document.createElement('button');b.id='cfgB';b.className='hud';b.title='Configurações (O)';b.setAttribute('aria-label','Configurações');b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.2 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>';
  b.addEventListener('click',e=>{e.stopPropagation();if(started&&!paused)cfgPanel()});$('#hud').appendChild(b);
- const f=document.createElement('div');f.id='fpsB';f.className='hud';$('#hud').appendChild(f);setInterval(()=>{if(CFG.fps&&typeof FPSNOW!=='undefined')f.textContent=Math.round(FPSNOW)+' FPS'+(FPSNOW<40&&typeof renderer!=='undefined'?` · ${renderer.info.render.calls}dc ${Math.round(renderer.info.render.triangles/1000)}k △ ${renderer.getPixelRatio().toFixed(2)}x ${typeof NPCS!=='undefined'?NPCS.filter(c=>c.root.visible).length:''}p${typeof MOBS!=='undefined'?' '+MOBS.length+'m':''}`:'')},500)}
+ const f=document.createElement('div');f.id='fpsB';f.className='hud';$('#hud').appendChild(f);setInterval(()=>{if(CFG.fps&&typeof FPSNOW!=='undefined')f.textContent=Math.round(FPSNOW)+' FPS'+(FPSNOW<40&&typeof renderer!=='undefined'?` · ${RCM.c}dc ${Math.round(RCM.t/1000)}k △ ${renderer.getPixelRatio().toFixed(2)}x ${typeof NPCS!=='undefined'?NPCS.filter(c=>c.root.visible).length:''}p${typeof MOBS!=='undefined'?' '+MOBS.length+'m':''}`:'')},500)}
 pnl.addEventListener('click',e=>{if(e.target.closest('button'))sfx('click')},true);
 cfgApply();
 const rankName=()=>licensed()?RANKS[S.rank]:'sem licença';
@@ -3113,7 +3113,7 @@ let camTY=null,camLift=0;function updCam(dt){if(TRIP&&CARM){tripCam(dt);return}i
  if(!HOUSE&&inDung<0){let lift=0;for(let i=1;i<=10;i++){const f=i/10,x=t.x+(c.x-t.x)*f,z=t.z+(c.z-t.z)*f,need=ground(x,z)+1.1-(t.y+(c.y-t.y)*f);if(need>0)lift=Math.max(lift,need/f)}lift=Math.min(lift,10);camLift+=(lift-camLift)*(1-Math.exp(-dt*(lift>camLift?12:2.5)));c.y+=camLift}
  const gy=ground(c.x,c.z)+1.5;if(c.y<gy)c.y=gy;{const wl=waterLvl(c.x,c.z);if(wl!==null&&c.y<wl+.8)c.y=wl+.8}if(inDung>=0&&!REALM&&DG&&DG.ceil)c.y=Math.min(c.y,DG.ceil-1.5);if(HOUSE){const r=HOUSE.r;c.x=clamp(c.x,r.ox-r.W/2+.5,r.ox+r.W/2-.5);c.z=clamp(c.z,r.oz-r.D/2+.5,r.oz+r.D/2-.5);c.y=Math.min(c.y,r.H-.3);if(r.camF)r.camF(c,t)}
  camera.position.lerp(c,1-Math.pow(.00002,dt));if(shake>0){camera.position.x+=R(-1,1)*shake*.35*CFG.shake/100;camera.position.y+=R(-1,1)*shake*.35*CFG.shake/100;shake=Math.max(0,shake-dt*1.6)}camera.lookAt(t);
- sun.position.copy(P.pos).addScaledVector(SUNDIR,120);sun.target.position.copy(P.pos);sky.position.copy(camera.position)}
+ {const sp=sunSnap(P.pos);sun.position.copy(sp).addScaledVector(SUNDIR,120);sun.target.position.copy(sp)}sky.position.copy(camera.position)}
 /* ================= MUNDO VIVO: vila, pastos, academia, duelos ================= */
 const NOMES_M=['Tomás','Bento','Caio','Davi','Elias','Felipe','Gael','Hugo','Ivo','Joel','Lauro','Mateus','Nuno','Otto','Pedro','Rui','Saulo','Teo','Vitor'],NOMES_F=['Ana','Bia','Clara','Dora','Elisa','Flora','Gabi','Helena','Iris','Júlia','Lara','Marta','Nina','Olga','Rosa','Sofia','Tina','Vera'];
 const LINES={
@@ -3711,23 +3711,33 @@ function mkMB(){const out=[];let Pp=[],Nn=[],Cc=[],Ii=[],vc=0;const _m=new THREE
   if(ix)for(let i=0;i<ix.count;i++)Ii.push(vc+ix.getX(i));else for(let i=0;i<p.count;i++)Ii.push(vc+i);vc+=p.count}
  function meshes(basic,parent){flush();if(!AC_ML){AC_ML=acTexMat();AC_MB=new THREE.MeshBasicMaterial({vertexColors:true})}return out.map(g=>{const m=new THREE.Mesh(g,basic?AC_MB:AC_ML);m.matrixAutoUpdate=false;m.updateMatrix();parent.add(m);return m})}
  return{add,meshes}}
-function acTexMat(){const m=new THREE.MeshLambertMaterial({vertexColors:true});m.customProgramCacheKey=()=>'acTex79';
+function acTexMat(){const m=new THREE.MeshLambertMaterial({vertexColors:true});m.customProgramCacheKey=()=>'acTex91';
  m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;varying vec3 vWN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWP=(modelMatrix*vec4(transformed,1.0)).xyz;vWN=normalize(mat3(modelMatrix)*objectNormal);');
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
 varying vec3 vWP;varying vec3 vWN;
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){return vn(p)*.55+vn(p*2.13)*.28+vn(p*4.7)*.17;}
-vec3 acPat(vec3 c,vec3 P,vec3 N){float lum=dot(c,vec3(.3,.59,.11));bool wood=(c.r-c.b)>.1&&lum<.72&&c.r>c.g;
+vec3 acPat(vec3 c,vec3 P,vec3 N){float lum=dot(c,vec3(.3,.59,.11));float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b));bool wood=(c.r-c.b)>.1&&lum<.72&&c.r>c.g;bool grass=c.g>c.r*1.12&&c.g>c.b*1.15;bool stone=(mx-mn)<.2&&lum>.38;
+ float hy=fract((P.y+.03)/10.)*10.;
  if(abs(N.y)>.6){vec2 u=P.xz;
-  if(wood){float row=floor(u.y/.36);float off=h21(vec2(row,7.))*2.4;float col=floor((u.x+off)/2.4);float t=.88+.2*h21(vec2(row,col));
-   float g=fb(vec2(u.x*1.3,u.y*16.+row*3.));float seam=smoothstep(.0,.025,fract(u.y/.36)*.36)*smoothstep(.0,.025,fract((u.x+off)/2.4)*2.4);return c*t*(.84+.26*g)*(.55+.45*seam);}
-  if(N.y<0.)return c*(.94+.08*fb(u*1.7));
-  vec2 tg=fract(u/1.6);vec2 ti=floor(u/1.6);float s2=step(.012,tg.x)*step(.012,tg.y)*step(tg.x,.988)*step(tg.y,.988);float vein=smoothstep(.62,.7,fb(u*1.1+ti*3.1))*.12;return c*(.93+.09*h21(ti))*(1.-vein)*(.72+.28*s2)*(.97+.05*vn(u*9.));}
- vec2 u=abs(N.x)>abs(N.z)?P.zy:P.xy;
- if(wood){float g=fb(vec2(u.x*11.,u.y*.9));return c*(.8+.3*g);}
- if(lum>.8&&c.b>c.r*.97)return c*(.94+.08*fb(u*2.3));
- float pl=fb(u*1.4)*.6+vn(u*14.)*.4;return c*(.9+.13*pl)*(1.-.06*smoothstep(.55,.8,fb(u*.35)));}`).replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=acPat(diffuseColor.rgb,vWP,normalize(vWN));')};return m}
+  if(grass){float g=fb(u*.9)*.55+vn(u*6.)*.3+vn(u*23.)*.15;return c*(.74+.42*g);}
+  if(wood){float row=floor(u.y/.36);float off=h21(vec2(row,7.))*2.4;float col=floor((u.x+off)/2.4);float t=.84+.26*h21(vec2(row,col));
+   float g=fb(vec2(u.x*1.3,u.y*16.+row*3.));float seam=smoothstep(.0,.03,fract(u.y/.36)*.36)*smoothstep(.0,.03,fract((u.x+off)/2.4)*2.4);return c*t*(.8+.3*g)*(.5+.5*seam);}
+  if(N.y<0.){vec2 t=fract(u/3.2);float bx=smoothstep(.05,.09,t.x)*smoothstep(.95,.91,t.x)*smoothstep(.05,.09,t.y)*smoothstep(.95,.91,t.y);return c*(.88+.08*fb(u*1.7))*(.74+.26*bx);}
+  vec2 ti=floor(u/2.);vec2 tg=fract(u/2.);float chk=mod(ti.x+ti.y,2.);float gr=smoothstep(.0,.02,tg.x)*smoothstep(.0,.02,tg.y)*smoothstep(1.,.98,tg.x)*smoothstep(1.,.98,tg.y);
+  float v=fb(u*.7+ti*1.7);float vein=(1.-smoothstep(.0,.035,abs(v-.5)))*.22;
+  if(!stone)return c*(.9+.1*fb(u*2.))*(.7+.3*gr);
+  return c*mix(1.03,.84,chk)*(.94+.07*h21(ti))*(1.-vein)*(.6+.4*gr)*(.97+.05*vn(u*9.));}
+ vec2 u=abs(N.x)>abs(N.z)?P.zy:P.xy;float sideL=.88+.12*abs(N.z);float ao=.74+.26*smoothstep(0.,1.8,hy);
+ if(wood){float px=fract(u.x/1.1),py=fract(u.y/1.4);float pan=smoothstep(.0,.05,px)*smoothstep(1.,.95,px)*smoothstep(.0,.05,py)*smoothstep(1.,.95,py);float g=fb(vec2(u.x*11.,u.y*.9));return c*(.76+.32*g)*(.78+.22*pan)*sideL*ao;}
+ if(grass)return c*(.76+.34*fb(u*2.))*sideL;
+ if(lum>.8&&c.b>c.r*.97)return c*(.94+.08*fb(u*2.3))*sideL;
+ float pl=fb(u*1.4)*.6+vn(u*14.)*.4;
+ if(!stone)return c*(.9+.13*pl)*sideL*ao;
+ float row=floor(u.y/.8);float off=mod(row,2.)*.9;vec2 bl=vec2(fract((u.x+off)/1.8),fract(u.y/.8));float mort=smoothstep(.0,.025,bl.x)*smoothstep(1.,.975,bl.x)*smoothstep(.0,.05,bl.y)*smoothstep(1.,.95,bl.y);
+ float bid=h21(vec2(floor((u.x+off)/1.8),row));float bev=1.-.12*(1.-smoothstep(.0,.12,bl.y));
+ return c*(.86+.1*bid+.1*pl)*(.72+.28*mort)*bev*sideL*ao*(1.-.07*smoothstep(.55,.8,fb(u*.35)));}`).replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=acPat(diffuseColor.rgb,vWP,normalize(vWN));')};return m}
 /* atlas de textos: placas 256×64 (32) e quadros 512×256 (12) */
 function acTX(){const cv=document.createElement('canvas');cv.width=1024;cv.height=2048;const x=cv.getContext('2d');const Pp=[],U=[],Ii=[];let np=0,nb=0,vc=0;
  const fit=(t,max,sz,w=700)=>{let s=sz;do{x.font=`${w} ${s}px Cinzel, Georgia, serif`;s--}while(x.measureText(t).width>max&&s>9);return s};
@@ -4122,7 +4132,7 @@ function acMedTorre(){const a=acS();if(a.st!=='aluno')return openPanel('Câmara 
  openPanel('Câmara de Mana',`<p>Mestre Ilian: “Sente-se perto do cristal. Aqui a mana é muito densa. Respire com o pulso do cristal.”</p><div class="btns"><button data-act="ok">Meditar com o mestre</button></div>`,{ok(){a.med=S.day;let r='';if(hasMana()){S.manaMax+=.8;r='+0.8 mana máx.'}if(S.core){S.conc+=.02;r+=(r?', ':'')+'+0.02 concentração'}if(!r){S.hpMax+=.3;r='+0.3 vida máx.'}save();closePanel();msg('Meditação guiada: '+r);setTimeout(()=>startMed(),400)}})}
 function acEstrelas(){openPanel('Telescópio',`<p>Pelo telescópio você vê as constelações que os astrônomos de Aurélia batizaram:</p><p><b>A Espada de Aurel</b>, sete estrelas em linha, apontando para o norte. <b>O Olho de Lysandra</b>, uma estrela azul que pisca. <b>A Coroa Partida</b>, que só aparece no inverno e, dizem, brilhou forte na Noite Rubra.</p><p class="dim"><small>${(S.hr||0)>=19||(S.hr||0)<5?'O céu está limpo esta noite.':'De dia quase não se vê nada. Volte à noite.'}</small></p>`)}
 let AC_FAR=0,AC_HID=null;
-function acTick(dt){if(RUN)runTick(dt);if(HOUSE&&HOUSE.r.tick)HOUSE.r.tick(dt);if(HOUSE&&!AC_HID){AC_HID=[];const g=HOUSE.r.g;for(const o of scene.children){if(!o.visible||o===g||o.isLight||o.isPoints||o.isCamera)continue;if(Math.hypot(o.position.x-P.pos.x,o.position.z-P.pos.z)>500){o.visible=false;AC_HID.push(o)}}}else if(!HOUSE&&AC_HID){for(const o of AC_HID)o.visible=true;AC_HID=null}if(HOUSE){const FF=HOUSE.r.far||320;if(camera.far!==FF){if(!AC_FAR)AC_FAR=camera.far;camera.far=FF;camera.updateProjectionMatrix()}}else if(AC_FAR){camera.far=AC_FAR;AC_FAR=0;camera.updateProjectionMatrix()}}
+function acTick(dt){{const nn=HOUSE||inDung>=0?.15:.4;if(camera.near!==nn){camera.near=nn;camera.updateProjectionMatrix()}}if(RUN)runTick(dt);if(HOUSE&&HOUSE.r.tick)HOUSE.r.tick(dt);if(HOUSE&&!AC_HID){AC_HID=[];const g=HOUSE.r.g;for(const o of scene.children){if(!o.visible||o===g||o.isLight||o.isPoints||o.isCamera)continue;if(Math.hypot(o.position.x-P.pos.x,o.position.z-P.pos.z)>500){o.visible=false;AC_HID.push(o)}}}else if(!HOUSE&&AC_HID){for(const o of AC_HID)o.visible=true;AC_HID=null}if(HOUSE){const FF=HOUSE.r.far||320;if(camera.far!==FF){if(!AC_FAR)AC_FAR=camera.far;camera.far=FF;camera.updateProjectionMatrix()}}else if(AC_FAR){camera.far=AC_FAR;AC_FAR=0;camera.updateProjectionMatrix()}}
 window.__ac={acS,quiz,get QZ(){return QZ},qzAns:k=>qzAns(k),get RUN(){return RUN},LIFT,RUNP,runLen,acLift,acEnterMain,acEnterTower,acSecretaria,acProvas,acLesson,acHonra,acClub,runStart,acCorvus,acDuelRes,flG,get H(){return HOUSE}};
 
 /* ---------- v79: interior das mansões nobres (2 andares, mesmo sistema da Academia) ---------- */
@@ -4940,7 +4950,7 @@ function acGardenHall(k,g){const {K,B,Gl,solid,surf,it,man,chand,TX,T}=k,C=ACC,P
  {const PW=9.2;for(const s of[-1,1]){K('cyl',C.MAR,1.4,10.6,1.4,s*PW,5.3,Z0-6);B(C.MAR2,2,.6,2,s*PW,.3,Z0-6);B(C.MAR2,2,.6,2,s*PW,10.5,Z0-6);B(C.GOLD,1.6,.15,1.6,s*PW,1.1,Z0-6);k.ccol(s*PW,Z0-6,.85,0,10.8)}
   B(C.MAR2,2*PW+3.4,1.3,7.4,0,11.4,Z0-3.4);B(C.GOLD,2*PW+3.5,.22,7.5,0,10.75,Z0-3.4);B(C.MAR2,2*PW-1,1.3,6,0,12.7,Z0-3);B(C.MAR2,2*PW-8,1.2,5,0,13.9,Z0-2.6);
   k.slabs.push(solid(-PW-1.7,Z0-7.1,PW+1.7,Z0,10.7,12,{noCol:1}));
-  TX.plaque('Jardim dos Fundadores','claustro · fonte · salão de treino',0,12.6,Z0-6.12,PI,4.4,.9);B(C.STONE,2*PW,.06,7,0,.03,Z0-3.5)}
+  TX.plaque('Jardim dos Fundadores','claustro · fonte · salão de treino',0,12.6,Z0-6.12,PI,4.4,.9);B(C.STONE,2*PW,.1,7,0,.06,Z0-3.5)}
  TX.plaque('Jardim e Salão de Treino','saída norte',0,T.Ym(4.6,0)+1,Z0+.95,0,3,.7);
  /* ---- chão, caminhos e muros ---- */
  const GR=0x4f7d38,PATH=0xcfbd94,HED=0x2d5a28,HED2=0x3a6a30;
@@ -5133,6 +5143,10 @@ function facCamps(){if(FAC_CAMP||!A.ok)return;FAC_CAMP=true;for(const [id,X] of 
 {const uc0=updCls;updCls=function(){uc0();const e=$('#clsB'),t=S&&S.fac&&S.fac.id?facTitle():'';if(e&&t)e.textContent+=' · '+t}}
 {const a0=ambSnd;ambSnd=function(dt){if(!P.air)P.airSl=0;return a0(dt)}}
 
+const RCM={c:0,t:0,ts:0};{const r0=renderer.render.bind(renderer);renderer.render=function(sc,cm){r0(sc,cm);const i=renderer.info.render,now=performance.now();if(now-RCM.ts>900){RCM.ts=now;RCM.c=0}if(i.calls>RCM.c){RCM.c=i.calls;RCM.t=i.triangles}}}
+const _SS={m:new THREE.Matrix4(),mi:new THREE.Matrix4(),v:new THREE.Vector3(),o:new THREE.Vector3(),u:new THREE.Vector3(0,1,0),d:null};
+function sunSnap(p){const c=sun.shadow.camera,ms=sun.shadow.mapSize.x||1024,tx=(c.right-c.left)/ms;if(!(tx>0))return p;if(_SS.d!==SUNDIR.x+SUNDIR.y*7+SUNDIR.z*13){_SS.d=SUNDIR.x+SUNDIR.y*7+SUNDIR.z*13;_SS.m.lookAt(SUNDIR,_SS.o,_SS.u);_SS.mi.copy(_SS.m).invert()}
+ const v=_SS.v.copy(p).applyMatrix4(_SS.mi);v.x=Math.round(v.x/tx)*tx;v.y=Math.round(v.y/tx)*tx;return v.applyMatrix4(_SS.m)}
 /* ---------- painel da Academia ---------- */
 function academyPanel(){openPanel('Diretora Seraphine · Academia Real',`<p>“Bem-vindo à Academia Real de Aurélia. Aqui a força é medida em <b>batalhas de ranking</b> na Arena, e o treino diário é feito com parceiros, nunca sozinho.”</p>
  <h3>Como medimos a força</h3><p><b>Aura</b> (nasce com você e se herda): sobe de <b>Aprendiz</b> para <b>Expert</b>, <b>Mestre</b> e <b>Grão-Mestre</b>. Cada nível tem quatro estágios: Iniciante, Intermediário, Avançado e Pico. Treino e duelos aumentam a capacidade; a meditação concentra.</p>
@@ -5512,11 +5526,11 @@ if(A.ok){
  {const mx=58,mz=96;mageRange(mx,mz,Math.PI,'Círculo dos Magos','Maga Liora');
   house(mx+22,mz+4,12,12,8,0xe8dcc4,0x4a3a8a,-Math.PI/2,'Biblioteca Arcana',['Biblioteca Arcana: magias e ofícios',()=>libAt('vila')],'#d8c4ff',['church',7,1])}
  /* ===== Academia Real de Aurélia ===== */
- {const AX=430,AZ=-470,H=140;const seg=(x1,z1,x2,z2)=>{const L=Math.hypot(x2-x1,z2-z1),n=Math.ceil(L/12),rot=Math.abs(z2-z1)>1?Math.PI/2:0;for(let i=0;i<n;i++){const t=(i+.5)/n;prop('wall',x1+(x2-x1)*t,z1+(z2-z1)*t,[L/n/2,7.5,5],rot,{col:false,dy:-.3})}
+ {const AX=430,AZ=-470,H=140;const seg=(x1,z1,x2,z2)=>{const L=Math.hypot(x2-x1,z2-z1),n=Math.ceil(L/12),rot=Math.abs(z2-z1)>1?Math.PI/2:0;for(let i=0;i<n;i++){const t=(i+.5)/n;prop('wall',x1+(x2-x1)*t,z1+(z2-z1)*t,[L/n/2,17,9],rot,{col:false,dy:-.3})}
    const xx=Math.abs(x2-x1)?0:1.5,zz=Math.abs(z2-z1)?0:1.5;addBox(Math.min(x1,x2)-xx,Math.min(z1,z2)-zz,Math.max(x1,x2)+xx,Math.max(z1,z2)+zz)};
-  const NZ=AZ-250;seg(AX-H,NZ,AX+H,NZ);seg(AX-H,NZ,AX-H,AZ+H);seg(AX+H,NZ,AX+H,AZ+H);seg(AX-H,AZ+H,AX-14,AZ+H);seg(AX+14,AZ+H,AX+H,AZ+H);
-  for(const [x,z] of[[AX-H,NZ],[AX+H,NZ],[AX-H,AZ-H],[AX+H,AZ-H],[AX-H,AZ+H],[AX+H,AZ+H],[AX-18,AZ+H],[AX+18,AZ+H]]){prop('towerB',x,z,9,0,{col:false,dy:-.4});COL.push({x,z,r:5})}
-  const gl=label('Academia Real de Aurélia','#cfe0ff',1.2);gl.position.set(AX,height(AX,AZ+H)+28,AZ+H);scene.add(gl);
+  const NZ=AZ-250;seg(AX-H,NZ,AX+H,NZ);seg(AX-H,NZ,AX-H,AZ+H);seg(AX+H,NZ,AX+H,AZ+H);seg(AX-H,AZ+H,AX-17,AZ+H);seg(AX+17,AZ+H,AX+H,AZ+H);
+  for(const [x,z] of[[AX-H,NZ],[AX+H,NZ],[AX-H,AZ-H],[AX+H,AZ-H],[AX-H,AZ+H],[AX+H,AZ+H],[AX-23,AZ+H],[AX+23,AZ+H]]){prop('towerB',x,z,18,0,{col:false,dy:-.4});COL.push({x,z,r:7})}
+  const gl=label('Academia Real de Aurélia','#cfe0ff',1.2);gl.position.set(AX,height(AX,AZ+H)+46,AZ+H);scene.add(gl);
   RES.push([AX-95,NZ+4,AX+95,AZ-40]);house(AX,AZ-140,74,74,40,0xddcfb2,0x2f5d8a,0,'Academia Real · Edifício Principal',acDoor('Entrar na Academia Real',acGate(acEnterMain,1)),'#cfe0ff',['castle',64,1]);
   house(AX-98,AZ-70,14,14,10,0xddd,0x2f5d8a,Math.PI/2,'Dormitório',acDoor('Dormitório dos alunos',acGate(()=>acDorm())),'#cfe0ff',['barracks',8,1]);house(AX+100,AZ-70,14,14,10,0xddd,0x2f5d8a,-Math.PI/2,'Torre de Magia',acDoor('Entrar na Torre de Magia',acGate(acEnterTower)),'#d8b8ff',['towerB',14,1]);
   house(AX-104,AZ-120,12,12,8,0xddd,0x8e3a2a,0,'Biblioteca',acDoor('Biblioteca da Academia',acGate(()=>libAt('academia'))),'#cfe0ff',['church',8,1]);house(AX+98,AZ-118,12,12,8,0xddd,0x8e3a2a,-Math.PI/2,0,0,0,['homeR_B',11,1]);
