@@ -400,7 +400,7 @@ body.mob.land #wmLeg{width:160px;font-size:10.5px;padding:8px 10px}body.mob.land
 <script>
 // Modelos 3D CC0 (KayKit, Kay Lousberg): personagens animados, esqueletos e construções medievais
 const A={ok:false,clips:{},chars:{},world:null,weap:null,q:{clips:{}},fauna:{}};
-const BUILD='v77';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
+const BUILD='v78';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
 function showErr(e,extra){try{let d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#5a0f14;color:#fff;font:12px/1.4 monospace;padding:8px 10px;border-radius:8px;white-space:pre-wrap;max-height:40vh;overflow:auto';document.body.appendChild(d)}
  d.textContent='Erro: '+(e&&e.message||e)+'\n'+((e&&e.stack)||'').split('\n').slice(0,4).join('\n')+(extra?'\n'+extra:'')}catch(_){}}
 addEventListener('error',ev=>showErr(ev.error||ev.message));
@@ -4289,9 +4289,12 @@ Object.assign(LINES,{nobre:['Nossa casa serve ao Rei há sete gerações.','Os p
  serva:['O senhor da casa acorda cedo. Nós acordamos antes.','Dizem que a jovem herdeira já sente a mana.','Se precisar de algo, fale com o mordomo.'],
  cavaleiro:['Guardo esta casa com a minha vida.','Lobos rondam fora das muralhas à noite.','Treinamos no pátio todas as manhãs.']});
 Object.assign(ROLE_D,{nobre:'nobre',serva:'criado',cavaleiro:'cavaleiro da casa'});Object.assign(ROLE_F,{nobre:'nobre',serva:'criada',cavaleiro:'cavaleira da casa'});
-NOBLES.forEach(N=>{PLACES.push(['Domínio '+N.f,N.x,N.z]);PDESC['Domínio '+N.f]=['Domínio nobre','Terras muradas da Casa '+N.f+'. Mansão, capela, quartel, estalagem e mercado. Lema: “'+N.lema+'”.'];PICON['Domínio '+N.f]='fleur'});
+NOBLES.forEach(N=>{PLACES.push(['Domínio '+N.f,N.x,N.z]);PDESC['Domínio '+N.f]=['Domínio nobre','Terras muradas da Casa '+N.f+'. Mansão, capela, quartel, estalagem, mercado, padaria, biblioteca e lojas. Lema: “'+N.lema+'”.'];PICON['Domínio '+N.f]='fleur'});
 VILL2.forEach(v=>{PLACES.push([v.n,v.x,v.z]);PDESC[v.n]=['Vila',ZSUB[v.id]+'.']});
 const BIGP=new Set(['Capital Real','Valdória','Vila Brisaclara','Academia Real','Vila Pastoria','Fortaleza do Norte','Vila Geada','Vila Bruma','Oásis de Kaddar','Porto Ondina','Vila Lodo',...NOBLES.map(N=>'Domínio '+N.f),...VILL2.map(v=>v.n)]);
+function bakeryPanel(f){const it=[['Pão quente',6,'+25% da vida e -5 de fadiga',.25,5],['Torta de carne',15,'+60% da vida e -10 de fadiga',.6,10],['Bolo de mel',30,'Vida cheia e -18 de fadiga',1,18]];
+ openPanel('Padaria '+f,`<p>O cheiro de pão saindo do forno enche a rua. “Fresquinho, fresquinho!”</p>${it.map((x,k)=>`<div class="row"><div class="t"><b>${x[0]}</b><small>${x[2]}</small></div><span class="price">${$m(x[1])}</span><button data-act="b" data-v="${k}" ${S.gold<x[1]?'disabled':''}>Comprar</button></div>`).join('')}`,
+ {b(v){const x=it[+v];if(!x||S.gold<x[1])return;S.gold-=x[1];S.hp=Math.min(S.hpMax,S.hp+S.hpMax*x[3]);S.fatigue=Math.max(0,S.fatigue-x[4]);sfx('potion');save();closePanel();msg(`${x[0]}: delicioso! (${x[2]})`)}})}
 function nobleHall(i){const N=NOBLES[i],mine=S.house===i;if(mine){openPanel('Mansão '+N.f,`<p>O mordomo se curva: “Bem-vindo de volta, jovem ${esc(S.name.split(' ')[0])}. Seu quarto está pronto.”</p><p><small>Lema da casa: “${esc(N.lema)}”</small></p><div class="btns"><button data-act="dorm">Dormir no seu quarto (grátis)</button></div>`,{dorm(){sleepPanel(true)}})}
  else openPanel('Mansão '+N.f,`<p>Dois cavaleiros cruzam as lanças na porta. “A Casa ${N.f} só recebe convidados.”</p><p><small>Lema da casa: “${esc(N.lema)}”</small></p>`,{})}
 const WQ=[];
@@ -4314,6 +4317,15 @@ function domainBuild(i){const N=NOBLES[i],cx=N.x,cz=N.z,h=150,WY=14,KN=['knight'
  crops(cx-136,cz-140,cx-100,cz-112,'couve');crops(cx-136,cz-104,cx-110,cz-96,'trigo');
  if(A.ok){for(let k=0;k<3;k++){prop('target',cx+60+k*14,cz-40,6.5,Math.PI,{col:false});COL.push({x:cx+60+k*14,z:cz-40,r:.8})}prop('weaponrack',cx+100,cz-30,8,-Math.PI/2);
   for(let k=0;k<6;k++){const zz=cz+h-25-k*24;prop('flag',cx-11,zz,9,0,{col:false});prop('flag',cx+11,zz,9,0,{col:false})}}
+ {const tryH=(dx,dz,r,lab,fn,lc,mk)=>{const x=cx+dx,z=cz+dz;if(!freeAt(x,z,7.5,4.5))return false;house(x,z,8,8,4,0xe8dcc4,N.roof,r,lab||0,fn||0,lc||0,mk);return true};const P2=Math.PI/2;
+  const CONV=[['Armaduraria '+N.f,['Ver armaduras na Armaduraria',()=>shopPanel('armadura')],'#cfe0ff',['blacksmith',9,1]],['Loja Arcana '+N.f,['Ver cajados e itens arcanos',()=>shopPanel('arcana')],'#d8b8ff',['homeR_B',9.5]],['Biblioteca '+N.f,['Biblioteca: estudar magias e ofícios',()=>libAt('cidade')],'#d8c4ff',['church',7.5]],
+   ['Padaria '+N.f,['Comprar pão e tortas na Padaria',()=>bakeryPanel(N.f)],'#ffe2a0',['home_A',9.5]],['Alfaiataria '+N.f,['Ver roupas na Alfaiataria',()=>shopPanel('alfaiate')],'#ffd0e0',['home_B',9.5]],['Joalheria '+N.f,['Ver joias na Joalheria',()=>shopPanel('joias')],'#ffe9a0',['homeR_A',9.5]]];
+  const CS=[[-52,-12,P2],[52,-12,-P2],[-55,46,P2],[55,46,-P2],[-60,-40,P2],[-95,-50,P2],[-75,100,P2],[75,100,-P2],[-30,-110,0],[30,-112,0],[-100,-5,P2],[100,0,-P2],[-62,10,P2],[62,10,-P2]];
+  let ci=0;for(const [dx,dz,r] of CS){if(ci>=CONV.length)break;const c=CONV[ci];if(tryH(dx,dz,r,c[0],c[1],c[2],c[3]))ci++}
+  const HK=['homeR_A','home_B','homeR_B','home_A'],RS=[];for(const sx of[-1,1]){for(const dx of[132,102,76])for(let dz=-55;dz<=132;dz+=26)RS.push([sx*dx,dz,-sx*P2]);for(const dx of[34,58,82,106,130])RS.push([sx*dx,134,Math.PI])}for(const dx of[-60,-36,36,60])RS.push([dx,-128,0]);
+  let nr=0;const cap=coarse?10:18;RS.sort((a,b)=>((a[0]*7+a[1]*13)%11)-((b[0]*7+b[1]*13)%11));for(const [dx,dz,r] of RS){if(nr>=cap)break;if(tryH(dx,dz,r,0,0,0,[HK[(nr+i)%4],8.5+((nr*5)%4)*.3]))nr++}(window.__DOMN=window.__DOMN||[]).push([N.f,ci,nr]);
+  if(A.ok)for(const [dx,dz] of[[-30,40],[30,40],[-70,70],[70,-5]]){const x=cx+dx,z=cz+dz;if(freeAt(x,z,2.5,3.5)){prop('well',x,z,6,0,{col:false});COL.push({x,z,r:2})}}
+  const nK=coarse?2:4;for(let k=0;k<nK;k++)person({kid:1,role:'crianca',reg:()=>[cx+R(-40,40),cz+R(0,60)]});for(let k=0;k<(coarse?3:6);k++)person({reg:()=>[cx+R(-120,120),cz+R(-40,130)],role:k%3===2?'idoso':'aldeao'})}
  for(const zz of[h+5,-h-5]){person({x:cx-7,z:cz+zz,rot:zz>0?0:Math.PI,role:'guarda',fixed:'Idle',look:KN});person({x:cx+7,z:cz+zz,rot:zz>0?0:Math.PI,role:'guarda',fixed:'Idle',look:KN})}
  person({x:cx-6,z:cz-50,rot:0,role:'guarda',fixed:'Idle',look:KN});person({x:cx+6,z:cz-50,rot:0,role:'guarda',fixed:'Idle',look:KN});
  const nC=coarse?.6:1;for(let k=0;k<Math.round(5*nC);k++)person({reg:()=>[cx+R(-110,110),cz+R(-110,110)],role:'cavaleiro',look:pick([KN,['knight',['1H_Sword']],['knight',['Knight_Helmet']]])});
