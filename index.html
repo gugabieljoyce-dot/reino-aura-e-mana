@@ -400,7 +400,7 @@ body.mob.land #wmLeg{width:160px;font-size:10.5px;padding:8px 10px}body.mob.land
 <script>
 // Modelos 3D CC0 (KayKit, Kay Lousberg): personagens animados, esqueletos e construções medievais
 const A={ok:false,clips:{},chars:{},world:null,weap:null,q:{clips:{}},fauna:{}};
-const BUILD='v86';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
+const BUILD='v87';let NOQ=false;try{NOQ=localStorage.getItem('ra_noq')===BUILD}catch(e){}
 function showErr(e,extra){try{let d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#5a0f14;color:#fff;font:12px/1.4 monospace;padding:8px 10px;border-radius:8px;white-space:pre-wrap;max-height:40vh;overflow:auto';document.body.appendChild(d)}
  d.textContent='Erro: '+(e&&e.message||e)+'\n'+((e&&e.stack)||'').split('\n').slice(0,4).join('\n')+(extra?'\n'+extra:'')}catch(_){}}
 addEventListener('error',ev=>showErr(ev.error||ev.message));
@@ -3745,13 +3745,27 @@ function acTX(){const cv=document.createElement('canvas');cv.width=1024;cv.heigh
  function mesh(parent){if(!vc)return null;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(Pp,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(Ii);g.computeBoundingSphere();const t=new THREE.CanvasTexture(cv);t.anisotropy=4;const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:t}));m.matrixAutoUpdate=false;m.updateMatrix();parent.add(m);return m}
  return{plaque,board,mesh}}
 /* kit de construção com chão por andar, colisão com altura e oclusão de câmera */
-function acKit(ox,oz){const L=mkMB(),Gw=mkMB(),TX0=acTX(),TX={plaque:(t,s2,x,y,z,ry,w,h)=>TX0.plaque(t,s2,ox+x,y,oz+z,ry,w,h),board:(t,l,x,y,z,ry,w,h,k2)=>TX0.board(t,l,ox+x,y,oz+z,ry,w,h,k2),mesh:p=>TX0.mesh(p)},fl=[],box=[],col=[],occ=[],slabs=[],ints=[],npcs=[];
- const K=(k,c,sx,sy,sz,x,y,z,ry,rx)=>L.add(k,c,sx,sy,sz,ox+x,y,oz+z,ry,rx),B=(c,sx,sy,sz,x,y,z,ry)=>L.add('box',c,sx,sy,sz,ox+x,y,oz+z,ry),Gl=(k,c,sx,sy,sz,x,y,z,ry,rx)=>Gw.add(k,c,sx,sy,sz,ox+x,y,oz+z,ry,rx);
- const solid=(x1,z1,x2,z2,y0,y1,o={})=>{const b={x1:ox+Math.min(x1,x2),x2:ox+Math.max(x1,x2),z1:oz+Math.min(z1,z2),z2:oz+Math.max(z1,z2),y0,y1};if(o.on)b.on=o.on;if(!o.noCol)box.push(b);if(!o.noOcc)occ.push(b);return b};
- const surf=(x1,z1,x2,z2,y)=>fl.push({x1:ox+x1,z1:oz+z1,x2:ox+x2,z2:oz+z2,y});
- const ramp=(x1,x2,z1,z2,ya,yb)=>fl.push({x1:ox+x1,x2:ox+x2,z1:oz+z1,z2:oz+z2,r:1,ya,yb});
- const ccol=(x,z,r,y0,y1)=>col.push({x:ox+x,z:oz+z,r,y0,y1});
- const it=(x,y,z,label,fn,r=2.8)=>ints.push({x:ox+x,y,z:oz+z,r,label,fn,ac:1});
+function acTF(tf){const S=tf.S,FH=tf.FH,F0=6,D=1.4,HB=7,VB=3.5,LX=tf.LX,LZ=tf.LZ;
+ const sn=(v,ls)=>{for(const w of ls)if(Math.abs(v-w)<1)return S*w+(v-w);return S*v};
+ const T={S,FH,raw:0,arch:0,last:null,a:null,Xm:v=>sn(v,LX),Zm:v=>sn(v,LZ),
+  Ym:(y,top)=>{const f=Math.floor((y+1e-4)/F0),lo=y-f*F0;return(top?lo<=4.001:lo<4)?f*FH+lo:(f+1)*FH-(F0-lo)}};
+ T.run=(x,y,z)=>{if(T.arch){T.last=null;return{x,z,nx:T.Xm(x),nz:T.Zm(z)}}const l=T.last;if(!(l&&Math.hypot(l[0]-x,l[1]-y,l[2]-z)<=D))T.a={x,z,nx:T.Xm(x),nz:T.Zm(z)};T.last=[x,y,z];return T.a};
+ T.ax=(c,w,big,isX,a)=>{if(big){const m=isX?T.Xm:T.Zm,p=m(c-w/2),q=m(c+w/2);return[(p+q)/2,q-p]}return[isX?a.nx+(c-a.x):a.nz+(c-a.z),w]};
+ T.box=(sx,sy,sz,x,y,z,ry)=>{const s=Math.abs(Math.sin(ry||0)),sw=s>.7,dg=s>.2&&s<=.7;let wx=sw?sz:sx,wz=sw?sx:sz,nx,nz,ny,hy=sy;const a=T.run(x,y,z);
+  const bx=!dg&&(T.arch||wx>=HB),bz=!dg&&(T.arch||wz>=HB);[nx,wx]=T.ax(x,wx,bx,1,a);[nz,wz]=T.ax(z,wz,bz,0,a);
+  if(sy>=VB||(sx<=.16&&sz<=.16&&sy>=.4)){const p=T.Ym(y-sy/2,0),q=T.Ym(y+sy/2,1);ny=(p+q)/2;hy=q-p}else ny=T.Ym(y,0);
+  return sw?[wz,hy,wx,nx,ny,nz]:[wx,hy,wz,nx,ny,nz]};
+ T.sol=(x1,z1,x2,z2,y0,y1)=>{const x=(x1+x2)/2,z=(z1+z2)/2,a=T.run(x,(y0+y1)/2,z);let wx=Math.abs(x2-x1),wz=Math.abs(z2-z1),nx,nz;
+  [nx,wx]=T.ax(x,wx,T.arch||wx>=HB,1,a);[nz,wz]=T.ax(z,wz,T.arch||wz>=HB,0,a);return[nx-wx/2,nz-wz/2,nx+wx/2,nz+wz/2,T.Ym(y0,0),T.Ym(y1,1)]};
+ return T}
+function acKit(ox,oz,tf){const L=mkMB(),Gw=mkMB(),TX0=acTX(),T=tf?acTF(tf):null,on=()=>T&&!T.raw,tp=(x,y,z)=>on()?[T.Xm(x),T.Ym(y,0),T.Zm(z)]:[x,y,z],tb=(sx,sy,sz,x,y,z,ry)=>on()?T.box(sx,sy,sz,x,y,z,ry):(T&&(T.last=null),[sx,sy,sz,x,y,z]),
+ TX={plaque:(t,s2,x,y,z,ry,w,h)=>{[x,y,z]=tp(x,y,z);return TX0.plaque(t,s2,ox+x,y,oz+z,ry,w,h)},board:(t,l,x,y,z,ry,w,h,k2)=>{[x,y,z]=tp(x,y,z);return TX0.board(t,l,ox+x,y,oz+z,ry,w,h,k2)},mesh:p=>TX0.mesh(p)},fl=[],box=[],col=[],occ=[],slabs=[],ints=[],npcs=[];
+ const K=(k,c,sx,sy,sz,x,y,z,ry,rx)=>{[sx,sy,sz,x,y,z]=tb(sx,sy,sz,x,y,z,ry);return L.add(k,c,sx,sy,sz,ox+x,y,oz+z,ry,rx)},B=(c,sx,sy,sz,x,y,z,ry)=>{[sx,sy,sz,x,y,z]=tb(sx,sy,sz,x,y,z,ry);return L.add('box',c,sx,sy,sz,ox+x,y,oz+z,ry)},Gl=(k,c,sx,sy,sz,x,y,z,ry,rx)=>{[sx,sy,sz,x,y,z]=tb(sx,sy,sz,x,y,z,ry);return Gw.add(k,c,sx,sy,sz,ox+x,y,oz+z,ry,rx)};
+ const solid=(x1,z1,x2,z2,y0,y1,o={})=>{if(on())[x1,z1,x2,z2,y0,y1]=T.sol(x1,z1,x2,z2,y0,y1);else if(T)T.last=null;const b={x1:ox+Math.min(x1,x2),x2:ox+Math.max(x1,x2),z1:oz+Math.min(z1,z2),z2:oz+Math.max(z1,z2),y0,y1};if(o.on)b.on=o.on;if(!o.noCol)box.push(b);if(!o.noOcc)occ.push(b);return b};
+ const surf=(x1,z1,x2,z2,y)=>{if(on()){x1=T.Xm(x1);x2=T.Xm(x2);z1=T.Zm(z1);z2=T.Zm(z2);y=T.Ym(y,0)}return fl.push({x1:ox+x1,z1:oz+z1,x2:ox+x2,z2:oz+z2,y})};
+ const ramp=(x1,x2,z1,z2,ya,yb)=>{if(on()){x1=T.Xm(x1);x2=T.Xm(x2);z1=T.Zm(z1);z2=T.Zm(z2);ya=T.Ym(ya,0);yb=T.Ym(yb,0)}return fl.push({x1:ox+x1,x2:ox+x2,z1:oz+z1,z2:oz+z2,r:1,ya,yb})};
+ const ccol=(x,z,r,y0,y1)=>{if(on()){if(T.arch)r*=T.S;x=T.Xm(x);z=T.Zm(z);y0=T.Ym(y0,0);y1=T.Ym(y1,1)}return col.push({x:ox+x,z:oz+z,r,y0,y1})};
+ const it=(x,y,z,label,fn,r=2.8)=>{[x,y,z]=tp(x,y,z);return ints.push({x:ox+x,y,z:oz+z,r,label,fn,ac:1})};
  const slab=(x1,z1,x2,z2,y,top=ACC.MAR,und=ACC.CEIL,noSurf)=>{const w=x2-x1,d=z2-z1,cx=(x1+x2)/2,cz=(z1+z2)/2;B(top,w,.12,d,cx,y-.06,cz);B(und,w,.3,d,cx,y-.27,cz);if(!noSurf)surf(x1,z1,x2,z2,y);const s=solid(x1,z1,x2,z2,y-.44,y+.02,{noCol:1});slabs.push(s)};
  const wseg=(x1,z1,x2,z2,y0,y1,o={})=>{const t=o.t||.5,c=o.c||ACC.CRE,ax=Math.abs(x2-x1)>=Math.abs(z2-z1),w=ax?Math.abs(x2-x1):t,d=ax?t:Math.abs(z2-z1);if(w<.05||d<.05)return;const cx=(x1+x2)/2,cz=(z1+z2)/2;B(c,w,y1-y0,d,cx,(y0+y1)/2,cz);
   if(o.trim!==false&&y1-y0>2.5){const tw=ax?w:t+.08,td=ax?t+.08:d;B(o.wc||ACC.WAIN,tw,1.1,td,cx,y0+.55,cz);B(ACC.GOLD,tw,.07,td,cx,y0+1.13,cz);B(o.cc||0xd8ccb4,tw,.28,td,cx,y1-.14,cz)}
@@ -3766,13 +3780,15 @@ function acKit(ox,oz){const L=mkMB(),Gw=mkMB(),TX0=acTX(),TX={plaque:(t,s2,x,y,z
  const colm=(x,z,y0,y1,c=ACC.MAR)=>{K('cyl',c,.85,y1-y0,.85,x,(y0+y1)/2,z);B(ACC.MAR2,1.15,.35,1.15,x,y0+.17,z);B(ACC.GOLD,1.05,.12,1.05,x,y0+.4,z);B(ACC.MAR2,1.15,.3,1.15,x,y1-.15,z);ccol(x,z,.55,y0,y1)};
  const lamp=(x,y,z,c=0xffe2a0)=>{Gl('sph',c,.42,.42,.42,x,y,z);B(ACC.GOLD,.1,.5,.1,x,y+.4,z)};
  const chand=(x,y,z,top)=>{B(ACC.GOLD,.06,top-y,.06,x,(y+top)/2,z);K('cyl',ACC.GOLD,.5,.3,.5,x,y,z);for(let i=0;i<8;i++){const a=i/8*Math.PI*2,px=x+Math.sin(a)*1.3,pz=z+Math.cos(a)*1.3;B(ACC.GOLD,.95,.07,.07,x+Math.sin(a)*.7,y,z+Math.cos(a)*.7,a+Math.PI/2);B(ACC.CRE,.1,.25,.1,px,y+.15,pz);Gl('sph',0xffd890,.2,.28,.2,px,y+.38,pz)}Gl('sph',0xfff0c8,.6,.6,.6,x,y-.35,z)};
- const man=(key,show,x,y,z,rot,anim='Idle',ts=1,lab,look)=>{if(!A.ok)return null;try{const c=makeChar(key,show,1.6,undefined,look);c.root.position.set(ox+x,y,oz+z);c.root.rotation.y=rot;scene.add(c.root);loopTo(c,anim,0,ts);c.mixer.update(R(0,3));c.acY=y;NPCS.push(c);npcs.push(c);ccol(x,z,.6,y,y+2);
+ const man=(key,show,x,y,z,rot,anim='Idle',ts=1,lab,look)=>{if(!A.ok)return null;[x,y,z]=tp(x,y,z);try{const c=makeChar(key,show,1.6,undefined,look);c.root.position.set(ox+x,y,oz+z);c.root.rotation.y=rot;scene.add(c.root);loopTo(c,anim,0,ts);c.mixer.update(R(0,3));c.acY=y;NPCS.push(c);npcs.push(c);col.push({x:ox+x,z:oz+z,r:.6,y0:y,y1:y+2});
    if(lab){const l=label(lab,'#ffe2a0',.55);l.position.set(ox+x,y+3.7,oz+z);scene.add(l);c.acL=l}return c}catch(e){console.warn('ac npc',e);return null}};
- const statue=(key,show,x,y,z,rot,h=2.6)=>{if(!A.ok)return;try{const st=makeChar(key,show,h);const sm=new THREE.MeshPhongMaterial({color:0xd6cfbf,shininess:6,specular:0x111111,skinning:true});st.o.traverse(q=>{if(q.isMesh){q.material=sm;q.castShadow=false}});act(st,st.q?'Sword_Idle':'Cheer').play();st.mixer.update(.9);st.root.position.set(ox+x,y,oz+z);st.root.rotation.y=rot;scene.add(st.root)}catch(e){console.warn('ac estátua',e)}};
- function finish(g,o){L.meshes(false,g);Gw.meshes(true,g);TX.mesh(g);INT.push(...ints);
+ const statue=(key,show,x,y,z,rot,h=2.6,maxTop)=>{if(!A.ok)return;[x,y,z]=tp(x,y,z);try{const st=makeChar(key,show,h);const sm=new THREE.MeshPhongMaterial({color:0xd6cfbf,shininess:6,specular:0x111111,skinning:true});st.o.traverse(q=>{if(q.isMesh){q.material=sm;q.castShadow=false}});const an=act(st,st.q?'Sword_Idle':'Cheer')||act(st,'Idle');if(an){an.play();st.mixer.update(.9)}st.root.position.set(ox+x,y,oz+z);st.root.rotation.y=rot;scene.add(st.root);st.root.updateMatrixWorld(true);if(maxTop){const bb=new THREE.Box3().setFromObject(st.root);if(bb.max.y>maxTop){const f=(maxTop-y)/Math.max(.1,bb.max.y-y);st.root.scale.multiplyScalar(f)}}st.root.traverse(q=>{if(q.isSkinnedMesh)q.frustumCulled=false});if(st.mixer){ACSTAT.push(st)}}catch(e){console.warn('ac estátua',e)}};
+ function finish(g,o){if(T){o.W*=T.S;o.D*=T.S;o.H=T.Ym(o.H,1);if(o.spawn){const q=o.spawn;o.spawn=[ox+T.Xm(q[0]-ox),T.Ym(q[1],0),oz+T.Zm(q[2]-oz)]}}L.meshes(false,g);Gw.meshes(true,g);TX.mesh(g);INT.push(...ints);
   const r=Object.assign({g,ox,oz,fl,box,col,occ,slabs,npcs,ints},o);
   r.camF=(c,t)=>acCamF(r,c,t);r.mm=(c,s2)=>acMM(r,c,s2);return r}
- return{K,B,Gl,solid,surf,ramp,ccol,it,slab,wseg,wallZ,wallX,rail,colm,lamp,chand,man,statue,TX,finish,fl,box,occ,slabs,npcs,ox,oz}}
+ const AW=f=>T?(...a)=>{T.arch++;try{return f(...a)}finally{T.arch--}}:f,raw=f=>{if(T)T.raw++;try{return f()}finally{if(T)T.raw--}};
+ return{K,B,Gl,solid,surf,ramp,ccol,it,slab:AW(slab),wseg:AW(wseg),wallZ:AW(wallZ),wallX:AW(wallX),rail:AW(rail),colm:AW(colm),lamp,chand,man,statue,TX,finish,fl,box,occ,slabs,npcs,ox,oz,T,raw}}
+const ACSTAT=[];
 /* física por andar */
 function flG(r,x,z,ry){let best=-1e9,lo=1e9;const top=ry+.8;for(const s of r.fl){if(x<s.x1||x>s.x2||z<s.z1||z>s.z2)continue;const y=s.r?s.ya+(s.yb-s.ya)*(z-s.z1)/(s.z2-s.z1):s.dyn?s.dyn():s.y;if(y<=top){if(y>best)best=y}else if(y<lo)lo=y}return best>-1e8?best:lo<1e9?lo:0}
 function flPush(o,r,H){const y=P.pos.y;for(const b of H.box){if(y>b.y1-.25||y+1.7<b.y0||(b.on&&!b.on()))continue;const cx=clamp(o.x,b.x1,b.x2),cz=clamp(o.z,b.z1,b.z2),dx=o.x-cx,dz=o.z-cz,d=Math.hypot(dx,dz);
@@ -3793,7 +3809,8 @@ function acMM(r,c,s2){const px=P.pos.x,pz=P.pos.z,y=P.pos.y+1;c.fillStyle='#3a2c
 function acNpcVis(r){const cp=camera.position;for(const c of r.npcs){const v=Math.abs(c.acY-P.pos.y)<3.6;if(c.root.visible!==v)c.root.visible=v;if(c.acL){const l=c.acL.position,lv=v&&Math.hypot(l.x-cp.x,l.y-cp.y,l.z-cp.z)>5.5;if(c.acL.visible!==lv)c.acL.visible=lv}}}
 function acEnvIn(){hemi.color.setHex(0xfff2dc);hemi.groundColor.setHex(0xcdbda2);scene.fog.near=70;scene.fog.far=210;scene.background.setHex(0x1b1510);scene.fog.color.setHex(0x1b1510)}
 /* ---------- prédio principal ---------- */
-function acBuildMain(sp){const k=acKit(ACX,ACZ),{K,B,Gl,solid,surf,ramp,it,slab,wseg,wallZ,wallX,rail,colm,lamp,chand,man,statue,TX}=k,C=ACC,g=new THREE.Group();scene.add(g);
+const AC_TF={S:1.6,FH:9,LX:[-32,-10,-6,6,10,32],LZ:[-24,-8,8,24]};
+function acBuildMain(sp){const k=acKit(ACX,ACZ,AC_TF),{K,B,Gl,solid,surf,ramp,it,slab,wseg,wallZ,wallX,rail,colm,lamp,chand,man,statue,TX}=k,C=ACC,g=new THREE.Group();scene.add(g);
  const PI=Math.PI,FY=[0,6,12];
  /* pisos */
  slab(-10,-24,10,24,0,C.MAR);slab(-32,-24,-10,24,0,C.WOODF);slab(10,-24,32,24,0,C.WOODF);
@@ -3809,8 +3826,8 @@ function acBuildMain(sp){const k=acKit(ACX,ACZ),{K,B,Gl,solid,surf,ramp,it,slab,
  /* paredes externas */
  for(const fy of FY){const top=fy+6;wseg(-32,-24,-32,24,fy,top,{t:.8});wseg(32,-24,32,24,fy,top,{t:.8});wseg(-32,-24,32,-24,fy,top,{t:.8});wseg(-32,24,-6,24,fy,top,{t:.8});wseg(6,24,32,24,fy,top,{t:.8});
   if(fy===0)wallX(24,-6,6,0,6,[0],{t:.8,dw:4.4,dh:4.6});else wseg(-6,24,6,24,fy,top,{t:.8,trim:false});
-  for(const s of[-1,1])for(const z of[-21,-11,-5,5,11,21]){Gl('box',0xbcd4ee,.05,2.8,2.1,s*31.57,fy+3,z);B(C.DW,.1,2.9,.1,s*31.55,fy+3,z);B(C.DW,.1,.1,2.2,s*31.55,fy+3.4,z);B(C.CRE,.3,.14,2.5,s*31.5,fy+1.55,z)}
-  for(const x of[-28,-21,-14,14,21,28])for(const s of[-1,1]){if(s>0&&fy===0&&Math.abs(x)<12)continue;Gl('box',0xbcd4ee,2.1,2.8,.05,x,fy+3,s*23.57);B(C.DW,.1,2.9,.1,x,fy+3,s*23.55);B(C.DW,2.2,.1,.1,x,fy+3.4,s*23.55)}}
+  for(const s of[-1,1])for(const z of[-21,-11,-5,5,11,21]){Gl('box',0xbcd4ee,.05,3.6,2.1,s*31.57,fy+3,z);B(C.DW,.1,3.7,.1,s*31.55,fy+3,z);B(C.DW,.1,.1,2.2,s*31.55,fy+3.4,z);B(C.CRE,.3,.14,2.5,s*31.5,fy+1.55,z)}
+  for(const x of[-28,-21,-14,14,21,28])for(const s of[-1,1]){if(s>0&&fy===0&&Math.abs(x)<12)continue;Gl('box',0xbcd4ee,2.1,3.6,.05,x,fy+3,s*23.57);B(C.DW,.1,3.7,.1,x,fy+3,s*23.55);B(C.DW,2.2,.1,.1,x,fy+3.4,s*23.55)}}
  /* vitral do átrio (norte, 2º andar) e janelões do sul */
  for(let i=0;i<5;i++){const x=-4+i*2,c=[0x3a6ad8,0xe0b040,0xc03a4a,0xe0b040,0x3a6ad8][i];Gl('box',c,1.6,4.6,.05,x,15,-23.55);B(C.DW,.16,4.8,.12,x+1,15,-23.5)}Gl('box',0xf0d070,1.2,1.2,.06,0,17.4,-23.54);
  for(const x of[-3.5,0,3.5]){Gl('box',0xbcd4ee,2.4,8,.05,x,12,23.57);B(C.DW,.12,8.2,.12,x+1.75,12,23.55)}B(C.DW,11,.14,.12,0,12,23.55);
@@ -3820,30 +3837,29 @@ function acBuildMain(sp){const k=acKit(ACX,ACZ),{K,B,Gl,solid,surf,ramp,it,slab,
  for(const s of[-1,1])for(const z of[-16,-8,0,8,16])colm(s*6,z,0,18);
  rail(-6,-16,-6,16,6);rail(6,-16,6,16,6);rail(-6,-16,-3.7,-16,6);rail(3.7,-16,6,-16,6);rail(-6,16,-3.7,16,6);rail(3.7,16,6,16,6);
  rail(-6,-6,-6,24,12);rail(6,-6,6,24,12);rail(-6,-6,-3.7,-6,12);rail(3.7,-6,6,-6,12);
- /* escadaria 1: térreo → 1º andar (maciça) */
- {const rise=6/22,sl=Math.atan(rise),Lh=Math.hypot(22,6);ramp(-3.5,3.5,-16,6,6,0);
-  for(let i=0;i<22;i++){const top=(i+1)*rise,z=6-i-.5;B(C.MAR,7,top,1,0,top/2,z);B(C.MAR2,7.02,.05,.08,0,top-.02,z+.47);B(C.ROY,3,.04,1.01,0,top+.02,z)}
-  for(let s=0;s<8;s++){const za=6-s*2.75,zb=za-2.75,ys=s*2.75*rise;solid(-3.8,zb,3.8,za,0,ys);solid(-3.85,zb,-3.55,za,ys-.4,ys+2.75*rise+1.1,{noOcc:1});solid(3.55,zb,3.85,za,ys-.4,ys+2.75*rise+1.1,{noOcc:1})}
-  for(const s of[-1,1]){K('box',C.GOLD,.14,.14,Lh,s*3.65,3+1.02,-5,0,sl);K('box',C.MAR2,.32,.5,Lh,s*3.65,3+.2,-5,0,sl);for(let i=0;i<=22;i+=2){const z=6-i,y=i*rise;B(C.CRE,.09,.9,.09,s*3.65,y+.55,z)}B(C.MAR2,.4,1.4,.4,s*3.65,.7,6)}}
- /* escadaria 2: 1º → 2º andar (suspensa, passa por cima da primeira) */
- {const rise=6/22,sl=Math.atan(rise),Lh=Math.hypot(22,6);ramp(-3.5,3.5,-6,16,12,6);
-  for(let i=0;i<22;i++){const top=6+(i+1)*rise,z=16-i-.5;B(C.MAR,7,.42,1,0,top-.21,z);B(C.ROY,3,.04,1.01,0,top+.02,z)}
-  K('box',C.CRE,7.1,.35,Lh,0,9-.5,5,0,sl);
-  for(let s=0;s<8;s++){const za=16-s*2.75,zb=za-2.75,ys=6+s*2.75*rise;solid(-3.85,zb,-3.55,za,ys-.4,ys+2.75*rise+1.1,{noOcc:1});solid(3.55,zb,3.85,za,ys-.4,ys+2.75*rise+1.1,{noOcc:1})}
-  for(let q=0;q<4;q++){const za=16-q*5.5,ys=6+q*5.5*rise;solid(-3.6,za-5.5,3.6,za,ys-.75,ys+5.5*rise-.3,{noCol:1})}
-  for(const s of[-1,1]){K('box',C.GOLD,.14,.14,Lh,s*3.65,9+1.02,5,0,sl);K('box',C.MAR2,.32,.7,Lh,s*3.65,9-.15,5,0,sl);for(let i=0;i<=22;i+=2){const z=16-i,y=6+i*rise;B(C.CRE,.09,.9,.09,s*3.65,y+.55,z)}}}
+ /* escadarias (v87: refeitas no tamanho novo) */
+ k.raw(()=>{const HW=5.6,N=33;
+  const stair=(zs,ze,ya,yb,mass)=>{const L2=zs-ze,dz=L2/N,rise=(yb-ya)/N,sl=Math.atan2(yb-ya,L2),Lh=Math.hypot(L2,yb-ya),mz=(zs+ze)/2,my=(ya+yb)/2;ramp(-HW,HW,ze,zs,yb,ya);
+   for(let i=0;i<N;i++){const top=ya+(i+1)*rise,z=zs-(i+.5)*dz;if(mass)B(C.MAR,2*HW,top,dz,0,top/2,z);else B(C.MAR,2*HW,.42,dz,0,top-.21,z);B(C.MAR2,2*HW+.02,.05,.08,0,top-.02,z+dz/2-.04);B(C.ROY,4.6,.04,dz+.01,0,top+.02,z)}
+   const NS=12;for(let q=0;q<NS;q++){const za=zs-q*L2/NS,zb=za-L2/NS,ys=ya+q*(yb-ya)/NS,ye=ys+(yb-ya)/NS;if(mass)solid(-HW-.3,zb,HW+.3,za,0,ys);
+    solid(-HW-.4,zb,-HW-.05,za,ys-.4,ye+1.1,{noOcc:1});solid(HW+.05,zb,HW+.4,za,ys-.4,ye+1.1,{noOcc:1});if(!mass)solid(-HW,zb,HW,za,ys-.75,ye-.3,{noCol:1})}
+   if(!mass)K('box',C.CRE,2*HW+.1,.4,Lh,0,my-.55,mz,0,sl);
+   for(const sg of[-1,1]){const xr=sg*(HW+.2);K('box',C.GOLD,.16,.16,Lh,xr,my+1.05,mz,0,sl);K('box',C.MAR2,.4,mass?.6:.8,Lh,xr,my+(mass?.2:-.2),mz,0,sl);for(let i=0;i<=N;i+=2){const z=zs-i*dz,y=ya+i*rise;B(C.CRE,.1,.95,.1,xr,y+.55,z)}
+    B(C.MAR2,.55,1.6,.55,xr,ya+.8,zs);K('sph',C.GOLD,.4,.4,.4,xr,ya+1.75,zs)}};
+  stair(9.6,-25.6,0,9,true);stair(25.6,-9.6,9,18,false)});
  /* estátua de Aurel, lustres, estandartes */
- B(C.MAR2,2.6,1.1,2.6,0,.55,12.2);B(C.GOLD,2.7,.1,2.7,0,1.12,12.2);K('cyl',C.MAR,2,.25,2,0,1.25,12.2);k.ccol(0,12.2,1.5,0,4.5);statue('knight',['2H_Sword'],0,1.37,12.2,0,2.7);
- TX.plaque('Aurel de Velmor','o primeiro a despertar a aura',0,.6,13.52,0,1.9,.48);
+ k.raw(()=>{const z=18.6;B(C.MAR2,4.2,.5,4.2,0,.25,z);B(C.MAR2,3.6,1.6,3.6,0,1.3,z);B(C.GOLD,3.75,.12,3.75,0,2.16,z);K('cyl',C.MAR,3,.3,3,0,2.37,z);for(const [a,b] of[[-1,-1],[1,-1],[-1,1],[1,1]])B(C.GOLD,.2,1.5,.2,a*1.8,1.3,z+b*1.8);k.ccol(0,z,2.4,0,8);
+  statue('knight',['2H_Sword'],0,2.52,z,0,3.9,8.3);TX.plaque('Aurel de Velmor','o primeiro a despertar a aura',0,1.3,z+1.82,0,2.2,.55)});
  chand(0,15,2,17.6);chand(0,15,14,17.6);chand(0,10.4,-12,11.5);for(const s of[-1,1])for(const z of[-16,0,16])chand(s*21,FY[0]+4.8,z,5.5),chand(s*21,FY[1]+4.8,z,11.5),chand(s*21,FY[2]+4.8,z,17.5);
- for(const fy of FY)for(const s of[-1,1])for(const z of[-8,8]){if(fy===0&&s<0&&z<0)continue;B(C.ROY,.06,3.4,1.5,s*9.7,fy+3.1,z);B(C.GOLD,.07,.12,1.6,s*9.7,fy+4.85,z);B(C.GOLD,.08,.6,.6,s*9.69,fy+3.5,z);K('cone',C.ROY,1.06,.6,.06,s*9.7,fy+1.15,z,0,PI);lamp(s*9.6,fy+3.4,z+3.2);lamp(s*9.6,fy+3.4,z-3.2)}
+ for(const fy of FY)for(const s of[-1,1])for(const z of[-8,8]){if(fy===0&&s<0&&z<0)continue;B(C.ROY,.06,3.6,1.5,s*9.7,fy+3.05,z);B(C.GOLD,.07,.12,1.6,s*9.7,fy+4.85,z);B(C.GOLD,.08,.6,.6,s*9.69,fy+3.5,z);K('cone',C.ROY,1.06,.6,.06,s*9.7,fy+1.15,z,0,PI);lamp(s*9.6,fy+3.4,z+3.2);lamp(s*9.6,fy+3.4,z-3.2)}
  for(const x of[-4,4]){B(C.ROY,1.8,6,.06,x,14.4,-23.5);B(C.GOLD,1.9,.14,.07,x,17.45,-23.5);B(C.GOLD,.7,.7,.08,x,15.2,-23.48)}
  /* bancos no átrio e quadro de avisos */
  for(const s of[-1,1])for(const z of[-20,20]){B(C.DW,.8,.12,2.6,s*8.4,.5,z);B(C.DW,.12,.5,2.6,s*8.82,.85,z);B(C.GOLD,.84,.44,.1,s*8.4,.22,z-1.2);B(C.GOLD,.84,.44,.1,s*8.4,.22,z+1.2);solid(s*8.4-.5,z-1.4,s*8.4+.5,z+1.4,0,1,{noOcc:1})}
  TX.board('Quadro de Avisos',['Térreo: Sala Comum · Alquimia · Refeitório','Treino · Enfermaria · Secretaria','1º andar: aulas · Salão de Provas','2º andar: Biblioteca · Clubes · Diretora · Honra'],-9.7,3,-8,PI/2,4.6,2.3,'gold');B(C.DW,.12,2.5,4.8,-9.74,3,-8);
  it(-8.2,0,-8,'Quadro de avisos da Academia',()=>acAvisos(),2.6);
  /* porta de entrada e saída */
- for(const s of[-1,1])B(C.DW,.12,4.5,2.2,s*3.3,2.25,22.9,s*.9);it(0,0,22.6,'Sair da Academia',leaveHouse,2.2);
+ k.raw(()=>{const z=38.1;for(const s of[-1,1]){const x=s*1.77;B(C.DW,3.5,7.55,.22,x,3.78,z);for(const y of[1.1,3.8,6.5])B(0x2a2622,3.3,.16,.08,x,y,z-.14);for(let i=0;i<5;i++)B(0x3a342c,.12,.12,.06,x+s*(-1.4+i*.7),5.2,z-.18);B(C.GOLD,.1,7.5,.06,s*.03,3.78,z-.14);K('cyl',C.GOLD,.5,.08,.5,s*.45,3.3,z-.2,0,Math.PI/2)}
+  B(C.STONE,8,.6,.5,0,7.9,z-.15);TX.plaque('Academia Real','saída para o pátio',0,8.6,z-.45,Math.PI,2.6,.6)});it(0,0,22.6,'Sair da Academia',leaveHouse,2.6);
  for(const [x,z] of[[-4.5,22],[4.5,22]]){K('cyl',C.STONE,.9,1.1,.9,x,.55,z);Gl('sph',0x8fc89a,.9,.7,.9,x,1.3,z);k.ccol(x,z,.55,0,2)}
  /* ======= salas ======= */
  const desk=(x,z,fy,s)=>{B(C.WOOD,.8,.07,1.6,x,fy+.78,z);for(const e of[-1,1])B(C.DW,.66,.75,.06,x,fy+.38,z+e*.74);B(C.DW,.42,.45,1.5,x-s*.75,fy+.23,z);B([0x8a2a2a,0x2a4a8a,0x2a6a3a][(Math.abs(Math.round(x*7+z*3)))%3],.32,.05,.42,x,fy+.84,z+.2);solid(x-.45-(s<0?0:.75),z-.85,x+.45+(s<0?.75:0),z+.85,fy,fy+.9,{noOcc:1})};
@@ -3859,7 +3875,7 @@ function acBuildMain(sp){const k=acKit(ACX,ACZ),{K,B,Gl,solid,surf,ramp,it,slab,
   plaq(s,cz,fy,M.n,M.prof)};
  /* térreo oeste */
  {const s=-1,fy=0;// Sala Comum
-  rug(-21,-16,fy,12,10,C.ROY);B(C.STONE,1.4,3.4,4.2,-31.2,1.7,-16);B(0x2a1a12,.4,1.5,2.4,-30.5,.8,-16);Gl('box',0xff8a3a,.2,.8,1.8,-30.4,.5,-16);B(C.STONE,.9,2.2,2.2,-31.3,4.5,-16);k.solid(-32,-18.2,-30.4,-13.8,0,5,{noOcc:1});
+  rug(-21,-16,fy,12,10,C.ROY);B(C.STONE,1.4,3.4,4.2,-31.2,1.7,-16);B(0x2a1a12,.4,1.5,2.4,-30.5,.8,-16);Gl('box',0xff8a3a,.2,.8,1.8,-30.4,.5,-16);B(C.STONE,.9,3.6,2.2,-31.3,4.2,-16);k.solid(-32,-18.2,-30.4,-13.8,0,5,{noOcc:1});
   for(const [x,z,ry] of[[-27,-12,PI],[-27,-20,0],[-23,-16,PI/2]]){B(C.ROY,ry===PI/2?1:3.2,.5,ry===PI/2?3.2:1,x,.35,z);B(C.ROY,ry===PI/2?.3:3.2,.8,ry===PI/2?3.2:.3,x+(ry===PI/2?-.45:0),.85,z+(ry===0?-.45:ry===PI?.45:0));solid(x-1.7,z-1.7,x+1.7,z+1.7,0,1,{noOcc:1})}
   B(C.DW,1.6,.5,1.6,-27,.25,-16);shelf(-14,-23.4,0,true,6);man('rogue_hooded',[],-25,0,-13.5,PI*.8,'Idle');man('mage',['Spellbook'],-22.5,0,-19,-PI/2,'Interact',.6);
   it(-24,0,-16,'Conversar com os colegas na sala comum',()=>acSalaComum(),3);plaq(s,-16,fy,'Sala Comum','descanso dos cadetes');
@@ -5142,7 +5158,7 @@ if(A.ok){
   seg(AX-H,AZ-H,AX+H,AZ-H);seg(AX-H,AZ-H,AX-H,AZ+H);seg(AX+H,AZ-H,AX+H,AZ+H);seg(AX-H,AZ+H,AX-14,AZ+H);seg(AX+14,AZ+H,AX+H,AZ+H);
   for(const [x,z] of[[AX-H,AZ-H],[AX+H,AZ-H],[AX-H,AZ+H],[AX+H,AZ+H],[AX-18,AZ+H],[AX+18,AZ+H]]){prop('towerB',x,z,9,0,{col:false,dy:-.4});COL.push({x,z,r:5})}
   const gl=label('Academia Real de Aurélia','#cfe0ff',1.2);gl.position.set(AX,height(AX,AZ+H)+28,AZ+H);scene.add(gl);
-  house(AX,AZ-88,30,30,20,0xddcfb2,0x2f5d8a,0,'Academia Real · Edifício Principal',acDoor('Entrar na Academia Real',acGate(acEnterMain,1)),'#cfe0ff',['castle',12,1]);
+  house(AX,AZ-84,30,30,20,0xddcfb2,0x2f5d8a,0,'Academia Real · Edifício Principal',acDoor('Entrar na Academia Real',acGate(acEnterMain,1)),'#cfe0ff',['castle',32,1]);
   house(AX-98,AZ-70,14,14,10,0xddd,0x2f5d8a,Math.PI/2,'Dormitório',acDoor('Dormitório dos alunos',acGate(()=>acDorm())),'#cfe0ff',['barracks',8,1]);house(AX+100,AZ-70,14,14,10,0xddd,0x2f5d8a,-Math.PI/2,'Torre de Magia',acDoor('Entrar na Torre de Magia',acGate(acEnterTower)),'#d8b8ff',['towerB',14,1]);
   house(AX-104,AZ-120,12,12,8,0xddd,0x8e3a2a,0,'Biblioteca',acDoor('Biblioteca da Academia',acGate(()=>libAt('academia'))),'#cfe0ff',['church',8,1]);house(AX+98,AZ-118,12,12,8,0xddd,0x8e3a2a,-Math.PI/2,0,0,0,['homeR_B',11,1]);
   for(const x of[AX-12,AX+12])for(let z=AZ+30;z<AZ+130;z+=22)prop('flag',x,z,9,0,{col:false});
